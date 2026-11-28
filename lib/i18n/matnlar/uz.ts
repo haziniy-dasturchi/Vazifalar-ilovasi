@@ -386,6 +386,8 @@ export const uz = {
   // Veb'da: internetsiz faqat ko'rish mumkin, o'zgartirish bloklanadi
   // (pastdagi `offlineOyna.*`)
   'offline.faqatKorish': 'Offline rejim: faqat ko‘rish',
+  'versiya.yangi': 'Ilovaning yangi versiyasi chiqdi',
+  'versiya.yangilash': 'Yangilash',
 
   // ---------- "Internet yo'q" oynasi (veb, tahrirlashga urinilganda) ----------
   'offlineOyna.sarlavha': 'Internet aloqasi yo‘q',

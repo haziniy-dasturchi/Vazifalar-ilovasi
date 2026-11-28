@@ -371,6 +371,8 @@ export const ru: Record<MatnKaliti, string> = {
   'offline.qaytaUrinish': 'Повторить',
   'offline.batafsil': 'Подробнее',
   'offline.faqatKorish': 'Офлайн-режим: только просмотр',
+  'versiya.yangi': 'Доступна новая версия приложения',
+  'versiya.yangilash': 'Обновить',
 
   // ---------- Окно "Нет интернета" (веб, при попытке изменить) ----------
   'offlineOyna.sarlavha': 'Нет подключения к интернету',

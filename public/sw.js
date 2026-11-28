@@ -10,7 +10,8 @@
 // Versiya o'zgarsa brauzer yangi ishchini o'rnatadi va `activate`
 // eski keshlarni o'chiradi. v4: localhost'da eski JS yopishib qolgan.
 // v5: RSC (ilova ichidagi o'tishlar) eski sahifani berib turardi
-const KESH = 'samara-v5'
+// v6: /versiya.json keshlanmaydi ("yangi versiya bor" xabari uchun)
+const KESH = 'samara-v6'
 
 /**
  * Ishlab chiqish serverida (`npm run dev`) hech narsa keshlanmaydi.
@@ -97,6 +98,8 @@ function apiSorovmi(url) {
   return (
     url.hostname.endsWith('.supabase.co') ||
     url.pathname.startsWith('/auth/') ||
+    // Yangi deploy'ni bilish uchun — keshdan berilsa ma'nosi qolmaydi
+    url.pathname === '/versiya.json' ||
     url.pathname.startsWith('/api/')
   )
 }

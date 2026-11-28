@@ -5,6 +5,7 @@ import { del } from 'idb-keyval'
 import { useSupabase } from '@/lib/supabase/use-supabase'
 import { sessiyaniQurilmadaTozala } from '@/lib/supabase/client'
 import { ilovaNativemi } from '@/lib/platform'
+import { bildirishnomaniOchirish } from '@/lib/bildirishnoma'
 
 /** Kesh kaliti — providers.tsx dagi bilan bir xil bo'lishi shart */
 const SAQLAGICH_KALITI = 'samara-query-cache'
@@ -22,6 +23,23 @@ export function useChiqish() {
   const qc = useQueryClient()
 
   return async function chiqish() {
+    /*
+      Push obunasini sessiya HALI tirik paytda o'chiramiz. Aks holda
+      obuna (veb endpoint yoki FCM token) bazada eski hisobga bog'liq
+      qolardi va shu qurilmaga keyin kirgan boshqa odam oldingi
+      foydalanuvchining eslatmalarini — vazifa nomlari bilan — ko'rib
+      turardi. Internet yo'q yoki sust bo'lsa chiqishni to'xtatmaymiz:
+      5 soniyadan keyin davom etamiz.
+    */
+    try {
+      await Promise.race([
+        bildirishnomaniOchirish(),
+        new Promise((tugadi) => setTimeout(tugadi, 5000)),
+      ])
+    } catch {
+      // Obuna o'chmasa ham chiqish davom etadi
+    }
+
     let tozalandi = false
     try {
       const { error } = await supabase.auth.signOut()

@@ -11,6 +11,6 @@ export const config = {
      * Statik fayllardan tashqari barcha so'rovlar:
      * _next/static, _next/image, rasm va ikonka fayllari chetlab o'tiladi.
      */
-    '/((?!_next/static|_next/image|favicon.ico|icons/|brand/|manifest.webmanifest|sw.js|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icons/|brand/|manifest.webmanifest|sw.js|versiya.json|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
   ],
 }

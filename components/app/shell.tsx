@@ -10,6 +10,7 @@ import { MobilSarlavha } from './mobil-sarlavha'
 import { TilProvayder, useT } from './til-provayder'
 import { PwaOrnatish } from './pwa-ornatish'
 import { BildirishnomaEslatmasi } from './bildirishnoma-eslatmasi'
+import { YangiVersiya } from './yangi-versiya'
 import { VazifaOynasi } from '@/components/vazifa/vazifa-oynasi'
 import { TanishuvProvayder } from '@/components/tanishuv/tanishuv-provayder'
 import { useFoydalanuvchiSorovi, useProfil } from '@/lib/queries/profil'
@@ -137,6 +138,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {/* Ikkalasi ham kirishni talab qiladi — izoh `providers.tsx` da */}
         <PwaOrnatish />
         <BildirishnomaEslatmasi />
+        <YangiVersiya />
 
         {qoshishOchiq && <VazifaOynasi yop={() => setQoshishOchiq(false)} />}
         </TanishuvProvayder>

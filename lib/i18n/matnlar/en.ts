@@ -370,6 +370,8 @@ export const en: Record<MatnKaliti, string> = {
   'offline.qaytaUrinish': 'Try again',
   'offline.batafsil': 'Details',
   'offline.faqatKorish': 'Offline mode: view only',
+  'versiya.yangi': 'A new version of the app is available',
+  'versiya.yangilash': 'Update',
 
   // ---------- "No internet" dialog (web, when trying to edit) ----------
   'offlineOyna.sarlavha': 'No internet connection',
