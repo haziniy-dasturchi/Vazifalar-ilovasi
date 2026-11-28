@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+// Release imzosi: kalit va parollar repo'da EMAS. `android/keystore.properties`
+// (gitignore'da) bo'lsa o'qiladi; yo'q bo'lsa release imzosiz yig'iladi.
+// Yaratish: `scripts/release-kalit.ps1`. Yo'riqnoma: Samara_PlayMarket_Yoriqnoma.pdf
+def kalitFayli = rootProject.file("keystore.properties")
+def kalit = new Properties()
+if (kalitFayli.exists()) { kalitFayli.withInputStream { kalit.load(it) } }
+
 android {
     namespace = "uz.samaralikun.samara"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +23,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (kalitFayli.exists()) {
+                storeFile file(kalit["storeFile"])
+                storePassword kalit["storePassword"]
+                keyAlias kalit["keyAlias"]
+                keyPassword kalit["keyPassword"]
+            }
+        }
+    }
     buildTypes {
         release {
+            if (kalitFayli.exists()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
