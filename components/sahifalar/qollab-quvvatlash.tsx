@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Heart, MessageSquare, Share2, Star } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
 import { XayriyaBolimi } from '@/components/qollab/xayriya-bolimi'
 import { KartaBolimi } from '@/components/qollab/karta-bolimi'
-import { havolaniUlash } from '@/components/topshiriq/jamoa-bolimi'
-import { ALOQA_EMAIL, DOMEN, ILOVA_NOMI, PLAY_STORE_HAVOLASI } from '@/lib/huquqiy'
+import { PulsizYordam } from '@/components/qollab/pulsiz-yordam'
+import { ILOVA_NOMI } from '@/lib/huquqiy'
 import { ilovaNativemi } from '@/lib/platform'
 import { ILOVADA_TOLOV_KORSATILSIN, XARAJATLAR } from '@/lib/qollab'
 
@@ -90,66 +90,7 @@ export function QollabQuvvatlashMazmuni() {
         </p>
       </section>
 
-      {/* Pulsiz yordam */}
-      <section className="rounded-2xl bg-surface p-4 shadow-card md:p-5">
-        <h2 className="font-semibold text-text-strong">
-          Pulsiz ham yordam bera olasiz
-        </h2>
-        <ul className="mt-3 space-y-1">
-          <li>
-            <button
-              type="button"
-              onClick={() =>
-                havolaniUlash(
-                  `${ILOVA_NOMI} — kunni rejalash uchun bepul ilova. Men ishlatyapman, sizga ham tavsiya qilaman:`,
-                  DOMEN
-                )
-              }
-              className="flex w-full min-h-touch items-center gap-3 rounded-xl px-3 text-left text-sm text-text-strong transition hover:bg-surface-muted"
-            >
-              <Share2 className="size-5 shrink-0 text-brand-onsoft" aria-hidden />
-              <span>
-                <span className="block font-medium">Do‘stlarga ulashing</span>
-                <span className="block text-xs text-text-muted">
-                  Ko‘proq odam ishlatsa, loyiha shuncha uzoq yashaydi.
-                </span>
-              </span>
-            </button>
-          </li>
-          {PLAY_STORE_HAVOLASI && (
-            <li>
-              <a
-                href={PLAY_STORE_HAVOLASI}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-touch items-center gap-3 rounded-xl px-3 text-sm text-text-strong transition hover:bg-surface-muted"
-              >
-                <Star className="size-5 shrink-0 text-brand-onsoft" aria-hidden />
-                <span>
-                  <span className="block font-medium">Play Market’da baho qo‘ying</span>
-                  <span className="block text-xs text-text-muted">
-                    Yaxshi baho ilovani boshqalarga ko‘rinadigan qiladi.
-                  </span>
-                </span>
-              </a>
-            </li>
-          )}
-          <li>
-            <a
-              href={`mailto:${ALOQA_EMAIL}?subject=${encodeURIComponent(`${ILOVA_NOMI}: taklif`)}`}
-              className="flex min-h-touch items-center gap-3 rounded-xl px-3 text-sm text-text-strong transition hover:bg-surface-muted"
-            >
-              <MessageSquare className="size-5 shrink-0 text-brand-onsoft" aria-hidden />
-              <span>
-                <span className="block font-medium">Fikr va taklif yuboring</span>
-                <span className="block text-xs text-text-muted">
-                  Xato topdingizmi yoki biror narsa yetishmayaptimi — yozing.
-                </span>
-              </span>
-            </a>
-          </li>
-        </ul>
-      </section>
+      <PulsizYordam />
 
       <p className="px-1 text-center text-sm text-text-muted">
         {ILOVA_NOMI}dan foydalanayotganingiz uchun rahmat!
