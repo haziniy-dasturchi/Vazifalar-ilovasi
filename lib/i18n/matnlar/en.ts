@@ -362,7 +362,7 @@ export const en: Record<MatnKaliti, string> = {
   'takror.kunTanlashKerak': 'Pick at least one day',
 
   // ---------- Offline status ----------
-  'offline.yoq': 'No internet — keep working, changes are saved when you are back online',
+  'offline.yoq': "Offline — changes will sync later",
   'offline.kutmoqda': '{n} changes waiting',
   'offline.yuborilmoqda': 'Syncing {n} changes',
   'offline.sinxronlandi': 'Synced',
@@ -383,6 +383,7 @@ export const en: Record<MatnKaliti, string> = {
   'kirish.yakunlanmadi': "Sign-in was not completed. Please try again.",
   'kirish.xato': "Could not sign in. Check your internet connection and try again.",
   'kirish.til': "Language",
+  'kirish.internetYoq': "Connect to the internet — signing in needs a connection.",
   'vazifa.bajarildiTugma': "Done",
   'muhimlik.1': "Urgent",
   'muhimlik.2': "High",

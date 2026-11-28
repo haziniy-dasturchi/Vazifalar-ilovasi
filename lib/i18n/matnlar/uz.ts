@@ -375,7 +375,7 @@ export const uz = {
   // ---------- Offline holati ----------
   // Ilovada (Capacitor): internetsiz ham to'liq ishlaydi, o'zgarishlar
   // navbatga (outbox) tushadi va aloqa tiklanganda o'zi yuboriladi.
-  'offline.yoq': 'Internet yo‘q — ishlashda davom eting, aloqa tiklanganda saqlanadi',
+  'offline.yoq': "Internet yo‘q — o‘zgarishlar keyin saqlanadi",
   'offline.kutmoqda': '{n} ta o‘zgarish kutmoqda',
   'offline.yuborilmoqda': '{n} ta o‘zgarish sinxronlanmoqda',
   'offline.sinxronlandi': 'Sinxronlandi',
@@ -399,6 +399,7 @@ export const uz = {
   'kirish.yakunlanmadi': "Kirish yakunlanmadi. Qayta urinib ko‘ring.",
   'kirish.xato': "Kirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.",
   'kirish.til': "Til",
+  'kirish.internetYoq': "Internetga ulaning — kirish uchun aloqa kerak.",
   'vazifa.bajarildiTugma': "Bajarildi",
   'muhimlik.1': "Juda muhim",
   'muhimlik.2': "Muhim",

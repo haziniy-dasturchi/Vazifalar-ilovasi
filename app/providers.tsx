@@ -7,6 +7,7 @@ import { del, get, set } from 'idb-keyval'
 import { useEffect, useState } from 'react'
 import { ToastProvider } from '@/components/ui/toast'
 import { OfflineBelgisi } from '@/components/app/offline-belgisi'
+import { TilProvayder } from '@/components/app/til-provayder'
 import { OfflineTahrirlashOynasi } from '@/components/app/offline-tahrirlash-oynasi'
 import { mutatsiyalarniRoyxatdanOtkaz } from '@/lib/queries/mutatsiya-sozlamalari'
 
@@ -96,11 +97,20 @@ export function Providers({ children }: { children: React.ReactNode }) {
         endigina kelgan odamga sahifani o'qishdan oldin qalqib chiqib,
         tanishtiruvni to'sib qo'yardi.
       */}
+      {/*
+        Ildiz TilProvayder: oflayn belgisi, "Internetga ulaning" oynasi va
+        bildirishnomalar (toast) Shell'dan TASHQARIDA turadi — avval ular
+        doim o'zbekcha chiqardi. Bu yerda profil tili yo'q (qurilmadagi
+        tanlov yoki telefon tili); Shell ichidagi TilProvayder profilni
+        ham hisobga oladi.
+      */}
+      <TilProvayder profilTili={undefined}>
       <ToastProvider>
         <OfflineBelgisi />
         <OfflineTahrirlashOynasi />
         {children}
       </ToastProvider>
+      </TilProvayder>
     </PersistQueryClientProvider>
   )
 }

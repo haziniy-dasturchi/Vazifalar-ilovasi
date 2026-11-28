@@ -362,7 +362,7 @@ export const ru: Record<MatnKaliti, string> = {
   'takror.kunTanlashKerak': 'Выберите хотя бы один день',
 
   // ---------- Состояние офлайн ----------
-  'offline.yoq': 'Нет интернета — продолжайте работать, изменения сохранятся при подключении',
+  'offline.yoq': "Нет сети — изменения сохранятся позже",
   'offline.kutmoqda': 'изменений в очереди: {n}',
   'offline.yuborilmoqda': 'Синхронизация изменений: {n}',
   'offline.sinxronlandi': 'Синхронизировано',
@@ -384,6 +384,7 @@ export const ru: Record<MatnKaliti, string> = {
   'kirish.yakunlanmadi': "Вход не завершён. Попробуйте ещё раз.",
   'kirish.xato': "Не удалось войти. Проверьте интернет и попробуйте снова.",
   'kirish.til': "Язык",
+  'kirish.internetYoq': "Подключитесь к интернету — для входа нужна сеть.",
   'vazifa.bajarildiTugma': "Выполнено",
   'muhimlik.1': "Очень важно",
   'muhimlik.2': "Важно",

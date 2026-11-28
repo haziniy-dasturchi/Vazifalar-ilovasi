@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { onlineManager } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/toast'
@@ -93,6 +94,12 @@ export function KirishTugmalari() {
 
   async function kirish(provayder: Provayder) {
     if (band) return
+    // Internetsiz Google oynasi ochilmaydi — tugma esa avval abadiy
+    // "Ochilmoqda…" holatida qotib qolardi (emulyatorda aniqlandi)
+    if (!onlineManager.isOnline()) {
+      korsat({ matn: t('kirish.internetYoq'), tone: 'xato' })
+      return
+    }
     setBand(provayder)
     try {
       /*
@@ -106,7 +113,11 @@ export function KirishTugmalari() {
         kerak) — tugma `APPLE_YOQILGAN` bo'lmasa umuman ko'rinmaydi.
       */
       if (ilovaNativemi() && provayder === 'google') {
-        await googleBilanNativeKirish()
+        // Google oynasi javob bermay qolsa ham tugma qotib qolmasin
+        await Promise.race([
+          googleBilanNativeKirish(),
+          new Promise((_, rad) => setTimeout(() => rad(new Error('google-kutish-tugadi')), 90_000)),
+        ])
         router.replace(keyin?.startsWith('/') ? keyin : '/jarayonda')
         return
       }
