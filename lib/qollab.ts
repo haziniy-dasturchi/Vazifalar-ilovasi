@@ -37,8 +37,8 @@ export const XARAJATLAR: Xarajat[] = [
  * DIQQAT: bu raqam saytda hammaga ko'rinadi.
  */
 export const KARTA: { raqam: string; egasi: string } = {
-  raqam: '',
-  egasi: '',
+  raqam: '9860 1901 1281 9346',
+  egasi: 'XOLDAROV AZIZBEK',
 }
 
 /**
