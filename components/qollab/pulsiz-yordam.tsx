@@ -1,8 +1,9 @@
 'use client'
 
-import { Copy, Mail, Send, Star } from 'lucide-react'
+import { Copy, Send, Star } from 'lucide-react'
+import { FikrFormasi } from '@/components/qollab/fikr-formasi'
 import { useToast } from '@/components/ui/toast'
-import { ALOQA_EMAIL, DOMEN, ILOVA_NOMI, PLAY_STORE_HAVOLASI } from '@/lib/huquqiy'
+import { DOMEN, ILOVA_NOMI, PLAY_STORE_HAVOLASI } from '@/lib/huquqiy'
 
 const ULASHISH_MATNI = `${ILOVA_NOMI} — kunni rejalash uchun bepul ilova. Men ishlatyapman, sizga ham tavsiya qilaman:`
 
@@ -12,7 +13,7 @@ const ULASHISH_MATNI = `${ILOVA_NOMI} — kunni rejalash uchun bepul ilova. Men 
  * Ataylab tizimning "Ulashish" oynasi (navigator.share) va `mailto:`
  * ishlatilmaydi: kompyuterda birinchisi ko'pincha bo'sh oyna ochadi,
  * ikkinchisi esa pochta dasturi o'rnatilmagan bo'lsa hech narsa
- * qilmaydi. O'rniga har doim ishlaydigan aniq tugmalar.
+ * qilmaydi. Fikr ilova ichida yoziladi (`FikrFormasi`).
  */
 export function PulsizYordam() {
   const { korsat } = useToast()
@@ -27,7 +28,6 @@ export function PulsizYordam() {
   }
 
   const telegramHavola = `https://t.me/share/url?url=${encodeURIComponent(DOMEN)}&text=${encodeURIComponent(ULASHISH_MATNI)}`
-  const gmailHavola = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ALOQA_EMAIL)}&su=${encodeURIComponent(`${ILOVA_NOMI}: taklif`)}`
 
   const tugma =
     'flex min-h-touch items-center justify-center gap-2 rounded-xl border border-border-subtle px-3 text-sm font-medium text-text-strong transition hover:bg-surface-muted'
@@ -81,21 +81,7 @@ export function PulsizYordam() {
           <p className="text-xs text-text-muted">
             Xato topdingizmi yoki biror narsa yetishmayaptimi — yozing.
           </p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <a href={gmailHavola} target="_blank" rel="noopener noreferrer" className={tugma}>
-              <Mail className="size-4 text-brand-onsoft" aria-hidden />
-              Xat yozish
-            </a>
-            <button
-              type="button"
-              onClick={() => nusxala(ALOQA_EMAIL, 'Email manzil nusxalandi')}
-              className={`${tugma} min-w-0`}
-              title={ALOQA_EMAIL}
-            >
-              <Copy className="size-4 shrink-0 text-brand-onsoft" aria-hidden />
-              <span className="truncate">{ALOQA_EMAIL}</span>
-            </button>
-          </div>
+          <FikrFormasi />
         </div>
       </div>
     </section>
