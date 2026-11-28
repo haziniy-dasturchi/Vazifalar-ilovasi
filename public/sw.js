@@ -8,8 +8,9 @@
 //     ma'lumotni yangi deb ko'rsatish xatoga olib keladi
 
 // Versiya o'zgarsa brauzer yangi ishchini o'rnatadi va `activate`
-// eski keshlarni o'chiradi. v4: localhost'da eski JS yopishib qolgan
-const KESH = 'samara-v4'
+// eski keshlarni o'chiradi. v4: localhost'da eski JS yopishib qolgan.
+// v5: RSC (ilova ichidagi o'tishlar) eski sahifani berib turardi
+const KESH = 'samara-v5'
 
 /**
  * Ishlab chiqish serverida (`npm run dev`) hech narsa keshlanmaydi.
@@ -132,9 +133,28 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 2) Sahifalar (navigatsiya): avval tarmoq, bo'lmasa kesh, u ham
-  //    bo'lmasa zaxira sahifa. Shunda ma'lumot doim yangi bo'ladi,
-  //    lekin internet yo'qolganda ilova baribir ochiladi.
+  // 2) Sahifalar (navigatsiya) va Next.js sahifa ma'lumoti (RSC —
+  //    ilova ichida havola bosilganda keladi): avval tarmoq, bo'lmasa
+  //    kesh, u ham bo'lmasa zaxira sahifa. RSC oldin 3-qoidaga tushib
+  //    "avval keshdan" berilardi — deploydan keyin ham eski sahifa
+  //    ko'rinib qolardi.
+  const rscmi =
+    request.headers.get('RSC') === '1' || url.searchParams.has('_rsc')
+  if (rscmi) {
+    event.respondWith(
+      fetch(request)
+        .then((javob) => {
+          if (javob.ok) {
+            const nusxa = javob.clone()
+            caches.open(KESH).then((k) => k.put(request, nusxa))
+          }
+          return javob
+        })
+        .catch(async () => (await caches.match(request)) ?? Response.error())
+    )
+    return
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
