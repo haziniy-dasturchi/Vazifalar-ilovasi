@@ -268,9 +268,9 @@ function Mazmun({ s }: { s: AdminStatistika }) {
           izoh={t('admin.kpi.davrda', { son: s.foydalanuvchilar.davrda })}
           asosiy
         />
-        <Kartochka nom={`${t('admin.kpi.yangi')} · ${t('admin.kpi.bugun')}`} son={s.foydalanuvchilar.bugun} />
-        <Kartochka nom={`${t('admin.kpi.yangi')} · ${t('admin.kpi.hafta')}`} son={s.foydalanuvchilar.hafta} />
-        <Kartochka nom={`${t('admin.kpi.yangi')} · ${t('admin.kpi.oy')}`} son={s.foydalanuvchilar.oy} />
+        <Kartochka nom={t('admin.kpi.yangiBugun')} son={s.foydalanuvchilar.bugun} />
+        <Kartochka nom={t('admin.kpi.yangiHafta')} son={s.foydalanuvchilar.hafta} />
+        <Kartochka nom={t('admin.kpi.yangiOy')} son={s.foydalanuvchilar.oy} />
         <Kartochka nom={t('admin.kpi.dau')} son={s.faollik.dau} />
         <Kartochka nom={t('admin.kpi.wau')} son={s.faollik.wau} />
         <Kartochka nom={t('admin.kpi.mau')} son={s.faollik.mau} />
@@ -347,7 +347,7 @@ function Kartochka({
       <p className="mt-1 text-2xl font-bold tracking-tight text-text-strong tabular-nums md:text-3xl">
         {son.toLocaleString()}
       </p>
-      {izoh && <p className="mt-0.5 truncate text-xs text-text-faint">{izoh}</p>}
+      {izoh && <p className="mt-0.5 text-xs leading-snug text-text-faint">{izoh}</p>}
     </div>
   )
 }
