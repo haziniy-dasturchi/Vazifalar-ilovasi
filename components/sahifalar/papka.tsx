@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import {
   Archive,
+  BarChart3,
   ChevronDown,
   CircleCheckBig,
   EllipsisVertical,
@@ -44,6 +46,7 @@ import type { MatnKaliti } from '@/lib/i18n'
 import { PAPKA_ZAXIRA_ID } from '@/lib/yollar'
 import type { Section, Task } from '@/types/vazifalar'
 import { useOrqagaYopish } from '@/lib/orqaga'
+import { useAdminHolati } from '@/lib/queries/admin'
 
 /**
  * `id` sahifadan PROP sifatida emas, shu yerda olinadi. Veb'da u
@@ -612,6 +615,18 @@ function BolimBloki({
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
 
   const yopiq = bolim.is_collapsed
+  const t = useT()
+  /*
+    Admin uchun maxsus loyiha: nomi statistika sahifasini ochadi.
+    Bog'lanish ID bo'yicha va faqat serverdan keladi (admins jadvali) —
+    oddiy foydalanuvchida bu yerda hech narsa o'zgarmaydi. So'rov faqat
+    Loyihalar papkasida yuboriladi va barcha kartalar uchun bitta.
+  */
+  const adminHolati = useAdminHolati(loyihami)
+  const statistikaLoyihasimi =
+    loyihami &&
+    adminHolati.data?.admin === true &&
+    adminHolati.data.stats_loyiha_id === bolim.id
   // Sonlar BARCHA vazifalardan hisoblanadi...
   const ochiqSoni = vazifalar.filter((v) => v.status !== 'done').length
   const jami = vazifalar.length
@@ -661,9 +676,12 @@ function BolimBloki({
       <div className="mb-2 flex items-center gap-1 px-1">
         <button
           type="button"
-          onClick={() =>
+          onClick={(e) => {
+            // Faqat ro'yxatni ochadi/yopadi — statistika havolasiga
+            // (yoki kelajakda kartaga qo'yiladigan bosish amaliga) o'tmasin
+            e.stopPropagation()
             yangilash.mutate({ id: bolim.id, is_collapsed: !yopiq })
-          }
+          }}
           aria-expanded={!yopiq}
           aria-label={yopiq ? 'Ochish' : 'Yopish'}
           className="flex size-8 min-h-0 items-center justify-center rounded-lg text-text-faint transition hover:bg-surface-muted"
@@ -690,6 +708,23 @@ function BolimBloki({
             maxLength={120}
             className="flex-1 rounded-lg bg-surface px-2 py-1 text-sm font-semibold text-text-strong outline-none"
           />
+        ) : statistikaLoyihasimi ? (
+          <h2 className="min-w-0 flex-1 text-sm font-semibold text-text-strong">
+            <Link
+              href="/admin/stats"
+              title={t('admin.loyihaHavolasi')}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-md decoration-brand-accent underline-offset-4 transition hover:text-brand-onsoft hover:underline"
+            >
+              <span className="truncate">{bolim.name}</span>
+              <BarChart3
+                className="size-4 shrink-0 text-brand-accent"
+                aria-label={t('admin.sarlavha')}
+              />
+            </Link>
+            <span className="ml-2 font-normal text-text-faint">
+              {ochiqSoni}
+            </span>
+          </h2>
         ) : (
           <h2 className="flex-1 text-sm font-semibold text-text-strong">
             {bolim.name}

@@ -8,7 +8,7 @@ import {
 } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/env'
-import { ilovaNativemi } from '@/lib/platform'
+import { ilovaNativemi, nativePlatforma } from '@/lib/platform'
 
 let mijoz: ReturnType<typeof createBrowserClient<Database>> | undefined
 
@@ -150,8 +150,35 @@ export function createClient() {
             persistSession: true,
             detectSessionInUrl: false,
           },
+          global: { fetch: platformaliFetch },
         })
-      : createBrowserClient<Database>(supabaseUrl(), supabaseAnonKey())
+      : createBrowserClient<Database>(supabaseUrl(), supabaseAnonKey(), {
+          global: { fetch: platformaliFetch },
+        })
   }
   return mijoz
+}
+
+/**
+ * Baza so'rovlariga platforma belgisini (`web` | `android` | `ios`)
+ * qo'shadi. `tasks` triggeri uni kunlik faollik jurnaliga yozadi —
+ * admin statistikasidagi Web/Android taqsimoti shundan olinadi.
+ * Shaxsiy ma'lumot emas: faqat platforma nomi.
+ *
+ * Nega `global.headers` emas: u Edge funksiyalarga ham ketadi, ularning
+ * CORS ro'yxatida bu sarlavha yo'q — so'rov brauzerda to'silardi.
+ * Shu sababli sarlavha FAQAT `/rest/v1/` (PostgREST) so'rovlariga
+ * qo'shiladi; uning CORS'i so'ralgan sarlavhalarga ruxsat beradi.
+ */
+const PLATFORMA_SARLAVHASI = 'x-samara-platforma'
+
+const platformaliFetch: typeof fetch = (manzil, sozlama) => {
+  const url =
+    typeof manzil === 'string' ? manzil : manzil instanceof URL ? manzil.href : manzil.url
+  if (!url.includes('/rest/v1/')) return fetch(manzil, sozlama)
+  const sarlavhalar = new Headers(
+    sozlama?.headers ?? (manzil instanceof Request ? manzil.headers : undefined)
+  )
+  sarlavhalar.set(PLATFORMA_SARLAVHASI, nativePlatforma() ?? 'web')
+  return fetch(manzil, { ...sozlama, headers: sarlavhalar })
 }

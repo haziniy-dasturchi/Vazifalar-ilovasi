@@ -37,4 +37,7 @@ export const kalit = {
     ['vazifalar', 'hisobot', boshlanish, tugash] as const,
   foizJurnali: (boshlanish: string, tugash: string) =>
     ['vazifalar', 'foiz-jurnali', boshlanish, tugash] as const,
+  /** Admin: chaqiruvchi admin-mi + statistika loyihasi ID'si */
+  adminHolati: ['admin', 'holat'] as const,
+  adminStatistika: (davr: string) => ['admin', 'statistika', davr] as const,
 }
