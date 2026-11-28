@@ -1,6 +1,7 @@
 'use client'
 
 import { Oyna } from './oyna'
+import { useT } from '@/components/app/til-provayder'
 
 /** Tasdiqlash oynasi — o'chirish kabi qaytarib bo'lmaydigan harakatlar uchun */
 export function Tasdiq({
@@ -20,6 +21,7 @@ export function Tasdiq({
   yop: () => void
   bajarilmoqda?: boolean
 }) {
+  const t = useT()
   return (
     <Oyna sarlavha={sarlavha} yop={yop}>
       <p className="text-base leading-relaxed text-text-muted">{matn}</p>
@@ -30,7 +32,7 @@ export function Tasdiq({
           onClick={yop}
           className="rounded-xl border border-border-subtle px-5 py-3 text-base font-medium text-text-strong transition hover:bg-surface-muted"
         >
-          Bekor qilish
+          {t('umumiy.bekor')}
         </button>
         <button
           type="button"
@@ -42,7 +44,7 @@ export function Tasdiq({
               : 'bg-brand-primary hover:bg-brand-primary-hover'
           }`}
         >
-          {bajarilmoqda ? 'Bajarilmoqda…' : tugmaMatni}
+          {bajarilmoqda ? t('umumiy.kuting') : tugmaMatni}
         </button>
       </div>
     </Oyna>

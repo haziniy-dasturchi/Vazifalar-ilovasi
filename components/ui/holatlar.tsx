@@ -7,8 +7,9 @@ import { useT } from '@/components/app/til-provayder'
 
 /** Yuklanish skeleti — vazifa qatorlari shaklida */
 export function Yuklanmoqda({ qator = 4 }: { qator?: number }) {
+  const t = useT()
   return (
-    <ul className="space-y-2" aria-label="Yuklanmoqda" aria-busy="true">
+    <ul className="space-y-2" aria-label={t('umumiy.yuklanmoqda')} aria-busy="true">
       {Array.from({ length: qator }, (_, i) => (
         <li
           key={i}

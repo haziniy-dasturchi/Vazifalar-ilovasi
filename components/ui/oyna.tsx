@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useOrqagaYopish } from '@/lib/orqaga'
+import { useT } from '@/components/app/til-provayder'
 
 /**
  * Bir nechta oyna ustma-ust ochilishi mumkin (masalan vazifani
@@ -34,6 +35,7 @@ export function Oyna({
   children: React.ReactNode
   kenglik?: 'oddiy' | 'keng'
 }) {
+  const t = useT()
   const panelRef = useRef<HTMLDivElement>(null)
   const [id] = useState(() => Symbol('oyna'))
 
@@ -90,7 +92,7 @@ export function Oyna({
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <button
         type="button"
-        aria-label="Yopish"
+        aria-label={t('umumiy.yopish')}
         onClick={yop}
         className="absolute inset-0 min-h-0 cursor-default bg-brand-ink/40 backdrop-blur-[2px]"
       />
@@ -118,7 +120,7 @@ export function Oyna({
           <button
             type="button"
             onClick={yop}
-            aria-label="Yopish"
+            aria-label={t('umumiy.yopish')}
             className="-mt-1 -mr-2 flex size-10 min-h-0 shrink-0 items-center justify-center rounded-xl text-text-faint transition hover:bg-surface-muted hover:text-text-strong"
           >
             <X className="size-5" aria-hidden />

@@ -49,6 +49,7 @@ export function HolatBelgisi({ holat }: { holat: KorinishHolati }) {
 }
 
 export function MuhimlikBelgisi({ muhimlik }: { muhimlik: number }) {
+  const t = useT()
   const rang = MUHIMLIK_RANGI[muhimlik] ?? '#9ca3af'
   return (
     <span
@@ -56,7 +57,7 @@ export function MuhimlikBelgisi({ muhimlik }: { muhimlik: number }) {
       style={{ color: rang, backgroundColor: `${rang}1f` }}
     >
       <span className="size-2 rounded-full" style={{ backgroundColor: rang }} aria-hidden />
-      {MUHIMLIK_NOMI[muhimlik]}
+      {t(MUHIMLIK_NOMI[muhimlik])}
     </span>
   )
 }

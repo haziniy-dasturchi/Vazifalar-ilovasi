@@ -12,8 +12,10 @@ import { useBolimNomlari } from '@/lib/queries/bolimlar'
 import { bugunISO, sarlavhaSana } from '@/lib/sana'
 import { BugunTopshiriqXulosasi } from '@/components/topshiriq/hisobot'
 import { bugungiBajarilganlar, iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { useT } from '@/components/app/til-provayder'
 
 export function BugunKorinishi() {
+  const t = useT()
   const { data, isPending, isError, refetch } = useBugungiVazifalar()
   const { data: papkalar } = usePapkalar()
   const bolimNomlari = useBolimNomlari()
@@ -54,7 +56,7 @@ export function BugunKorinishi() {
   }
 
   return (
-    <Sahifa sarlavha="Bugun" tavsif={sarlavhaSana()}>
+    <Sahifa sarlavha={t('nav.bugun')} tavsif={sarlavhaSana()}>
       {/* Topshiriqlardan mendan harakat kutayotganlari (bo'lmasa — ko'rinmaydi) */}
       <BugunTopshiriqXulosasi />
       {isPending ? (
@@ -64,14 +66,14 @@ export function BugunKorinishi() {
       ) : hammasiBosh ? (
         <BoshHolat
           ikonka={ListChecks}
-          sarlavha="Bugunga vazifa yo‘q"
-          matn="Hali vazifa yo‘q — pastdagi maydondan qo‘shing."
+          sarlavha={t('sahifa.bugun.bosh')}
+          matn={t('sahifa.bugun.boshMatn')}
         />
       ) : (
         <>
           {kechikkan.length > 0 && (
             <Guruh
-              sarlavha="Kechikkan"
+              sarlavha={t('sahifa.bugun.kechikkan')}
               soni={kechikkan.length}
               rang="#dc2626"
               amal={<KechikkanlarniKochirish idlar={kechikkan.map((v) => v.id)} />}
@@ -81,7 +83,7 @@ export function BugunKorinishi() {
           )}
 
           {bugungi.length > 0 && (
-            <Guruh sarlavha="Bugun" soni={bugungi.length}>
+            <Guruh sarlavha={t('nav.bugun')} soni={bugungi.length}>
               <ul className="space-y-2">{bugungi.map(qator)}</ul>
             </Guruh>
           )}
@@ -89,8 +91,8 @@ export function BugunKorinishi() {
           {bugungi.length === 0 && kechikkan.length === 0 && (
             <BoshHolat
               rasm="/illustrations/empty-today-done.svg"
-              sarlavha="Bugungi ishlar tugadi"
-              matn="Bugun rejalashtirilgan vazifalar qolmadi."
+              sarlavha={t('sahifa.bugun.tugadi')}
+              matn={t('sahifa.bugun.tugadiMatn')}
             />
           )}
         </>
@@ -110,7 +112,7 @@ export function BugunKorinishi() {
 
       {!isPending && !isError && bajarilgan.length > 0 && (
         <div className="mt-6">
-          <Guruh sarlavha="Bugun bajarildi" soni={bajarilgan.length}>
+          <Guruh sarlavha={t('sahifa.bugun.bajarildi')} soni={bajarilgan.length}>
             <ul className="space-y-2">{bajarilgan.map(qator)}</ul>
           </Guruh>
         </div>

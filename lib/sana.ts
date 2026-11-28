@@ -42,6 +42,38 @@ export const KUNLAR = [
 
 export const QISQA_KUNLAR = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'] as const
 
+/**
+ * Sanalar qaysi tilda yoziladi. `TilProvayder` har chizishda
+ * o'rnatadi — shuning uchun bu funksiyalarni chaqiradigan har bir
+ * komponent (ular TilProvayder ichida) tanlangan tilda matn oladi.
+ * Ingliz/rus uchun `Intl` (brauzerda tayyor), o'zbekcha esa qo'lda:
+ * Intl'ning uz formati "12-noyabr" emas, "noyabr 12" beradi.
+ */
+type SanaTili = 'uz' | 'en' | 'ru'
+let joriyTil: SanaTili = 'uz'
+
+export function sanaTiliniOrnat(til: SanaTili) {
+  joriyTil = til
+}
+
+function intl(d: Date, o: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(joriyTil, o).format(d)
+}
+
+const katta = (m: string) => m.charAt(0).toUpperCase() + m.slice(1)
+
+/** Oy nomi (kalendar sarlavhasi uchun): "noyabr" / "November" / "ноябрь" */
+export function oyNomi(oy: number): string {
+  if (joriyTil === 'uz') return OYLAR[oy]
+  return intl(new Date(2000, oy, 1), { month: 'long' })
+}
+
+const SOZLAR = {
+  uz: { bugun: 'Bugun', ertaga: 'Ertaga', kecha: 'Kecha', kechaEdi: 'Kecha edi', kechikdi: (n: number) => `${n} kun kechikdi` },
+  en: { bugun: 'Today', ertaga: 'Tomorrow', kecha: 'Yesterday', kechaEdi: 'Was due yesterday', kechikdi: (n: number) => `${n} days overdue` },
+  ru: { bugun: 'Сегодня', ertaga: 'Завтра', kecha: 'Вчера', kechaEdi: 'Было вчера', kechikdi: (n: number) => `Просрочено на ${n} дн.` },
+} as const
+
 /** Bugungi sana, bazadagi `date` ustuni formatida */
 export function bugunISO(): string {
   return format(new Date(), 'yyyy-MM-dd')
@@ -73,6 +105,9 @@ export function toliqSana(iso: string): string {
   const d = parseISO(iso)
   const yil = d.getFullYear()
   const joriyYil = new Date().getFullYear()
+  if (joriyTil !== 'uz') {
+    return intl(d, { day: 'numeric', month: 'long', ...(yil === joriyYil ? {} : { year: 'numeric' }) })
+  }
   const asos = `${d.getDate()}-${OYLAR[d.getMonth()]}`
   return yil === joriyYil ? asos : `${asos} ${yil}`
 }
@@ -83,13 +118,13 @@ export function toliqSana(iso: string): string {
  */
 export function sanaMatni(iso: string): string {
   const farq = kunFarqi(iso)
-  if (farq === 0) return 'Bugun'
-  if (farq === 1) return 'Ertaga'
-  if (farq === -1) return 'Kecha'
+  const s = SOZLAR[joriyTil]
+  if (farq === 0) return s.bugun
+  if (farq === 1) return s.ertaga
+  if (farq === -1) return s.kecha
   if (farq > 1 && farq < 7) {
     const d = parseISO(iso)
-    const nom = KUNLAR[d.getDay()]
-    return nom.charAt(0).toUpperCase() + nom.slice(1)
+    return katta(joriyTil === 'uz' ? KUNLAR[d.getDay()] : intl(d, { weekday: 'long' }))
   }
   return toliqSana(iso)
 }
@@ -108,8 +143,8 @@ export function kunOraligi(boshlanish: string, tugash: string): number {
 /** Kechikkan vazifa uchun: "3 kun kechikdi" */
 export function kechikishMatni(iso: string): string {
   const kun = Math.abs(kunFarqi(iso))
-  if (kun === 1) return 'Kecha edi'
-  return `${kun} kun kechikdi`
+  if (kun === 1) return SOZLAR[joriyTil].kechaEdi
+  return SOZLAR[joriyTil].kechikdi(kun)
 }
 
 /** Vaqtni "17:00" ko'rinishida (bazada "17:00:00" keladi) */
@@ -152,5 +187,6 @@ export function kelgusiKunlar(kun = 7): string[] {
 /** Sarlavhalar uchun: "30-oktabr, payshanba" */
 export function sarlavhaSana(iso: string = bugunISO()): string {
   const d = parseISO(iso)
+  if (joriyTil !== 'uz') return intl(d, { day: 'numeric', month: 'long', weekday: 'long' })
   return `${d.getDate()}-${OYLAR[d.getMonth()]}, ${KUNLAR[d.getDay()]}`
 }

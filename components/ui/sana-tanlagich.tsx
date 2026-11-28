@@ -29,7 +29,7 @@ import {
   Sunrise,
   X,
 } from 'lucide-react'
-import { OYLAR, isoDan, isoGa, toliqSana } from '@/lib/sana'
+import { oyNomi, isoDan, isoGa, toliqSana } from '@/lib/sana'
 import { useT } from '@/components/app/til-provayder'
 import {
   HAR_HAFTA,
@@ -396,7 +396,7 @@ function SanaPaneli({
     <>
       <button
         type="button"
-        aria-label="Yopish"
+        aria-label={t('umumiy.yopish')}
         onClick={yopish}
         className="fixed inset-0 z-[90] min-h-0 cursor-default"
       />
@@ -486,7 +486,7 @@ function SanaPaneli({
               <ChevronLeft className="size-4" aria-hidden />
             </button>
             <span className="text-sm font-semibold text-text-strong capitalize">
-              {OYLAR[korinishOy.getMonth()]} {korinishOy.getFullYear()}
+              {oyNomi(korinishOy.getMonth())} {korinishOy.getFullYear()}
             </span>
             <button
               type="button"
@@ -734,7 +734,7 @@ function SanaPaneli({
             onClick={yopish}
             className="min-h-0 w-full rounded-lg bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-primary-hover sm:w-auto"
           >
-            Tayyor
+            {t('umumiy.tayyor')}
           </button>
         </div>
       </div>

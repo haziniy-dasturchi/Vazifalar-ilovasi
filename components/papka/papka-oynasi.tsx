@@ -16,6 +16,7 @@ import {
 } from '@/lib/papka-stillari'
 import type { Folder } from '@/types/vazifalar'
 import { papkaYoli } from '@/lib/yollar'
+import { useT } from '@/components/app/til-provayder'
 
 export function PapkaOynasi({
   papka,
@@ -24,6 +25,7 @@ export function PapkaOynasi({
   papka?: Folder
   yop: () => void
 }) {
+  const t = useT()
   const tahrir = Boolean(papka)
   const router = useRouter()
   const { korsat } = useToast()
@@ -50,7 +52,7 @@ export function PapkaOynasi({
 
     if (papka) {
       yangilash.mutate({ id: papka.id, ...maydonlar })
-      korsat({ matn: 'Papka yangilandi', tone: 'muvaffaqiyat' })
+      korsat({ matn: t('papka.yangilandi'), tone: 'muvaffaqiyat' })
       yop()
       return
     }
@@ -61,24 +63,24 @@ export function PapkaOynasi({
     if (onlineManager.isOnline()) {
       try {
         const yangi = await yaratish.mutateAsync(maydonlar)
-        korsat({ matn: 'Papka yaratildi', tone: 'muvaffaqiyat' })
+        korsat({ matn: t('papka.yaratildi'), tone: 'muvaffaqiyat' })
         yop()
         router.push(papkaYoli(yangi.id))
       } catch {
-        korsat({ matn: 'Saqlab bo‘lmadi. Qayta urinib ko‘ring.', tone: 'xato' })
+        korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
       }
       return
     }
 
     yaratish.mutate(maydonlar)
-    korsat({ matn: 'Papka yaratildi', tone: 'muvaffaqiyat' })
+    korsat({ matn: t('papka.yaratildi'), tone: 'muvaffaqiyat' })
     yop()
   }
 
   const Oldindan = papkaIkonkasi(ikonka)
 
   return (
-    <Oyna sarlavha={tahrir ? 'Papkani tahrirlash' : 'Yangi papka'} yop={yop}>
+    <Oyna sarlavha={tahrir ? t('papka.tahrirSarlavha') : t('papka.yangi')} yop={yop}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -89,7 +91,7 @@ export function PapkaOynasi({
         {!tahrir && (
           <div className="mb-5">
             <p className="mb-2 text-sm font-medium text-text-muted">
-              Tayyor nomlar
+              {t('papka.tayyorNomlar')}
             </p>
             <div className="flex flex-wrap gap-2">
               {SHABLON_PAPKALAR.map((shablon) => (
@@ -112,7 +114,7 @@ export function PapkaOynasi({
 
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-text-muted">
-            Papka nomi
+            {t('papka.nomi')}
           </span>
           <div className="flex items-center gap-3 rounded-xl border border-border-control bg-surface px-4 focus-within:border-brand-onsoft">
             <Oldindan
@@ -123,7 +125,7 @@ export function PapkaOynasi({
             <input
               value={nom}
               onChange={(e) => setNom(e.target.value)}
-              placeholder="Masalan: Ish"
+              placeholder={t('papka.misol')}
               maxLength={120}
               autoFocus
               className="min-h-touch flex-1 bg-transparent py-3 text-base text-text-strong outline-none placeholder:text-text-faint"
@@ -133,7 +135,7 @@ export function PapkaOynasi({
 
         <fieldset className="mt-5">
           <legend className="mb-2 text-sm font-medium text-text-muted">
-            Rang
+            {t('papka.rang')}
           </legend>
           <div className="flex flex-wrap gap-2">
             {PAPKA_RANGLARI.map((r) => (
@@ -156,7 +158,7 @@ export function PapkaOynasi({
 
         <fieldset className="mt-5">
           <legend className="mb-2 text-sm font-medium text-text-muted">
-            Belgi
+            {t('papka.belgi')}
           </legend>
           <div className="grid grid-cols-7 gap-2">
             {IKONKA_RUYXATI.filter((n) => n !== 'inbox').map((nomi) => {
@@ -190,7 +192,7 @@ export function PapkaOynasi({
           disabled={!nomToliq || bajarilmoqda}
           className="mt-7 w-full rounded-xl bg-brand-primary px-6 py-4 text-base font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-40"
         >
-          {bajarilmoqda ? 'Saqlanmoqda…' : tahrir ? 'Saqlash' : 'Papka yaratish'}
+          {bajarilmoqda ? t('umumiy.saqlanmoqda') : tahrir ? t('umumiy.saqlash') : t('papka.yaratish')}
         </button>
       </form>
     </Oyna>

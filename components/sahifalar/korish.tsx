@@ -80,7 +80,7 @@ export function KorishKorinishi() {
   ).length
 
   return (
-    <Sahifa sarlavha="Ko‘rish" tavsif={sarlavhaSana()}>
+    <Sahifa sarlavha={t('nav.korish')} tavsif={sarlavhaSana()}>
       {isPending || jarayondaYuklanmoqda ? (
         <Yuklanmoqda qator={2} />
       ) : (
@@ -119,14 +119,14 @@ export function KorishKorinishi() {
           <section className="mt-7 space-y-3">
             <KelgusiKarta
               ikonka={Moon}
-              sarlavha="Kechki reja"
-              matn="Ertangi kun uchun vazifalarni oldindan belgilab qo‘ying."
+              sarlavha={t('sahifa.kechki.sarlavha')}
+              matn={t('sahifa.korish.kechkiMatn')}
               href="/kechki-reja"
             />
             <KelgusiKarta
               ikonka={BarChart3}
-              sarlavha="Hisobot"
-              matn="Istalgan davr bo‘yicha bajarilgan va qolgan ishlar, papkalar holati."
+              sarlavha={t('sahifa.hisobot.sarlavha')}
+              matn={t('sahifa.korish.hisobotMatn')}
               href="/hisobot"
             />
             {/*
@@ -142,8 +142,8 @@ export function KorishKorinishi() {
             */}
             <KelgusiKarta
               ikonka={Settings}
-              sarlavha="Sozlamalar"
-              matn="Profil rasmi, ko‘rinish, yon panel tartibi va bildirishnomalar."
+              sarlavha={t('nav.sozlamalar')}
+              matn={t('sahifa.korish.sozlamalarMatn')}
               href="/sozlamalar"
             />
           </section>
@@ -188,12 +188,12 @@ export function KorishKorinishi() {
               ham bularni talab qiladi */}
           <section className="mt-7 space-y-3">
             <h2 className="px-1 text-sm font-semibold text-text-muted">
-              Hisob
+              {t('sahifa.korish.hisob')}
             </h2>
 
             <div className="overflow-hidden rounded-2xl bg-surface shadow-card">
-              <HuquqiyHavola href="/maxfiylik" matn="Maxfiylik siyosati" />
-              <HuquqiyHavola href="/shartlar" matn="Foydalanish shartlari" />
+              <HuquqiyHavola href="/maxfiylik" matn={t('sahifa.korish.maxfiylik')} />
+              <HuquqiyHavola href="/shartlar" matn={t('sahifa.korish.shartlar')} />
             </div>
 
             <HisobOchirish />

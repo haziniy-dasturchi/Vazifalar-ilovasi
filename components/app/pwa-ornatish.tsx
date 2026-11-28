@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import { Download, Share } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
+import type { MatnKaliti } from '@/lib/i18n'
 import { ilovaNativemi } from '@/lib/platform'
+import { useT } from '@/components/app/til-provayder'
 
 /** Standart DOM tiplarida hali yo'q (yangi, tajribaviy brauzer hodisasi) */
 interface OrnatishTaklifi extends Event {
@@ -66,21 +68,15 @@ function usulniAniqla(): Usul {
   return 'avto'
 }
 
-const MATN: Record<Usul, string> = {
-  ios: 'iPhone’da o‘rnatish uch bosqichda bo‘ladi:',
-  'ios-boshqa-brauzer':
-    'Ulashish menyusida “Bosh ekranga qo‘shish” bandini qidiring. Topmasangiz — shu sahifani Safari’da oching, u yerda bu band doim bor.',
-  'mac-safari':
-    'Yuqoridagi menyudan Fayl → “Dockka qo‘shish” (File → Add to Dock) ni tanlang — Samara alohida ilova bo‘lib Dock’ingizda turadi.',
-  avto: 'Bosh ekraningizga qo‘shib qo‘ying — tezroq ishlaydi va bitta bosish bilan ochiladi, xuddi oddiy ilova kabi.',
+const MATN: Record<Usul, MatnKaliti> = {
+  ios: 'pwa.ios',
+  'ios-boshqa-brauzer': 'pwa.iosBoshqa',
+  'mac-safari': 'pwa.mac',
+  avto: 'pwa.avto',
 }
 
 /** iPhone uchun aniq qadamlar — matn bilan tushuntirish yetarli emas edi */
-const IOS_QADAMLAR = [
-  'Ekranning pastidagi Ulashish belgisini bosing',
-  '“Bosh ekranga qo‘shish” (Add to Home Screen) gacha pastga suring',
-  'O‘ng yuqoridagi “Qo‘shish” (Add) ni bosing',
-]
+const IOS_QADAMLAR: MatnKaliti[] = ['pwa.ios1', 'pwa.ios2', 'pwa.ios3']
 
 /**
  * Ilovani o'rnatishga taklif qiluvchi modal — telefonda ham,
@@ -95,6 +91,7 @@ const IOS_QADAMLAR = [
  * orqali natijani o'qiydi.
  */
 export function PwaOrnatish() {
+  const t = useT()
   const [korsat, setKorsat] = useState(false)
   const [usul, setUsul] = useState<Usul>('avto')
   const [taklif, setTaklif] = useState<OrnatishTaklifi | null>(null)
@@ -222,7 +219,7 @@ export function PwaOrnatish() {
   const qollanma = usul !== 'avto'
 
   return (
-    <Oyna sarlavha="Ilovani o‘rnating" yop={yopish}>
+    <Oyna sarlavha={t('pwa.sarlavha')} yop={yopish}>
       <div className="flex flex-col items-center gap-4 pb-2 text-center">
         {/*
           Ikonka ham o'rnatishni boshlaydi.
@@ -240,7 +237,7 @@ export function PwaOrnatish() {
             type="button"
             onClick={ornat}
             disabled={ornatilmoqda || !taklif}
-            aria-label="Ilovani o‘rnatish"
+            aria-label={t('pwa.ornatishAria')}
             className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-brand-soft transition hover:bg-brand-primary hover:text-white active:scale-95 disabled:opacity-60 [&:hover_svg]:text-white"
           >
             <Download className="size-7 text-brand-onsoft" aria-hidden />
@@ -248,7 +245,7 @@ export function PwaOrnatish() {
         )}
 
         <p className="text-base leading-relaxed text-text-muted">
-          {MATN[usul]}
+          {t(MATN[usul])}
         </p>
 
         {/* iPhone uchun aniq qadamlar.
@@ -262,7 +259,7 @@ export function PwaOrnatish() {
                   {i + 1}
                 </span>
                 <span className="text-sm leading-relaxed text-text-strong">
-                  {qadam}
+                  {t(qadam)}
                   {i === 0 && (
                     <Share
                       className="mx-1 inline size-4 align-text-bottom text-brand-onsoft"
@@ -279,8 +276,7 @@ export function PwaOrnatish() {
           // Safari o'rnatishni dastur orqali boshlashga ruxsat bermaydi —
           // foydalanuvchi o'zi menyudan tanlashi kerak
           <p className="text-sm text-text-faint">
-            O‘rnatgandan keyin ilova tezroq ochiladi va internetsiz ham
-            ishlaydi.
+            {t('pwa.foyda')}
           </p>
         ) : (
           <button
@@ -289,7 +285,7 @@ export function PwaOrnatish() {
             disabled={ornatilmoqda || !taklif}
             className="min-h-touch w-full rounded-xl bg-brand-primary px-6 text-base font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-60"
           >
-            {ornatilmoqda ? 'Kuting…' : 'O‘rnatish'}
+            {ornatilmoqda ? t('umumiy.kuting') : t('pwa.ornatish')}
           </button>
         )}
       </div>

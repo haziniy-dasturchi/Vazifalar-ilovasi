@@ -7,11 +7,8 @@ import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/toast'
 import { ilovaNativemi } from '@/lib/platform'
 import { googleBilanNativeKirish } from '@/lib/google-kirish'
+import { useT } from '@/components/app/til-provayder'
 
-const XATOLAR: Record<string, string> = {
-  kod_yoq: 'Kirish yakunlanmadi. Qayta urinib ko‘ring.',
-  sessiya: 'Kirish yakunlanmadi. Qayta urinib ko‘ring.',
-}
 
 /**
  * `useSearchParams()` ishlatadi — Capacitor statik eksporti uchun MUHIM:
@@ -20,9 +17,11 @@ const XATOLAR: Record<string, string> = {
  * appda ham bir xil ishlaydi.
  */
 export function KirishXatosi() {
+  const t = useT()
   const xato = useSearchParams().get('xato')
   if (!xato) return null
-  const matn = XATOLAR[xato] ?? XATOLAR.sessiya
+  // Har qanday xato kodi uchun bitta tushunarli matn (kod_yoq, sessiya)
+  const matn = t('kirish.yakunlanmadi')
 
   return (
     <p
@@ -90,6 +89,7 @@ export function KirishTugmalari() {
   // Qaysi tugma bosilgani — ikkalasini birdan bloklamaslik uchun
   const [band, setBand] = useState<Provayder | null>(null)
   const { korsat } = useToast()
+  const t = useT()
 
   async function kirish(provayder: Provayder) {
     if (band) return
@@ -133,7 +133,7 @@ export function KirishTugmalari() {
       console.error(xato)
       setBand(null)
       korsat({
-        matn: 'Kirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.',
+        matn: t('kirish.xato'),
         tone: 'xato',
       })
     }
@@ -152,7 +152,7 @@ export function KirishTugmalari() {
         ) : (
           <GoogleBelgi />
         )}
-        {band === 'google' ? 'Ochilmoqda…' : 'Google bilan davom etish'}
+        {band === 'google' ? t('kirish.ochilmoqda') : t('kirish.google')}
       </button>
 
       {APPLE_YOQILGAN && (
@@ -167,7 +167,7 @@ export function KirishTugmalari() {
           ) : (
             <AppleBelgi />
           )}
-          {band === 'apple' ? 'Ochilmoqda…' : 'Apple bilan davom etish'}
+          {band === 'apple' ? t('kirish.ochilmoqda') : t('kirish.apple')}
         </button>
       )}
     </div>

@@ -29,7 +29,7 @@ import { Oyna } from '@/components/ui/oyna'
 import { useToast } from '@/components/ui/toast'
 import { useT } from '@/components/app/til-provayder'
 import { useVazifaYangilash } from '@/lib/queries/vazifalar'
-import { OYLAR, isoGa, toliqSana } from '@/lib/sana'
+import { oyNomi, isoGa, toliqSana } from '@/lib/sana'
 import type { MatnKaliti } from '@/lib/i18n'
 
 const HAFTA_KUNLARI: MatnKaliti[] = [
@@ -143,7 +143,7 @@ function KochirishOynasi({ idlar, yop }: { idlar: string[]; yop: () => void }) {
           </button>
           <span className="flex items-center gap-1.5 text-sm font-semibold text-text-strong capitalize">
             <CalendarClock className="size-4 text-text-faint" aria-hidden />
-            {OYLAR[korinishOy.getMonth()]} {korinishOy.getFullYear()}
+            {oyNomi(korinishOy.getMonth())} {korinishOy.getFullYear()}
           </span>
           <button
             type="button"

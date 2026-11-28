@@ -7,9 +7,9 @@ import { TriangleAlert, UserX } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { useToast } from '@/components/ui/toast'
 import { createClient } from '@/lib/supabase/client'
+import { useT } from '@/components/app/til-provayder'
 
 /** Tasdiqlash uchun yoziladigan so'z */
-const TASDIQ_SOZI = 'O‘CHIRISH'
 
 /**
  * Yozilgan so'zni solishtirishga tayyorlaydi.
@@ -40,6 +40,7 @@ function soddalashtir(matn: string): string {
  * bosib yuborishning oldini oladi.
  */
 export function HisobOchirish() {
+  const t = useT()
   const [ochiq, setOchiq] = useState(false)
 
   return (
@@ -50,10 +51,9 @@ export function HisobOchirish() {
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-text-strong">Hisobni o‘chirish</p>
+          <p className="font-semibold text-text-strong">{t('hisob.ochirish')}</p>
           <p className="mt-1 text-sm leading-relaxed text-text-muted">
-            Hisobingiz va barcha vazifalaringiz butunlay o‘chadi. Buni
-            qaytarib bo‘lmaydi.
+            {t('hisob.ochirishMatn')}
           </p>
         </div>
 
@@ -62,7 +62,7 @@ export function HisobOchirish() {
           onClick={() => setOchiq(true)}
           className="min-h-touch shrink-0 rounded-xl border border-danger/35 px-4 text-sm font-semibold text-danger transition hover:bg-danger-soft"
         >
-          O‘chirish
+          {t('umumiy.ochirish')}
         </button>
       </div>
 
@@ -72,12 +72,14 @@ export function HisobOchirish() {
 }
 
 function TasdiqOynasi({ yop }: { yop: () => void }) {
+  const t = useT()
   const [matn, setMatn] = useState('')
   const [bajarilmoqda, setBajarilmoqda] = useState(false)
   const { korsat } = useToast()
   const router = useRouter()
   const qc = useQueryClient()
 
+  const TASDIQ_SOZI = t('hisob.tasdiqSozi')
   const tayyor = soddalashtir(matn) === soddalashtir(TASDIQ_SOZI)
 
   async function ochir() {
@@ -90,7 +92,7 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
     if (error) {
       setBajarilmoqda(false)
       korsat({
-        matn: 'O‘chirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.',
+        matn: t('hisob.ochirilmadi'),
         tone: 'xato',
       })
       return
@@ -104,8 +106,8 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
 
   return (
     <Oyna
-      sarlavha="Hisobni o‘chirish"
-      tavsif="Bu amalni qaytarib bo‘lmaydi"
+      sarlavha={t('hisob.ochirish')}
+      tavsif={t('hisob.qaytarilmaydi')}
       yop={bajarilmoqda ? () => {} : yop}
     >
       <div className="space-y-4">
@@ -115,13 +117,13 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
             aria-hidden
           />
           <div className="text-sm leading-relaxed text-danger">
-            <p className="font-semibold">Nimalar o‘chadi:</p>
+            <p className="font-semibold">{t('hisob.nimalarOchadi')}</p>
             <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
-              <li>Hisobingiz va profilingiz</li>
-              <li>Barcha vazifalar, papkalar va loyihalar</li>
-              <li>Bajarilish tarixi va hisobotlar</li>
+              <li>{t('hisob.profil')}</li>
+              <li>{t('hisob.vazifalar')}</li>
+              <li>{t('hisob.tarix')}</li>
             </ul>
-            <p className="mt-2">Zaxira nusxa saqlanmaydi.</p>
+            <p className="mt-2">{t('hisob.zaxiraYoq')}</p>
           </div>
         </div>
 
@@ -130,8 +132,8 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
             htmlFor="tasdiq-sozi"
             className="block text-sm text-text-muted"
           >
-            Davom etish uchun <strong className="text-text-strong">{TASDIQ_SOZI}</strong>{' '}
-            so‘zini yozing
+            {t('hisob.davomUchun')} <strong className="text-text-strong">{TASDIQ_SOZI}</strong>{' '}
+            {t('hisob.soziniYozing')}
           </label>
           <input
             id="tasdiq-sozi"
@@ -151,7 +153,7 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
             disabled={bajarilmoqda}
             className="min-h-touch rounded-xl px-4 text-sm font-medium text-text-muted transition hover:bg-surface-muted disabled:opacity-50"
           >
-            Bekor qilish
+            {t('umumiy.bekor')}
           </button>
           <button
             type="button"
@@ -159,7 +161,7 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
             disabled={!tayyor || bajarilmoqda}
             className="min-h-touch rounded-xl bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-40"
           >
-            {bajarilmoqda ? 'O‘chirilmoqda…' : 'Butunlay o‘chirish'}
+            {bajarilmoqda ? t('hisob.ochirilmoqda') : t('hisob.butunlay')}
           </button>
         </div>
       </div>

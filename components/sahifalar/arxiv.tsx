@@ -9,8 +9,10 @@ import { useToast } from '@/components/ui/toast'
 import { usePapkaOchirish, usePapkaYangilash, usePapkalar } from '@/lib/queries/papkalar'
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import type { Folder } from '@/types/vazifalar'
+import { useT } from '@/components/app/til-provayder'
 
 export function ArxivKorinishi() {
+  const t = useT()
   const { data, isPending } = usePapkalar()
   const yangilash = usePapkaYangilash()
   const ochirish = usePapkaOchirish()
@@ -22,24 +24,24 @@ export function ArxivKorinishi() {
   async function qaytar(papka: Folder) {
     try {
       await yangilash.mutateAsync({ id: papka.id, is_archived: false })
-      korsat({ matn: 'Papka qaytarildi', tone: 'muvaffaqiyat' })
+      korsat({ matn: t('sahifa.arxiv.qaytarildi'), tone: 'muvaffaqiyat' })
     } catch {
-      korsat({ matn: 'Qaytarib bo‘lmadi. Qayta urinib ko‘ring.', tone: 'xato' })
+      korsat({ matn: t('sahifa.arxiv.qaytarilmadi'), tone: 'xato' })
     }
   }
 
   return (
     <Sahifa
-      sarlavha="Arxiv"
-      tavsif="Arxivlangan papkalar ro‘yxatdan yashiriladi, lekin vazifalari saqlanadi"
+      sarlavha={t('sahifa.arxiv.sarlavha')}
+      tavsif={t('sahifa.arxiv.tavsif')}
     >
       {isPending ? (
         <Yuklanmoqda qator={2} />
       ) : arxiv.length === 0 ? (
         <BoshHolat
           ikonka={Archive}
-          sarlavha="Arxiv bo‘sh"
-          matn="Papkani arxivlash uchun uning menyusidan “Arxivlash” ni tanlang."
+          sarlavha={t('sahifa.arxiv.bosh')}
+          matn={t('sahifa.arxiv.boshMatn')}
         />
       ) : (
         <ul className="overflow-hidden rounded-2xl bg-surface shadow-card">
@@ -62,7 +64,7 @@ export function ArxivKorinishi() {
                 <button
                   type="button"
                   onClick={() => qaytar(papka)}
-                  aria-label="Qaytarish"
+                  aria-label={t('sahifa.arxiv.qaytarish')}
                   className="flex size-11 min-h-0 items-center justify-center rounded-xl text-text-muted transition hover:bg-surface-muted hover:text-brand-onsoft"
                 >
                   <ArchiveRestore className="size-5" aria-hidden />
@@ -70,7 +72,7 @@ export function ArxivKorinishi() {
                 <button
                   type="button"
                   onClick={() => setOchiriladigan(papka)}
-                  aria-label="O‘chirish"
+                  aria-label={t('umumiy.ochirish')}
                   className="flex size-11 min-h-0 items-center justify-center rounded-xl text-text-muted transition hover:bg-danger-soft hover:text-danger"
                 >
                   <Trash2 className="size-5" aria-hidden />
@@ -83,16 +85,16 @@ export function ArxivKorinishi() {
 
       {ochiriladigan && (
         <Tasdiq
-          sarlavha="Papkani o‘chirish"
+          sarlavha={t('papka.ochirishSarlavha')}
           matn={`"${ochiriladigan.name}" papkasi va undagi barcha vazifalar butunlay o‘chadi. Buni qaytarib bo‘lmaydi.`}
           tasdiqla={async () => {
             try {
               await ochirish.mutateAsync(ochiriladigan.id)
               setOchiriladigan(null)
-              korsat({ matn: 'Papka o‘chirildi', tone: 'muvaffaqiyat' })
+              korsat({ matn: t('papka.ochirildi'), tone: 'muvaffaqiyat' })
             } catch {
               korsat({
-                matn: 'O‘chirib bo‘lmadi. Qayta urinib ko‘ring.',
+                matn: t('vazifa.ochirilmadi'),
                 tone: 'xato',
               })
             }

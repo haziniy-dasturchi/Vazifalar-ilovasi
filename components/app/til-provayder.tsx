@@ -1,8 +1,15 @@
 'use client'
 
-import { createContext, useContext, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useSyncExternalStore } from 'react'
 import { STANDART_TIL, tarjimon, tilmi, type Tarjimon, type Til } from '@/lib/i18n'
-import { serverTili, tilgaObuna, tilniOqi } from '@/lib/til-saqlash'
+import {
+  brauzerTili,
+  obunaKerakEmas,
+  serverTili,
+  tilgaObuna,
+  tilniOqi,
+} from '@/lib/til-saqlash'
+import { sanaTiliniOrnat } from '@/lib/sana'
 
 /**
  * Ilova ichidagi interfeys tili.
@@ -32,9 +39,19 @@ export function TilProvayder({
   children: React.ReactNode
 }) {
   const qurilmaTili = useSyncExternalStore(tilgaObuna, tilniOqi, serverTili)
+  const brauzer = useSyncExternalStore(obunaKerakEmas, brauzerTili, () => null)
 
   const tanlangan: Til =
-    qurilmaTili ?? (tilmi(profilTili) ? profilTili : STANDART_TIL)
+    qurilmaTili ?? (tilmi(profilTili) ? profilTili : (brauzer ?? STANDART_TIL))
+
+  // `lib/sana` funksiyalari (Bugun/Ertaga, oy nomlari) shu tilda yozsin.
+  // Chizish paytida — bolalar chizilishidan OLDIN o'rnatilishi kerak.
+  sanaTiliniOrnat(tanlangan)
+
+  // Ekran o'quvchi matnni to'g'ri talaffuz qilishi uchun (<html lang>)
+  useEffect(() => {
+    document.documentElement.lang = tanlangan
+  }, [tanlangan])
 
   return (
     <TilContext.Provider value={{ til: tanlangan, t: tarjimon(tanlangan) }}>

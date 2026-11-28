@@ -10,8 +10,10 @@ import { useBolimNomlari } from '@/lib/queries/bolimlar'
 import { sanaMatni, toliqSana } from '@/lib/sana'
 import { iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
 import type { Task } from '@/types/vazifalar'
+import { useT } from '@/components/app/til-provayder'
 
 export function KelgusiKorinishi() {
+  const t = useT()
   const { data, isPending, isError, refetch } = useKelgusiVazifalar()
   const { data: papkalar } = usePapkalar()
   const bolimNomlari = useBolimNomlari()
@@ -33,8 +35,8 @@ export function KelgusiKorinishi() {
 
   return (
     <Sahifa
-      sarlavha="Kelgusi"
-      tavsif="Keyingi 30 kun uchun rejalashtirilgan vazifalar"
+      sarlavha={t('nav.kelgusi')}
+      tavsif={t('sahifa.kelgusi.tavsif')}
     >
       {isPending ? (
         <Yuklanmoqda qator={3} />
@@ -43,8 +45,8 @@ export function KelgusiKorinishi() {
       ) : tartiblangan.length === 0 ? (
         <BoshHolat
           ikonka={CalendarDays}
-          sarlavha="Kelgusiga reja yo‘q"
-          matn="Hali vazifa yo‘q — + tugmasini bosib, sana belgilang."
+          sarlavha={t('sahifa.kelgusi.bosh')}
+          matn={t('sahifa.kelgusi.boshMatn')}
         />
       ) : (
         tartiblangan.map(([sana, royxat]) => (

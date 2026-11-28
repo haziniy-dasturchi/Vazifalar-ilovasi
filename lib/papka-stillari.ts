@@ -1,3 +1,4 @@
+import type { MatnKaliti } from '@/lib/i18n'
 import {
   BookOpen,
   Briefcase,
@@ -74,9 +75,10 @@ export const MUHIMLIK_RANGI: Record<number, string> = {
   4: '#9ca3af',
 }
 
-export const MUHIMLIK_NOMI: Record<number, string> = {
-  1: 'Juda muhim',
-  2: 'Muhim',
-  3: 'O‘rtacha',
-  4: 'Oddiy',
+/** Muhimlik nomi — tarjima kaliti: `t(MUHIMLIK_NOMI[p])` */
+export const MUHIMLIK_NOMI: Record<number, MatnKaliti> = {
+  1: 'muhimlik.1',
+  2: 'muhimlik.2',
+  3: 'muhimlik.3',
+  4: 'muhimlik.4',
 }

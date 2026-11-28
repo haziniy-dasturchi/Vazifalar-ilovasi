@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Flag } from 'lucide-react'
 import { MUHIMLIK_NOMI, MUHIMLIK_RANGI } from '@/lib/papka-stillari'
 import type { TaskPriority } from '@/types/vazifalar'
+import { useT } from '@/components/app/til-provayder'
 
 const DARAJALAR: TaskPriority[] = [1, 2, 3, 4]
 
@@ -24,6 +25,7 @@ export function MuhimlikTanlagich({
   onChange: (p: TaskPriority) => void
   ixcham?: boolean
 }) {
+  const t = useT()
   const [yoyilgan, setYoyilgan] = useState(false)
   const korinadigan = ixcham && !yoyilgan ? [qiymat] : DARAJALAR
 
@@ -45,8 +47,8 @@ export function MuhimlikTanlagich({
               if (ixcham) setYoyilgan(false)
             }}
             aria-pressed={tanlangan}
-            aria-label={MUHIMLIK_NOMI[p]}
-            title={MUHIMLIK_NOMI[p]}
+            aria-label={t(MUHIMLIK_NOMI[p])}
+            title={t(MUHIMLIK_NOMI[p])}
             className={`flex min-h-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition ${
               tanlangan
                 ? 'border-current'

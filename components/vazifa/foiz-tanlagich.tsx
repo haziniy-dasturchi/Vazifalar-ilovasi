@@ -1,6 +1,7 @@
 'use client'
 
 import { Check } from 'lucide-react'
+import { useT } from '@/components/app/til-provayder'
 
 /** 0, 10, 20 ... 100 — bazadagi cheklov bilan bir xil */
 export const FOIZ_QADAMLARI = [
@@ -72,13 +73,14 @@ export function FoizTanlagich({
   qiymat: number
   onChange: (foiz: number) => void
 }) {
+  const t = useT()
   return (
     <div className="flex items-center gap-4">
       <SuvDoira foiz={qiymat} chegaraRangi="var(--color-brand-accent)" />
 
       <div
         role="group"
-        aria-label="Bajarilish foizi"
+        aria-label={t('vazifa.bajarilishFoizi')}
         className="grid flex-1 grid-cols-6 gap-1.5"
       >
         {FOIZ_QADAMLARI.map((f) => {

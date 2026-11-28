@@ -88,13 +88,13 @@ export function PapkaKorinishi() {
 
   if (!yuklanmoqda && !papka) {
     return (
-      <Sahifa sarlavha="Papka topilmadi">
+      <Sahifa sarlavha={t('papka.topilmadi')}>
         <BoshHolat
           ikonka={ListChecks}
-          sarlavha="Bunday papka yo‘q"
-          matn="U o‘chirilgan bo‘lishi mumkin."
+          sarlavha={t('papka.yoq')}
+          matn={t('papka.yoqMatn')}
           harakat={{
-            matn: 'Bosh sahifaga qaytish',
+            matn: t('papka.boshgaQaytish'),
             bajar: () => router.push('/jarayonda'),
           }}
         />
@@ -140,10 +140,10 @@ export function PapkaKorinishi() {
     if (!papka) return
     try {
       await yangilash.mutateAsync({ id: papka.id, is_archived: true })
-      korsat({ matn: 'Papka arxivlandi', tone: 'muvaffaqiyat' })
+      korsat({ matn: t('papka.arxivlandi'), tone: 'muvaffaqiyat' })
       router.push('/jarayonda')
     } catch {
-      korsat({ matn: 'Arxivlab bo‘lmadi. Qayta urinib ko‘ring.', tone: 'xato' })
+      korsat({ matn: t('papka.arxivlanmadi'), tone: 'xato' })
     }
   }
 
@@ -151,10 +151,10 @@ export function PapkaKorinishi() {
     if (!papka) return
     try {
       await ochirish.mutateAsync(papka.id)
-      korsat({ matn: 'Papka o‘chirildi', tone: 'muvaffaqiyat' })
+      korsat({ matn: t('papka.ochirildi'), tone: 'muvaffaqiyat' })
       router.push('/jarayonda')
     } catch {
-      korsat({ matn: 'O‘chirib bo‘lmadi. Qayta urinib ko‘ring.', tone: 'xato' })
+      korsat({ matn: t('vazifa.ochirilmadi'), tone: 'xato' })
     }
   }
 
@@ -169,7 +169,7 @@ export function PapkaKorinishi() {
     try {
       await bolimYaratish.mutateAsync({ folder_id: papkaId, name: nom })
     } catch {
-      korsat({ matn: 'Bo‘lim qo‘shilmadi. Qayta urinib ko‘ring.', tone: 'xato' })
+      korsat({ matn: t('papka.bolimQoshilmadi'), tone: 'xato' })
     }
   }
 
@@ -199,7 +199,7 @@ export function PapkaKorinishi() {
             setYangiBolim(false)
           }
         }}
-        placeholder={loyihalarmi ? 'Loyiha nomi' : 'Bo‘lim nomi'}
+        placeholder={loyihalarmi ? t('papka.loyihaNomi') : t('papka.bolimNomi')}
         maxLength={120}
         autoFocus
         className="min-h-touch w-full bg-transparent px-2 text-base font-semibold text-text-strong outline-none placeholder:font-normal placeholder:text-text-faint"
@@ -213,14 +213,14 @@ export function PapkaKorinishi() {
           }}
           className="min-h-0 cursor-pointer rounded-lg px-3 py-2 text-sm text-text-muted transition hover:bg-surface-muted"
         >
-          Bekor
+          {t('papka.bekor')}
         </button>
         <button
           type="submit"
           disabled={!bolimNomi.trim()}
           className="min-h-0 cursor-pointer rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          Qo‘shish
+          {t('umumiy.qoshish')}
         </button>
       </div>
     </form>
@@ -234,7 +234,7 @@ export function PapkaKorinishi() {
         <Plus className="size-5" aria-hidden />
       </span>
       <span className="text-base font-semibold text-text-muted transition group-hover:text-brand-onsoft">
-        {loyihalarmi ? 'Loyiha qo‘shish' : 'Bo‘lim qo‘shish'}
+        {loyihalarmi ? t('papka.loyihaQoshish') : t('papka.bolimQoshish')}
       </span>
     </button>
   )
@@ -243,7 +243,7 @@ export function PapkaKorinishi() {
     <Sahifa
       sarlavha={papka?.name ?? '…'}
       tavsif={
-        ochiqSoni > 0 ? `${ochiqSoni} ta ochiq vazifa` : 'Ochiq vazifa yo‘q'
+        ochiqSoni > 0 ? t('papka.ochiqSoni', { n: ochiqSoni }) : t('papka.ochiqYoq')
       }
       belgi={
         <span
@@ -263,7 +263,7 @@ export function PapkaKorinishi() {
             <button
               type="button"
               onClick={() => setMenyuOchiq((v) => !v)}
-              aria-label="Papka menyusi"
+              aria-label={t('papka.menyu')}
               aria-expanded={menyuOchiq}
               className="flex size-11 min-h-0 items-center justify-center rounded-xl text-text-muted transition hover:bg-surface-muted"
             >
@@ -274,7 +274,7 @@ export function PapkaKorinishi() {
               <>
                 <button
                   type="button"
-                  aria-label="Menyuni yopish"
+                  aria-label={t('papka.menyuniYopish')}
                   onClick={() => setMenyuOchiq(false)}
                   className="fixed inset-0 z-10 min-h-0 cursor-default"
                 />
@@ -288,7 +288,7 @@ export function PapkaKorinishi() {
                     className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
                   >
                     <Pencil className="size-4" aria-hidden />
-                    Tahrirlash
+                    {t('papka.tahrirlash')}
                   </button>
 
                   {/* Kiruvchi papkani arxivlash va o'chirish mumkin emas */}
@@ -303,7 +303,7 @@ export function PapkaKorinishi() {
                         className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
                       >
                         <Archive className="size-4" aria-hidden />
-                        Arxivlash
+                        {t('papka.arxivlash')}
                       </button>
                       <button
                         type="button"
@@ -314,7 +314,7 @@ export function PapkaKorinishi() {
                         className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-danger transition hover:bg-danger-soft"
                       >
                         <Trash2 className="size-4" aria-hidden />
-                        O‘chirish
+                        {t('umumiy.ochirish')}
                       </button>
                     </>
                   )}
@@ -386,7 +386,7 @@ export function PapkaKorinishi() {
               {bolimsiz.length > 0 && (
                 <section className="mb-7">
                   <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
-                    Loyihasiz vazifalar
+                    {t('papka.loyihasiz')}
                   </h2>
                   <ul className="space-y-2">{bolimsiz.map(qator)}</ul>
                 </section>
@@ -395,8 +395,8 @@ export function PapkaKorinishi() {
               {(bolimlar?.length ?? 0) === 0 && bolimsiz.length === 0 && (
                 <BoshHolat
                   ikonka={ListChecks}
-                  sarlavha="Hali loyiha yo‘q"
-                  matn="Har bir loyihangiz shu papka ichida alohida bo‘lim bo‘ladi. Yuqoridagi “Loyiha qo‘shish” tugmasidan boshlang."
+                  sarlavha={t('papka.loyihaYoq')}
+                  matn={t('papka.loyihaYoqMatn')}
                 />
               )}
             </>
@@ -423,14 +423,14 @@ export function PapkaKorinishi() {
                   ) : papka?.is_inbox ? (
                     <BoshHolat
                       rasm="/illustrations/empty-inbox.svg"
-                      sarlavha="Kiruvchi bo‘sh"
-                      matn="Hali vazifa yo‘q — + tugmasini bosing."
+                      sarlavha={t('papka.kiruvchiBosh')}
+                      matn={t('papka.boshMatn')}
                     />
                   ) : (
                     <BoshHolat
                       ikonka={ListChecks}
-                      sarlavha="Bu papka bo‘sh"
-                      matn="Hali vazifa yo‘q — + tugmasini bosing."
+                      sarlavha={t('papka.bosh')}
+                      matn={t('papka.boshMatn')}
                     />
                   ))
                 )}
@@ -460,8 +460,8 @@ export function PapkaKorinishi() {
 
       {ochirishOchiq && papka && (
         <Tasdiq
-          sarlavha="Papkani o‘chirish"
-          matn={`"${papka.name}" papkasi va undagi ${otalar.length} ta vazifa butunlay o‘chadi. Buni qaytarib bo‘lmaydi.`}
+          sarlavha={t('papka.ochirishSarlavha')}
+          matn={t('papka.ochirishMatn', { nom: papka.name, n: otalar.length })}
           tasdiqla={papkaniOchir}
           yop={() => setOchirishOchiq(false)}
           bajarilmoqda={ochirish.isPending}
@@ -601,6 +601,7 @@ function BolimBloki({
   /** Loyihalar papkasida bo'lim = loyiha; progress ko'rsatiladi */
   loyihami?: boolean
 }) {
+  const t = useT()
   const yangilash = useBolimYangilash(papkaId)
   const ochirish = useBolimOchirish(papkaId)
   const { korsat } = useToast()
@@ -631,7 +632,7 @@ function BolimBloki({
       await yangilash.mutateAsync({ id: bolim.id, name: tozalangan })
     } catch {
       setNom(bolim.name)
-      korsat({ matn: 'Saqlab bo‘lmadi. Qayta urinib ko‘ring.', tone: 'xato' })
+      korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
     }
   }
 
@@ -665,7 +666,7 @@ function BolimBloki({
             yangilash.mutate({ id: bolim.id, is_collapsed: !yopiq })
           }
           aria-expanded={!yopiq}
-          aria-label={yopiq ? 'Ochish' : 'Yopish'}
+          aria-label={yopiq ? t('papka.ochish') : t('umumiy.yopish')}
           className="flex size-8 min-h-0 items-center justify-center rounded-lg text-text-faint transition hover:bg-surface-muted"
         >
           <ChevronDown
@@ -713,7 +714,7 @@ function BolimBloki({
           <button
             type="button"
             onClick={() => setMenyuOchiq((v) => !v)}
-            aria-label="Bo‘lim menyusi"
+            aria-label={t('papka.bolimMenyu')}
             className="flex size-8 min-h-0 items-center justify-center rounded-lg text-text-faint transition hover:bg-surface-muted"
           >
             <EllipsisVertical className="size-4" aria-hidden />
@@ -723,7 +724,7 @@ function BolimBloki({
             <>
               <button
                 type="button"
-                aria-label="Menyuni yopish"
+                aria-label={t('papka.menyuniYopish')}
                 onClick={() => setMenyuOchiq(false)}
                 className="fixed inset-0 z-10 min-h-0 cursor-default"
               />
@@ -737,7 +738,7 @@ function BolimBloki({
                   className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
                 >
                   <Pencil className="size-4" aria-hidden />
-                  Nomini o‘zgartirish
+                  {t('papka.nominiOzgartirish')}
                 </button>
                 <button
                   type="button"
@@ -748,7 +749,7 @@ function BolimBloki({
                   className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-danger transition hover:bg-danger-soft"
                 >
                   <Trash2 className="size-4" aria-hidden />
-                  O‘chirish
+                  {t('umumiy.ochirish')}
                 </button>
               </div>
             </>
@@ -784,15 +785,15 @@ function BolimBloki({
 
       {ochirishOchiq && (
         <Tasdiq
-          sarlavha={loyihami ? 'Loyihani o‘chirish' : 'Bo‘limni o‘chirish'}
-          matn={`"${bolim.name}" ${loyihami ? 'loyihasi' : 'bo‘limi'} va undagi ${vazifalar.length} ta vazifa o‘chadi. Buni qaytarib bo‘lmaydi.`}
+          sarlavha={loyihami ? t('papka.loyihaniOchirish') : t('papka.bolimniOchirish')}
+          matn={t(loyihami ? 'papka.loyihaOchirishMatn' : 'papka.bolimOchirishMatn', { nom: bolim.name, n: vazifalar.length })}
           tasdiqla={async () => {
             try {
               await ochirish.mutateAsync(bolim.id)
               setOchirishOchiq(false)
             } catch {
               korsat({
-                matn: 'O‘chirib bo‘lmadi. Qayta urinib ko‘ring.',
+                matn: t('vazifa.ochirilmadi'),
                 tone: 'xato',
               })
             }

@@ -35,38 +35,38 @@ import type { MatnKaliti } from '@/lib/i18n'
 import type { Task } from '@/types/vazifalar'
 import { papkaYoli } from '@/lib/yollar'
 
-type Oraliq = { nom: string; boshlanish: string; tugash: string }
+type Oraliq = { nom: MatnKaliti; boshlanish: string; tugash: string }
 
 function oraliqlarniHisobla(): Oraliq[] {
   const bugun = new Date()
   return [
     {
-      nom: 'Bugun',
+      nom: 'hisobot.davr.bugun',
       boshlanish: isoGa(bugun),
       tugash: isoGa(bugun),
     },
     {
-      nom: 'Kecha',
+      nom: 'hisobot.davr.kecha',
       boshlanish: isoGa(addDays(bugun, -1)),
       tugash: isoGa(addDays(bugun, -1)),
     },
     {
-      nom: 'Bu hafta',
+      nom: 'hisobot.davr.buHafta',
       boshlanish: isoGa(startOfWeek(bugun, { weekStartsOn: 1 })),
       tugash: isoGa(endOfWeek(bugun, { weekStartsOn: 1 })),
     },
     {
-      nom: 'Oxirgi 7 kun',
+      nom: 'hisobot.davr.yetti',
       boshlanish: isoGa(addDays(bugun, -6)),
       tugash: isoGa(bugun),
     },
     {
-      nom: 'Bu oy',
+      nom: 'hisobot.davr.buOy',
       boshlanish: isoGa(startOfMonth(bugun)),
       tugash: isoGa(endOfMonth(bugun)),
     },
     {
-      nom: 'Oxirgi 30 kun',
+      nom: 'hisobot.davr.ottiz',
       boshlanish: isoGa(addDays(bugun, -29)),
       tugash: isoGa(bugun),
     },
@@ -76,7 +76,7 @@ function oraliqlarniHisobla(): Oraliq[] {
 const ORALIQLAR = oraliqlarniHisobla()
 /** Dastlab ochilganda tanlangan bo'lib turadigan oraliq */
 const BOSHLANGICH_ORALIQ =
-  ORALIQLAR.find((o) => o.nom === 'Bu hafta') ?? ORALIQLAR[0]
+  ORALIQLAR.find((o) => o.nom === 'hisobot.davr.buHafta') ?? ORALIQLAR[0]
 
 type KartaTuri = 'bajarildi' | 'qoldi' | 'kechikkan'
 
@@ -88,6 +88,7 @@ function holatRangi(foiz: number): string {
 }
 
 export function HisobotKorinishi() {
+  const t = useT()
   const [boshlanish, setBoshlanish] = useState(BOSHLANGICH_ORALIQ.boshlanish)
   const [tugash, setTugash] = useState(BOSHLANGICH_ORALIQ.tugash)
   const [ochiqKarta, setOchiqKarta] = useState<KartaTuri | null>(null)
@@ -223,7 +224,7 @@ export function HisobotKorinishi() {
   }
 
   return (
-    <Sahifa sarlavha="Hisobot" tavsif="Istalgan davr bo‘yicha natijalar">
+    <Sahifa sarlavha={t('sahifa.hisobot.sarlavha')} tavsif={t('hisobot.tavsif')}>
       {/* Tezkor oraliqlar */}
       <div className="flex flex-wrap gap-2">
         {ORALIQLAR.map((o) => {
@@ -240,7 +241,7 @@ export function HisobotKorinishi() {
                   : 'border-border-subtle text-text-strong hover:bg-surface-muted'
               }`}
             >
-              {o.nom}
+              {t(o.nom)}
             </button>
           )
         })}
@@ -257,7 +258,7 @@ export function HisobotKorinishi() {
             setOchiqKarta(null)
             setOchiqPapka(null)
           }}
-          aria-label="Boshlanish sanasi"
+          aria-label={t('hisobot.boshlanish')}
           className="min-h-0 flex-1 rounded-lg bg-transparent px-2 py-2 text-sm text-text-strong outline-none"
         />
         <span className="text-text-faint">—</span>
@@ -270,7 +271,7 @@ export function HisobotKorinishi() {
             setOchiqKarta(null)
             setOchiqPapka(null)
           }}
-          aria-label="Tugash sanasi"
+          aria-label={t('hisobot.tugash')}
           className="min-h-0 flex-1 rounded-lg bg-transparent px-2 py-2 text-sm text-text-strong outline-none"
         />
       </div>
@@ -320,10 +321,10 @@ export function HisobotKorinishi() {
               bolimNomlari={bolimNomlari}
               boshQatorMatni={
                 ochiqKarta === 'bajarildi'
-                  ? 'Bu davrda hali hech narsa bajarilmagan.'
+                  ? t('hisobot.hechBajarilmagan')
                   : ochiqKarta === 'qoldi'
-                    ? 'Bu davrda qolgan vazifa yo‘q.'
-                    : 'Bu davrda kechikkan vazifa yo‘q.'
+                    ? t('hisobot.qolganYoq')
+                    : t('hisobot.kechikkanYoq')
               }
             />
           )}
@@ -341,12 +342,12 @@ export function HisobotKorinishi() {
           {/* Papkalar bo'yicha holat — eng past foizlar birinchi */}
           <section className="mt-7">
             <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
-              Papkalar holati
+              {t('hisobot.papkalarHolati')}
             </h2>
 
             {papkaStatistika.length === 0 ? (
               <p className="rounded-2xl bg-surface p-4 text-center text-sm text-text-muted shadow-card">
-                Bu davrda muddati belgilangan vazifa yo‘q.
+                {t('hisobot.muddatliYoq')}
               </p>
             ) : (
               <ul className="space-y-2">
@@ -398,7 +399,7 @@ export function HisobotKorinishi() {
                             />
                           </div>
                           <p className="mt-1 text-xs text-text-faint">
-                            {p.bajarilgan}/{p.jami} ta bajarildi
+                            {t('hisobot.bajarildiNisbat', { a: p.bajarilgan, b: p.jami })}
                           </p>
                         </div>
                         <ChevronDown
@@ -476,6 +477,7 @@ function VazifaRoyxati({
   boshQatorMatni?: string
   yashirPapka?: boolean
 }) {
+  const t = useT()
   const { otalar, bolalar } = iyerarxiya(vazifalar)
   const tartiblangan = saralash(otalar)
 
@@ -483,8 +485,8 @@ function VazifaRoyxati({
     return (
       <BoshHolat
         ikonka={FolderOpen}
-        sarlavha="Bo‘sh"
-        matn={boshQatorMatni ?? 'Bu yerda vazifa yo‘q.'}
+        sarlavha={t('hisobot.bosh')}
+        matn={boshQatorMatni ?? t('hisobot.vazifaYoq')}
       />
     )
   }
@@ -531,6 +533,7 @@ const LOYIHA_GURUH_KALITI: Record<LoyihaHolati, MatnKaliti> = {
 
 /** Bitta loyiha kartasi — guruhlar ichida takrorlanadi */
 function LoyihaKartasi({ loyiha: l }: { loyiha: LoyihaSatri }) {
+  const t = useT()
   const tugagan = l.jami > 0 && l.foiz === 100
 
   return (
@@ -559,10 +562,10 @@ function LoyihaKartasi({ loyiha: l }: { loyiha: LoyihaSatri }) {
 
       <p className="mt-1 text-xs text-text-faint">
         {l.jami === 0
-          ? 'Hali vazifa qo‘shilmagan'
+          ? t('hisobot.qoshilmagan')
           : tugagan
-            ? `Tugallandi — ${l.jami} ta ishning hammasi bajarildi`
-            : `${l.bajarilgan}/${l.jami} ta bajarildi · yana ${l.qolgan} ta qoldi`}
+            ? t('hisobot.tugallandi', { n: l.jami })
+            : t('hisobot.qoldiNisbat', { a: l.bajarilgan, b: l.jami, q: l.qolgan })}
       </p>
     </li>
   )
@@ -594,7 +597,7 @@ function LoyihalarHolati({
   return (
     <section className="mt-7">
       <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
-        Loyihalar holati
+        {t('hisobot.loyihalarHolati')}
       </h2>
 
       {/* Zeygarnik turtkisi — tugatishga eng yaqin loyihani ko'rsatadi */}
@@ -602,12 +605,8 @@ function LoyihalarHolati({
         <div className="mb-3 flex items-start gap-3 rounded-2xl bg-brand-primary px-4 py-3 text-white">
           <Flame className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p className="text-sm leading-relaxed">
-            <span className="font-semibold">{engYaqin.nom}</span> loyihasi{' '}
-            {engYaqin.foiz}% bajarildi — tugatishga{' '}
-            <span className="font-semibold">
-              atigi {engYaqin.qolgan} ta ish
-            </span>{' '}
-            qoldi. Bugun yakunlab qo‘ying!
+            <span className="font-semibold">{engYaqin.nom}</span>{' '}
+            {t('hisobot.engYaqin', { foiz: engYaqin.foiz, n: engYaqin.qolgan })}
           </p>
         </div>
       )}
@@ -669,7 +668,7 @@ function LoyihalarHolati({
           href={papkaYoli(papkaId)}
           className="mt-3 flex min-h-touch items-center justify-center rounded-xl border border-border-subtle text-sm font-medium text-text-strong transition hover:bg-surface-muted"
         >
-          Loyihalar papkasini ochish
+          {t('hisobot.loyihalarPapkasi')}
         </Link>
       )}
     </section>

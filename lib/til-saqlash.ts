@@ -48,6 +48,26 @@ export function tilgaObuna(fn: () => void) {
   }
 }
 
+/**
+ * Qurilma (brauzer/telefon) tili — odam hali o'zi tanlamagan bo'lsa.
+ * Rus yoki ingliz tilidagi telefonda ilova birinchi ochilganda
+ * o'zbekcha emas, tanish tilda chiqsin. Boshqa tillar — `null`
+ * (standart o'zbekcha qoladi).
+ */
+export function brauzerTili(): Til | null {
+  if (typeof navigator === 'undefined') return null
+  for (const t of navigator.languages ?? [navigator.language]) {
+    const kod = t?.slice(0, 2).toLowerCase()
+    if (tilmi(kod)) return kod
+  }
+  return null
+}
+
+/** Brauzer tili sessiya davomida o'zgarmaydi — obuna kerak emas */
+export function obunaKerakEmas() {
+  return () => {}
+}
+
 /** `useSyncExternalStore` serverda shu qiymatni oladi */
 export function serverTili(): Til {
   return STANDART_TIL

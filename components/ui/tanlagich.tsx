@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown } from 'lucide-react'
 import { useOrqagaYopish } from '@/lib/orqaga'
+import { useT } from '@/components/app/til-provayder'
 
 export type TanlovVarianti = {
   qiymat: string
@@ -38,6 +39,7 @@ export function Tanlagich({
   ariaLabel: string
   placeholder?: string
 }) {
+  const t = useT()
   const [ochiq, setOchiq] = useState(false)
   useOrqagaYopish(ochiq, () => setOchiq(false))
   const [koord, setKoord] = useState<{
@@ -141,7 +143,7 @@ export function Tanlagich({
           <>
             <button
               type="button"
-              aria-label="Yopish"
+              aria-label={t('umumiy.yopish')}
               onClick={() => setOchiq(false)}
               className="fixed inset-0 z-[110] min-h-0 cursor-default"
             />

@@ -79,7 +79,7 @@ export function VazifaQatori({
           tur === 'bajarish' ? vazifaningKeyingiSanasi(vazifa) : null,
       })
     } catch {
-      korsat({ matn: 'Bajarib bo‘lmadi. Qayta urinib ko‘ring.', tone: 'xato' })
+      korsat({ matn: t('umumiy.bajarilmadi'), tone: 'xato' })
     }
   }
 
@@ -99,12 +99,12 @@ export function VazifaQatori({
           onClick={() => harakat(bajarilgan ? 'qaytarish' : 'bajarish')}
           aria-label={
             bajarilgan
-              ? 'Rejaga qaytarish'
+              ? t('vazifa.rejagaQaytarish')
               : foiz > 0
-                ? `Bajarildi (hozir ${foiz}%)`
-                : 'Bajarildi'
+                ? t('vazifa.bajarildiFoiz', { foiz })
+                : t('vazifa.bajarildiTugma')
           }
-          title={MUHIMLIK_NOMI[vazifa.priority]}
+          title={t(MUHIMLIK_NOMI[vazifa.priority])}
           className="flex size-10 min-h-0 shrink-0 items-center justify-center rounded-full sm:mt-0.5 sm:size-11"
         >
           <SuvDoira
@@ -243,7 +243,7 @@ export function VazifaQatori({
           <button
             type="button"
             onClick={() => harakat(jarayonda ? 'rejaga' : 'boshlash')}
-            aria-label={jarayonda ? 'Rejaga qaytarish' : 'Boshlash'}
+            aria-label={jarayonda ? t('vazifa.rejagaQaytarish') : t('vazifa.boshlash')}
             className={`flex size-10 min-h-0 shrink-0 items-center justify-center rounded-xl transition sm:size-11 ${
               jarayonda
                 ? 'text-status-progress-text hover:bg-amber-200/60'

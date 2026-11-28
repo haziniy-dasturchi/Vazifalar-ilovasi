@@ -13,6 +13,7 @@ import { useBolimNomlari } from '@/lib/queries/bolimlar'
 import { bugunISO } from '@/lib/sana'
 import { iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
 import type { Task } from '@/types/vazifalar'
+import { useT } from '@/components/app/til-provayder'
 
 /**
  * Ilovaning bosh sahifasi.
@@ -24,6 +25,7 @@ import type { Task } from '@/types/vazifalar'
  * hal bo'ladi.
  */
 export function JarayondaKorinishi() {
+  const t = useT()
   const { data, isPending, isError, refetch } = useJarayondagiVazifalar()
   const { data: papkalar } = usePapkalar()
   const bolimNomlari = useBolimNomlari()
@@ -47,7 +49,7 @@ export function JarayondaKorinishi() {
 
   return (
     <Sahifa
-      sarlavha="Jarayonda"
+      sarlavha={t('nav.jarayonda')}
       tavsif={
         otalar.length > 0
           ? `${otalar.length} ta vazifa ustida ishlayapsiz`
@@ -76,6 +78,7 @@ function BugundanTanlash({
 }: {
   qator: (v: Task, bolalarManbasi?: Map<string, Task[]>) => React.ReactNode
 }) {
+  const t = useT()
   const { data, isPending } = useBugungiVazifalar()
 
   const bugun = bugunISO()
@@ -98,8 +101,8 @@ function BugundanTanlash({
     return (
       <BoshHolat
         ikonka={Play}
-        sarlavha="Hozircha hech narsa boshlanmagan"
-        matn="Bugunga rejalashtirilgan ish ham yo‘q. Avval vazifa qo‘shing — keyin shu yerdan boshlaysiz."
+        sarlavha={t('sahifa.jarayonda.bosh')}
+        matn={t('sahifa.jarayonda.boshMatn')}
       />
     )
   }
@@ -112,18 +115,16 @@ function BugundanTanlash({
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-text-strong">
-            Bitta ishni tanlab boshlang
+            {t('sahifa.jarayonda.tanlang')}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-text-muted">
-            Hozir hech narsa boshlanmagan. Quyidagi bugungi ishlardan
-            bittasini ▶ tugmasi bilan boshlang — bir vaqtda bitta ishga
-            jamlangan odam ko‘proq ulguradi.
+            {t('sahifa.jarayonda.tanlangMatn')}
           </p>
         </div>
       </div>
 
       <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
-        Bugungi ishlar
+        {t('sahifa.jarayonda.bugungi')}
         <span className="ml-2 font-normal text-text-faint">
           {tanlov.length}
         </span>

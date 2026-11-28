@@ -24,6 +24,7 @@ const IQTIBOS =
 const IQTIBOS_MUALLIFI = 'Doniyor Nasriddinov'
 
 export function KechkiRejaKorinishi() {
+  const t = useT()
   const ertaga = isoGa(addDays(new Date(), 1))
 
   const { data, isPending, isError, refetch } = useErtangiVazifalar()
@@ -50,7 +51,7 @@ export function KechkiRejaKorinishi() {
 
   return (
     <Sahifa
-      sarlavha="Kechki reja"
+      sarlavha={t('sahifa.kechki.sarlavha')}
       tavsif={`Ertaga uchun — ${toliqSana(ertaga)}`}
       belgi={
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft">
@@ -70,8 +71,8 @@ export function KechkiRejaKorinishi() {
         ) : tartiblangan.length === 0 ? (
           <BoshHolat
             ikonka={Moon}
-            sarlavha="Ertaga uchun reja yo‘q"
-            matn="Yuqoridagi maydondan foydalanib, ertangi kun uchun vazifa qo‘shing."
+            sarlavha={t('sahifa.kechki.bosh')}
+            matn={t('sahifa.kechki.boshMatn')}
           />
         ) : (
           <ul className="space-y-2">{tartiblangan.map(qator)}</ul>
