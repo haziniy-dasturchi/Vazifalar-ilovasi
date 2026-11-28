@@ -22,7 +22,9 @@ export const DOMEN = 'https://samarali-kun.uz'
  * ko'rib, matn o'zgarmagan deb o'ylaydi — bu do'kon talablari
  * bo'yicha ham muammo.
  */
-export const YANGILANDI = '20-noyabr, 2026'
+export const YANGILANDI = '28-noyabr, 2026'
+/** Inglizcha/ruscha matnlar uchun (ISO) */
+export const YANGILANDI_ISO = '2026-11-28'
 
 export const ILOVA_NOMI = 'Samara'
 

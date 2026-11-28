@@ -7,6 +7,8 @@ import { TriangleAlert, UserX } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { useToast } from '@/components/ui/toast'
 import { createClient } from '@/lib/supabase/client'
+import { hisobFayllariniOchir } from '@/lib/hisob-fayllari'
+import { del } from 'idb-keyval'
 import { useT } from '@/components/app/til-provayder'
 
 /** Tasdiqlash uchun yoziladigan so'z */
@@ -87,6 +89,11 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
     setBajarilmoqda(true)
 
     const supabase = createClient()
+    // Fayllar avval: hisob o'chgach Storage RLS ularga yo'l bermaydi
+    const { data: sessiya } = await supabase.auth.getSession()
+    if (sessiya.session) {
+      await hisobFayllariniOchir(supabase, sessiya.session.user.id).catch(() => false)
+    }
     const { error } = await supabase.rpc('hisobni_ochirish')
 
     if (error) {
@@ -100,7 +107,10 @@ function TasdiqOynasi({ yop }: { yop: () => void }) {
 
     // Hisob yo'q — sessiya ham, qurilmadagi kesh ham qolmasligi kerak
     await supabase.auth.signOut()
+    qc.getMutationCache().clear()
     qc.clear()
+    // Offline nusxa (IndexedDB) ham — providers.tsx dagi kalit
+    await del('samara-query-cache').catch(() => {})
     router.replace('/kirish')
   }
 

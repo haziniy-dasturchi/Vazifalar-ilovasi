@@ -40,7 +40,7 @@ export default function HisobniOchirishSahifasi() {
             <strong>Hisobni o‘chirish</strong> tugmasini bosing
           </Qadam>
           <Qadam raqam={4}>
-            Tasdiqlash oynasida <strong>O‘CHIRISH</strong> so‘zini yozib,
+            Tasdiqlash oynasida <strong>O‘CHIRISH</strong> so‘zini yozib (ilova inglizcha bo‘lsa — <strong>DELETE</strong>, ruscha — <strong>УДАЛИТЬ</strong>),
             tasdiqlang
           </Qadam>
         </ol>
@@ -84,6 +84,7 @@ export default function HisobniOchirishSahifasi() {
           <li>Barcha vazifalar, papkalar va loyihalar</li>
           <li>Bajarilish tarixi va hisobotlar</li>
           <li>Bildirishnoma obunalari</li>
+          <li>Topshiriq chatiga yuborgan rasm, fayl va ovozli xabarlaringiz</li>
         </ul>
 
         <div className="mt-5 rounded-xl border border-danger/35 bg-danger-soft p-4">
@@ -102,6 +103,32 @@ export default function HisobniOchirishSahifasi() {
         <p className="mt-2 text-base leading-relaxed text-text-muted">
           Hech qancha. Ilova orqali o‘chirilganda ma’lumotlar bazadan darhol
           o‘chiriladi — «kutish muddati» yoki arxiv yo‘q.
+        </p>
+      </section>
+
+      {/* Do'kon tekshiruvchisi va ingliz/rus tilidagi foydalanuvchilar uchun */}
+      <section id="en" lang="en" className="mt-12 border-t border-border-subtle pt-8 text-base leading-relaxed text-text-muted">
+        <h2 className="text-xl font-bold text-text-strong">Delete your {ILOVA_NOMI} account</h2>
+        <p className="mt-2">
+          In the app: open <strong>Overview</strong> → <strong>Account</strong> →{' '}
+          <strong>Delete account</strong>, type <strong>DELETE</strong> and confirm. Your account,
+          tasks, folders, projects, history, profile photo and uploaded files are deleted
+          immediately and permanently. Donation and feedback records are kept only in anonymous
+          form. Can’t open the app? Email{' '}
+          <a href={`mailto:${ALOQA_EMAIL}`} className="text-brand-onsoft underline">{ALOQA_EMAIL}</a>{' '}
+          from your account’s address and we will delete it within 30 days.
+        </p>
+      </section>
+      <section id="ru" lang="ru" className="mt-10 text-base leading-relaxed text-text-muted">
+        <h2 className="text-xl font-bold text-text-strong">Удаление аккаунта {ILOVA_NOMI}</h2>
+        <p className="mt-2">
+          В приложении: <strong>Обзор</strong> → <strong>Аккаунт</strong> →{' '}
+          <strong>Удалить аккаунт</strong>, введите <strong>УДАЛИТЬ</strong> и подтвердите. Аккаунт,
+          задачи, папки, проекты, история, фото профиля и загруженные файлы удаляются сразу и
+          навсегда. Записи о пожертвованиях и отзывах сохраняются только анонимно. Нет доступа к
+          приложению? Напишите на{' '}
+          <a href={`mailto:${ALOQA_EMAIL}`} className="text-brand-onsoft underline">{ALOQA_EMAIL}</a>{' '}
+          с адреса аккаунта — удалим в течение 30 дней.
         </p>
       </section>
     </article>

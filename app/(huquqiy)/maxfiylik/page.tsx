@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ALOQA_EMAIL, YANGILANDI } from '@/lib/huquqiy'
+import { XorijiyMaxfiylik } from './xorijiy'
 
 export const metadata: Metadata = {
   title: 'Maxfiylik siyosati',
@@ -15,6 +16,11 @@ export default function MaxfiylikSahifasi() {
       </h1>
       <p className="mt-1 text-sm text-text-faint">
         Oxirgi yangilanish: {YANGILANDI}
+      </p>
+      <p className="mt-2 text-sm">
+        <a href="#en" className="text-brand-onsoft underline">English</a>
+        {" · "}
+        <a href="#ru" className="text-brand-onsoft underline">Русский</a>
       </p>
 
       <Bolim sarlavha="Qisqacha">
@@ -60,17 +66,46 @@ export default function MaxfiylikSahifasi() {
         </p>
         <p>
           Agar bildirishnomani <em>o‘zingiz yoqsangiz</em>, brauzeringiz
-          bergan texnik manzil (endpoint) va shifrlash kalitlari saqlanadi.
-          Bu faqat qurilmangizga eslatma yuborish uchun kerak.
-          Bildirishnomani o‘chirsangiz, bu yozuv darhol o‘chiriladi.
+          bergan texnik manzil (endpoint) va shifrlash kalitlari, Android
+          ilovasida esa Firebase Cloud Messaging bergan qurilma tokeni
+          saqlanadi. Bu faqat qurilmangizga eslatma yuborish uchun kerak.
+          Bildirishnomani o‘chirsangiz yoki hisobdan chiqsangiz, bu yozuv
+          o‘chiriladi.
+        </p>
+
+        <p className="mt-4 font-medium text-text-strong">
+          5. Topshiriq chatidagi fayllar
+        </p>
+        <p>
+          Topshiriq suhbatiga o‘zingiz yuborgan rasm, video, hujjat va ovozli
+          xabarlar saqlanadi va faqat shu topshiriq ishtirokchilariga
+          ko‘rinadi. Mikrofon faqat siz ovozli xabar yozish tugmasini
+          bosganingizda ishlatiladi.
+        </p>
+
+        <p className="mt-4 font-medium text-text-strong">
+          6. Fikr va takliflar
+        </p>
+        <p>
+          «Fikr va taklif» formasi orqali yozganingizda xabaringiz, ismingiz
+          va email manzilingiz ishlab chiquvchiga (Telegram orqali) yetkaziladi
+          — javob berish va ilovani yaxshilash uchun.
+        </p>
+
+        <p className="mt-4 font-medium text-text-strong">7. Xayriya</p>
+        <p>
+          Veb-saytda ixtiyoriy xayriya qilsangiz, summa, to‘lov tizimi (Payme
+          yoki Click) va holati saqlanadi. Karta ma’lumotlaringizni biz
+          ko‘rmaymiz — ular to‘lov tizimining o‘zida kiritiladi.
         </p>
       </Bolim>
 
       <Bolim sarlavha="Nima uchun ishlatamiz">
         <p>
-          Faqat uchta maqsadda: ilovani sizga ko‘rsatish, vazifalaringizni
-          qurilmalaringiz orasida sinxronlash va siz so‘ragan eslatmalarni
-          yuborish. Boshqa hech narsa uchun emas.
+          Faqat shu maqsadlarda: ilovani sizga ko‘rsatish, vazifalaringizni
+          qurilmalaringiz orasida sinxronlash, siz so‘ragan eslatmalarni
+          yuborish va siz yozgan fikrga javob berish. Boshqa hech narsa uchun
+          emas.
         </p>
       </Bolim>
 
@@ -138,13 +173,29 @@ export default function MaxfiylikSahifasi() {
           <li>
             <strong>Google</strong> — hisobingiz orqali kirish
           </li>
+          <li>
+            <strong>Firebase Cloud Messaging</strong> (Google) — Android
+            ilovasiga eslatma yetkazish
+          </li>
+          <li>
+            <strong>Telegram</strong> — fikr va takliflarni ishlab chiquvchiga
+            yetkazish
+          </li>
+          <li>
+            <strong>Payme, Click</strong> — ixtiyoriy xayriya to‘lovlari (faqat
+            veb-saytda)
+          </li>
         </ul>
       </Bolim>
 
       <Bolim sarlavha="Qancha vaqt saqlanadi">
         <p>
           Hisobingiz mavjud ekan. Hisobni o‘chirsangiz, barcha ma’lumotlaringiz
-          ham o‘chadi va qaytarib bo‘lmaydi.
+          — vazifalar, profil rasmi va siz yuklagan fayllar — ham o‘chadi va
+          qaytarib bo‘lmaydi. Xayriya to‘lovlari va fikrlar yozuvi bazada
+          hisobingizdan ajratilib, nomsiz holda qoladi. Telegram orqali
+          yuborilgan fikr nusxasini o‘chirishni quyidagi email orqali
+          so‘rashingiz mumkin.
         </p>
       </Bolim>
 
@@ -192,6 +243,7 @@ export default function MaxfiylikSahifasi() {
           </a>
         </p>
       </Bolim>
+      <XorijiyMaxfiylik />
     </article>
   )
 }
