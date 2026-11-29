@@ -11,7 +11,7 @@ import { usePapkalar } from '@/lib/queries/papkalar'
 import { useBolimNomlari } from '@/lib/queries/bolimlar'
 import { bugunISO, sarlavhaSana } from '@/lib/sana'
 import { BugunTopshiriqXulosasi } from '@/components/topshiriq/hisobot'
-import { bugungiBajarilganlar, iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { bugungiBajarilganlar, iyerarxiya, subtasklar, vaqtBoyichaSaralash } from '@/lib/vazifa-yordam'
 
 export function BugunKorinishi() {
   const { data, isPending, isError, refetch } = useBugungiVazifalar()
@@ -26,12 +26,12 @@ export function BugunKorinishi() {
 
   const { otalar, bolalar } = iyerarxiya(data ?? [])
 
-  const kechikkan = saralash(
+  const kechikkan = vaqtBoyichaSaralash(
     otalar.filter(
       (v) => v.status !== 'done' && v.due_date !== null && v.due_date < bugun
     )
   )
-  const bugungi = saralash(
+  const bugungi = vaqtBoyichaSaralash(
     otalar.filter((v) => v.status !== 'done' && v.due_date === bugun)
   )
   const { bajarilgan } = bugungiBajarilganlar(otalar, bugun)
