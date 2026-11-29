@@ -1,6 +1,6 @@
 'use client'
 
-import { ListChecks } from 'lucide-react'
+import { AlarmClock, ListChecks } from 'lucide-react'
 import { Guruh, Sahifa } from '@/components/app/sahifa'
 import { BoshHolat, XatoHolati, Yuklanmoqda } from '@/components/ui/holatlar'
 import { VazifaQatori } from '@/components/vazifa/vazifa-qatori'
@@ -37,6 +37,7 @@ export function BugunKorinishi() {
     otalar.filter((v) => v.status !== 'done' && v.due_date === bugun)
   )
   const { bajarilgan } = bugungiBajarilganlar(otalar, bugun)
+  const vaqtsizSoni = [...kechikkan, ...bugungi].filter((v) => !v.due_time).length
 
   const hammasiBosh =
     kechikkan.length === 0 && bugungi.length === 0 && bajarilgan.length === 0
@@ -71,6 +72,37 @@ export function BugunKorinishi() {
         />
       ) : (
         <>
+          {/*
+            Vaqt belgilash maslahati (Jarayonda sahifasidagi karta uslubida).
+            Faqat bugun ochiq ish bo'lsa ko'rinadi — vaqtsiz ishlar sonini
+            ham ko'rsatib, foydalanuvchini har biriga vaqt qo'yishga undaydi.
+          */}
+          {kechikkan.length + bugungi.length > 0 && (
+            <div className="mb-5 flex items-start gap-4 rounded-2xl bg-brand-soft px-5 py-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-primary">
+                <AlarmClock className="size-5 text-white" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-text-strong">
+                  {t('sahifa.bugun.vaqtSarlavha')}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-text-muted">
+                  {t('sahifa.bugun.vaqtMatn')}
+                </p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                  <span className="font-medium italic text-text-muted">
+                    {t('sahifa.bugun.vaqtMuallif')}
+                  </span>
+                  {vaqtsizSoni > 0 && (
+                    <span className="font-medium text-brand-primary">
+                      {t('sahifa.bugun.vaqtsiz', { soni: vaqtsizSoni })}
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+          )}
+
           {kechikkan.length > 0 && (
             <Guruh
               sarlavha={t('sahifa.bugun.kechikkan')}
