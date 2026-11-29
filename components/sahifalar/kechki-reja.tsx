@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { addDays } from 'date-fns'
 import { Moon } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
@@ -14,9 +14,9 @@ import { useToast } from '@/components/ui/toast'
 import { VazifaQatori } from '@/components/vazifa/vazifa-qatori'
 import { useErtangiVazifalar, useVazifaYaratish } from '@/lib/queries/vazifalar'
 import { useFaolPapkalar } from '@/lib/queries/papkalar'
-import { useBolimNomlari } from '@/lib/queries/bolimlar'
+import { useBolimNomlari, useBolimlar } from '@/lib/queries/bolimlar'
 import { isoGa, toliqSana } from '@/lib/sana'
-import { iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { iyerarxiya, subtasklar, vaqtBoyichaSaralash } from '@/lib/vazifa-yordam'
 import type { Folder, Task, TaskPriority } from '@/types/vazifalar'
 
 const IQTIBOS =
@@ -33,7 +33,7 @@ export function KechkiRejaKorinishi() {
   const papkaMap = new Map(papkalar?.map((p) => [p.id, p]))
 
   const { otalar, bolalar } = iyerarxiya(data ?? [])
-  const tartiblangan = saralash(otalar)
+  const tartiblangan = vaqtBoyichaSaralash(otalar)
 
   function qator(v: Task) {
     const papka = papkaMap.get(v.folder_id)
@@ -109,8 +109,26 @@ function ErtangaQoshish({
   const yaratish = useVazifaYaratish()
   const { korsat } = useToast()
 
+  const [tanlanganBolim, setTanlanganBolim] = useState('')
+
   const papkaQiymati = tanlanganPapka || kiruvchi?.id || ''
-  const toliq = sarlavha.trim().length > 0 && papkaQiymati.length > 0
+  // Tanlangan papkaning bo'limlari (Loyihalar papkasida — loyihalar)
+  const { data: bolimlar } = useBolimlar(papkaQiymati || undefined)
+  const tanlanganPapkaLoyihalarmi = Boolean(
+    papkalar?.find((p) => p.id === papkaQiymati)?.is_projects
+  )
+  // Loyihalar papkasida vazifa albatta biror loyihaga tegishli bo'lishi kerak
+  const loyihaTanlanmagan = tanlanganPapkaLoyihalarmi && !tanlanganBolim
+  const toliq =
+    sarlavha.trim().length > 0 && papkaQiymati.length > 0 && !loyihaTanlanmagan
+
+  // Papka almashsa, eski bo'lim boshqa papkaga tegishli bo'lib qoladi
+  useEffect(() => {
+    if (!bolimlar) return
+    setTanlanganBolim((eski) =>
+      bolimlar.some((b) => b.id === eski) ? eski : ''
+    )
+  }, [bolimlar])
 
   async function qoshish(e?: React.FormEvent) {
     e?.preventDefault()
@@ -119,6 +137,7 @@ function ErtangaQoshish({
     const yuboriladigan = {
       id: yangiId(),
       folder_id: papkaQiymati,
+      section_id: tanlanganBolim || null,
       title: sarlavha.trim(),
       due_date: ertaga,
       due_time: vaqt || null,
@@ -166,6 +185,31 @@ function ErtangaQoshish({
           />
         </div>
 
+        {/*
+          Loyihalar papkasida tanlagich HAR DOIM ko'rinadi (loyiha hali
+          yo'q bo'lsa ham) — aks holda "nega qo'shilmayapti" tushunarsiz.
+        */}
+        {(tanlanganPapkaLoyihalarmi || (bolimlar && bolimlar.length > 0)) && (
+          <div className="min-w-40 flex-1">
+            <Tanlagich
+              ariaLabel={
+                tanlanganPapkaLoyihalarmi ? t('vazifa.loyiha') : t('vazifa.bolim')
+              }
+              qiymat={tanlanganBolim}
+              onChange={setTanlanganBolim}
+              variantlar={[
+                {
+                  qiymat: '',
+                  nom: tanlanganPapkaLoyihalarmi
+                    ? t('vazifa.loyihasiz')
+                    : t('vazifa.bolimsiz'),
+                },
+                ...(bolimlar ?? []).map((b) => ({ qiymat: b.id, nom: b.name })),
+              ]}
+            />
+          </div>
+        )}
+
         <input
           type="time"
           value={vaqt}
@@ -179,11 +223,16 @@ function ErtangaQoshish({
         <button
           type="submit"
           disabled={!toliq || yaratish.isPending}
+          title={loyihaTanlanmagan ? t('vazifa.loyihaShart') : undefined}
           className="min-h-touch rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-40"
         >
           {yaratish.isPending ? '…' : t('umumiy.qoshish')}
         </button>
       </div>
+
+      {loyihaTanlanmagan && (
+        <p className="mt-2 px-1 text-sm text-danger">{t('vazifa.loyihaShart')}</p>
+      )}
     </form>
   )
 }

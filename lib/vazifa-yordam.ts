@@ -81,3 +81,22 @@ export function saralash(vazifalar: Task[]): Task[] {
       a.created_at.localeCompare(b.created_at)
   )
 }
+
+/**
+ * Bir kunlik ro'yxat ("Bugun", "Kechki reja") uchun tartib: vaqti
+ * qo'yilgan ishlar xronologik (ertaroq vaqt tepada), vaqtsizlari
+ * ulardan keyin. Kechikkanlar aralash kunlardan iborat bo'lgani uchun
+ * avval sana bo'yicha solishtiriladi. Teng holatda — `saralash` tartibi.
+ */
+export function vaqtBoyichaSaralash(vazifalar: Task[]): Task[] {
+  const asosiy = saralash(vazifalar)
+  const orni = new Map(asosiy.map((v, i) => [v.id, i]))
+  return asosiy.sort(
+    (a, b) =>
+      Number(a.status === 'done') - Number(b.status === 'done') ||
+      (a.due_date ?? '').localeCompare(b.due_date ?? '') ||
+      Number(!a.due_time) - Number(!b.due_time) ||
+      (a.due_time ?? '').localeCompare(b.due_time ?? '') ||
+      orni.get(a.id)! - orni.get(b.id)!
+  )
+}
