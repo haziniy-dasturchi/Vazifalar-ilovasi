@@ -11,6 +11,7 @@ import { TilProvayder, useT } from './til-provayder'
 import { PwaOrnatish } from './pwa-ornatish'
 import { BildirishnomaEslatmasi } from './bildirishnoma-eslatmasi'
 import { YangiVersiya } from './yangi-versiya'
+import { IlovaYangilanishi } from './ilova-yangilanishi'
 import { VazifaOynasi } from '@/components/vazifa/vazifa-oynasi'
 import { TanishuvProvayder } from '@/components/tanishuv/tanishuv-provayder'
 import { useFoydalanuvchiSorovi, useProfil } from '@/lib/queries/profil'
@@ -139,6 +140,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <PwaOrnatish />
         <BildirishnomaEslatmasi />
         <YangiVersiya />
+        <IlovaYangilanishi />
 
         {qoshishOchiq && <VazifaOynasi yop={() => setQoshishOchiq(false)} />}
         </TanishuvProvayder>

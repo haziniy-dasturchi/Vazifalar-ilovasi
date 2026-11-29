@@ -388,6 +388,11 @@ export const uz = {
   'offline.faqatKorish': 'Offline rejim: faqat ko‘rish',
   'versiya.yangi': 'Ilovaning yangi versiyasi chiqdi',
   'versiya.yangilash': 'Yangilash',
+  'yangilanish.sarlavha': 'Yangi versiya tayyor',
+  'yangilanish.matn':
+    'Samara’ning yangi versiyasi chiqdi — tuzatishlar va yangi imkoniyatlar bilan. Hozir yangilab olasizmi?',
+  'yangilanish.yangilash': 'Yangilash',
+  'yangilanish.keyinroq': 'Keyinroq',
 
   // ---------- Kirish sahifasi ----------
   'kirish.shior': "Har kun — samarali kun",

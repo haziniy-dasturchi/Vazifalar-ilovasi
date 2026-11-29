@@ -372,6 +372,11 @@ export const en: Record<MatnKaliti, string> = {
   'offline.faqatKorish': 'Offline mode: view only',
   'versiya.yangi': 'A new version of the app is available',
   'versiya.yangilash': 'Update',
+  'yangilanish.sarlavha': 'Update available',
+  'yangilanish.matn':
+    'A new version of Samara is out with fixes and new features. Update now?',
+  'yangilanish.yangilash': 'Update',
+  'yangilanish.keyinroq': 'Later',
 
   // ---------- Kirish sahifasi ----------
   'kirish.shior': "Make every day count",

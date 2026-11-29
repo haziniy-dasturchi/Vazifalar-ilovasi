@@ -373,6 +373,11 @@ export const ru: Record<MatnKaliti, string> = {
   'offline.faqatKorish': 'Офлайн-режим: только просмотр',
   'versiya.yangi': 'Доступна новая версия приложения',
   'versiya.yangilash': 'Обновить',
+  'yangilanish.sarlavha': 'Доступно обновление',
+  'yangilanish.matn':
+    'Вышла новая версия Samara — с исправлениями и новыми возможностями. Обновить сейчас?',
+  'yangilanish.yangilash': 'Обновить',
+  'yangilanish.keyinroq': 'Позже',
 
   // ---------- Kirish sahifasi ----------
   'kirish.shior': "Каждый день — продуктивный",
