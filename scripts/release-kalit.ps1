@@ -1,4 +1,4 @@
-# Samara — Play Market uchun release (upload) kalitini yaratish.
+﻿# Samara — Play Market uchun release (upload) kalitini yaratish.
 #
 # BIR MARTA ishga tushiriladi. Natija:
 #   .secrets\samara-release.jks      — kalit fayli (git'ga tushmaydi)
