@@ -31,7 +31,9 @@ export default function MaxfiylikSahifasi() {
           reklama uchun ishlatmaymiz. Ma’lumotingiz boshqa foydalanuvchiga
           faqat bitta holatda ko‘rinadi — siz unga o‘zingiz topshiriq
           yuborsangiz (quyida batafsil).
-          Ilovada reklama ham, kuzatuv (tracking) tizimlari ham yo‘q.
+          Ilovada reklama ham, uchinchi tomon kuzatuv (tracking) yoki
+          analitika tizimlari ham yo‘q — faqat o‘zimizning ichki foydalanish
+          statistikamiz yuritiladi (quyida, 8-band).
         </p>
       </Bolim>
 
@@ -98,14 +100,28 @@ export default function MaxfiylikSahifasi() {
           yoki Click) va holati saqlanadi. Karta ma’lumotlaringizni biz
           ko‘rmaymiz — ular to‘lov tizimining o‘zida kiritiladi.
         </p>
+
+        <p className="mt-4 font-medium text-text-strong">
+          8. Foydalanish statistikasi
+        </p>
+        <p>
+          Ilovani yaxshilash uchun qaysi kunlari ilovadan foydalanganingiz
+          (vazifa qo‘shish, tahrirlash yoki bajarish) va qaysi platformadan
+          (veb, Android yoki iOS) — har bir kun uchun bitta belgi sifatida
+          yoziladi. Vazifalaringiz mazmuni bu yozuvga tushmaydi. Uni faqat
+          ishlab chiquvchi statistika ko‘rinishida ko‘radi; u uchinchi
+          tomonga berilmaydi va reklama uchun ishlatilmaydi. Hisobingiz
+          o‘chirilganda bu yozuvlar ham o‘chadi.
+        </p>
       </Bolim>
 
       <Bolim sarlavha="Nima uchun ishlatamiz">
         <p>
           Faqat shu maqsadlarda: ilovani sizga ko‘rsatish, vazifalaringizni
           qurilmalaringiz orasida sinxronlash, siz so‘ragan eslatmalarni
-          yuborish va siz yozgan fikrga javob berish. Boshqa hech narsa uchun
-          emas.
+          yuborish, siz yozgan fikrga javob berish va ilovani yaxshilash
+          uchun umumiy foydalanish statistikasini yuritish. Boshqa hech narsa
+          uchun emas.
         </p>
       </Bolim>
 

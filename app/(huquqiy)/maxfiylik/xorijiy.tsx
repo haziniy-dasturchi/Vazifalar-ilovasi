@@ -20,7 +20,7 @@ const EN: Matn = {
   sarlavha: 'Privacy Policy (English)',
   yangilandi: `Last updated: ${YANGILANDI_ISO}`,
   bolimlar: [
-    { s: 'Summary', p: ['Samara is a free daily task planner. We store only the data needed for the app to work. We do not sell your data or use it for advertising. The app has no ads and no tracking. Your data is visible to another user only if you send them an assignment yourself.'] },
+    { s: 'Summary', p: ['Samara is a free daily task planner. We store only the data needed for the app to work. We do not sell your data or use it for advertising. The app has no ads and no third-party tracking or analytics; we keep only our own internal usage statistics (see below). Your data is visible to another user only if you send them an assignment yourself.'] },
     {
       s: 'What we collect',
       p: [
@@ -31,9 +31,10 @@ const EN: Matn = {
         'Assignment chat files: photos, videos, documents and voice messages you send in an assignment chat; visible only to that assignment’s participants. The microphone is used only while you record a voice message.',
         'Feedback: if you use the “Feedback” form, your message, name and email are delivered to the developer via Telegram so we can reply.',
         'Donations: if you donate on the website, the amount, payment system (Payme or Click) and status are stored. We never see your card details.',
+        'Usage statistics: to improve the app we record on which days you used it (adding, editing or completing tasks) and from which platform (web, Android or iOS) — one mark per day. The content of your tasks is not included. Only the developer sees it, as statistics; it is not shared with third parties or used for advertising, and it is deleted with your account.',
       ],
     },
-    { s: 'How we use it', p: ['Only to show you the app, sync your tasks across your devices, send the reminders you asked for, and reply to your feedback.'] },
+    { s: 'How we use it', p: ['Only to show you the app, sync your tasks across your devices, send the reminders you asked for, reply to your feedback, and keep aggregate usage statistics to improve the app.'] },
     { s: 'Where it is stored', p: ['On Supabase (PostgreSQL) servers in the European Union. Row Level Security in the database ensures each user can access only their own data. A copy is kept on your device so the app works offline; it is removed when you sign out.'] },
     {
       s: 'Who can see it',
@@ -53,7 +54,7 @@ const RU: Matn = {
   sarlavha: 'Политика конфиденциальности (русский)',
   yangilandi: `Обновлено: ${YANGILANDI_ISO}`,
   bolimlar: [
-    { s: 'Кратко', p: ['Samara — бесплатный планировщик задач. Мы храним только данные, необходимые для работы приложения. Мы не продаём ваши данные и не используем их для рекламы. В приложении нет рекламы и систем отслеживания. Ваши данные видны другому пользователю, только если вы сами отправите ему поручение.'] },
+    { s: 'Кратко', p: ['Samara — бесплатный планировщик задач. Мы храним только данные, необходимые для работы приложения. Мы не продаём ваши данные и не используем их для рекламы. В приложении нет рекламы, сторонних систем отслеживания и аналитики — ведётся только наша внутренняя статистика использования (см. ниже). Ваши данные видны другому пользователю, только если вы сами отправите ему поручение.'] },
     {
       s: 'Какие данные мы собираем',
       p: [
@@ -64,9 +65,10 @@ const RU: Matn = {
         'Файлы в чате поручений: фото, видео, документы и голосовые сообщения, которые вы отправили; видны только участникам поручения. Микрофон используется только во время записи голосового сообщения.',
         'Отзывы: при отправке формы «Отзыв» ваше сообщение, имя и email доставляются разработчику через Telegram, чтобы мы могли ответить.',
         'Пожертвования: при пожертвовании на сайте сохраняются сумма, платёжная система (Payme или Click) и статус. Данные карты мы не видим.',
+        'Статистика использования: чтобы улучшать приложение, мы отмечаем, в какие дни вы им пользовались (добавление, изменение или выполнение задач) и с какой платформы (веб, Android или iOS) — одна отметка в день. Содержимое задач туда не попадает. Эти данные видит только разработчик в виде статистики; они не передаются третьим лицам, не используются для рекламы и удаляются вместе с аккаунтом.',
       ],
     },
-    { s: 'Как мы их используем', p: ['Только чтобы показывать вам приложение, синхронизировать задачи между устройствами, присылать запрошенные напоминания и отвечать на отзывы.'] },
+    { s: 'Как мы их используем', p: ['Только чтобы показывать вам приложение, синхронизировать задачи между устройствами, присылать запрошенные напоминания, отвечать на отзывы и вести общую статистику использования для улучшения приложения.'] },
     { s: 'Где хранятся', p: ['На серверах Supabase (PostgreSQL) в Европейском союзе. Защита на уровне строк (Row Level Security) гарантирует, что каждый пользователь видит только свои данные. Копия хранится на устройстве для работы без интернета и удаляется при выходе из аккаунта.'] },
     {
       s: 'Кто их видит',
