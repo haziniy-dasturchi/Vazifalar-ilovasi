@@ -479,6 +479,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_holati: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_statistika: {
+        Args: { p_kunlar?: number | null }
+        Returns: Json
+      }
       fcm_tokenni_saqlash: {
         Args: { p_platform: string; p_token: string }
         Returns: undefined
