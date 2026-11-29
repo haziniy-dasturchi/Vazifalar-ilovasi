@@ -10,15 +10,44 @@ import { OfflineBelgisi } from '@/components/app/offline-belgisi'
 import { TilProvayder } from '@/components/app/til-provayder'
 import { OfflineTahrirlashOynasi } from '@/components/app/offline-tahrirlash-oynasi'
 import { mutatsiyalarniRoyxatdanOtkaz } from '@/lib/queries/mutatsiya-sozlamalari'
+import { sessiyaEgasiId } from '@/lib/supabase/client'
 
 /** Kesh IndexedDB'da — localStorage'dan farqli, katta va bloklamaydi */
 const SAQLAGICH_KALITI = 'samara-query-cache'
 
+/** Kesh kimga tegishli (user id) — boshqa odamga tiklanmasligi uchun */
+const EGASI_KALITI = 'samara-query-cache-egasi'
+
 function persisterYarat() {
   return createAsyncStoragePersister({
     storage: {
-      getItem: (k) => get(k).then((v) => v ?? null),
-      setItem: (k, v) => set(k, v),
+      /*
+        Kesh faqat egasiga tiklanadi. Sinovda kuzatilgan: chiqishda kesh
+        o'chirilgach ham, kechiktirilgan (throttle) yozuv uni chiqqan
+        odamning vazifalari bilan QAYTA yozib qo'yardi — shu brauzerda
+        keyin kirgan boshqa akkaunt oldingi odamning vazifalarini ko'rardi.
+      */
+      getItem: async (k) => {
+        const v = await get(k)
+        if (!v) return null
+        const [egasi, joriy] = await Promise.all([get<string>(EGASI_KALITI), sessiyaEgasiId()])
+        if (joriy === undefined) return v // aniqlab bo'lmadi (oflayn) — tegmaymiz
+        if (joriy === null) return null // sessiya yo'q — hech kimga ko'rsatmaymiz
+        if (egasi && egasi !== joriy) {
+          await del(k)
+          return null
+        }
+        // Eski versiyadan qolgan kesh (egasi yozilmagan) — joriy odamniki deb
+        // olamiz; mos kelmasa Shell'dagi tekshiruv baribir tozalaydi
+        if (!egasi) await set(EGASI_KALITI, joriy)
+        return v
+      },
+      setItem: async (k, v) => {
+        const joriy = await sessiyaEgasiId()
+        if (joriy === null) return // chiqilgan — hech narsa yozilmaydi
+        if (joriy) await set(EGASI_KALITI, joriy)
+        await set(k, v)
+      },
       removeItem: (k) => del(k),
     },
     key: SAQLAGICH_KALITI,

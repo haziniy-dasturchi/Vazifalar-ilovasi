@@ -63,12 +63,12 @@ export function SozlamalarKorinishi() {
         tepada gorizontal lenta — telefonda vertikal ro'yxat ekranning
         yarmini egallab, asosiy mazmunni pastga surib yuborardi.
       */}
-      <div className="md:flex md:items-start md:gap-7">
+      <div className="lg:flex lg:items-start lg:gap-7">
         <nav
           aria-label={t('sozlamalar.bolimlar')}
-          className="-mx-4 mb-5 overflow-x-auto px-4 md:mx-0 md:mb-0 md:w-52 md:shrink-0 md:overflow-visible md:px-0"
+          className="-mx-4 mb-5 overflow-x-auto px-4 lg:mx-0 lg:mb-0 lg:w-52 lg:shrink-0 lg:overflow-visible lg:px-0"
         >
-          <ul className="flex gap-1 md:flex-col">
+          <ul className="flex gap-1 lg:flex-col">
             {BOLIMLAR.map(({ kalit, nom, ikonka: Ikonka }) => {
               const tanlangan = faol === kalit
               return (

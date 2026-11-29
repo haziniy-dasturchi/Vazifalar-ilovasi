@@ -66,6 +66,24 @@ export async function saqlanganSessiyaFoydalanuvchisi(): Promise<User | null> {
 }
 
 /**
+ * Shu qurilmadagi sessiya egasining id'si — tarmoqqa chiqmasdan.
+ *
+ * `null` — sessiya yo'q (chiqilgan). `undefined` — aniqlab bo'lmadi
+ * (masalan, veb'da token eskirgan va internet yo'q): bunda kesh bilan
+ * hech narsa qilinmaydi, chunki egasi o'zgarganini bilmaymiz.
+ */
+export async function sessiyaEgasiId(): Promise<string | null | undefined> {
+  if (ilovaNativemi()) return (await saqlanganSessiyaFoydalanuvchisi())?.id ?? null
+  try {
+    const { data, error } = await createClient().auth.getSession()
+    if (data.session) return data.session.user.id
+    return error ? undefined : null
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Yozishdan oldin: amaldagi sessiya, kerak bo'lsa qayta tiklangan.
  *
  * Muammo (telefonda kuzatilgan): token muddati tugagan paytda internet
