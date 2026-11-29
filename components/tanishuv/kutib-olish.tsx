@@ -18,6 +18,7 @@ import { useT } from '@/components/app/til-provayder'
 import { useOrqagaYopish } from '@/lib/orqaga'
 import type { MatnKaliti } from '@/lib/i18n'
 import { MANBALAR, type Maqsad, type Manba } from '@/lib/tanishuv'
+import { aylantirishniQulfla } from '@/lib/aylantirish-qulfi'
 
 /**
  * Kutib olish: 3 ta jonli ekran + 2 ta qisqa savol.
@@ -84,13 +85,7 @@ export function KutibOlish({
   useOrqagaYopish(qadam > 0, () => setQadam((q) => Math.max(0, q - 1)))
 
   // Fon sahifa aylanmasin
-  useEffect(() => {
-    const eski = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = eski
-    }
-  }, [])
+  useEffect(() => aylantirishniQulfla(), [])
 
   // Tanlanish tartibi saqlanadi — birinchisi asosiy hisoblanadi
   const almashtir = (m: Maqsad) =>

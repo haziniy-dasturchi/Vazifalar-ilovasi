@@ -22,6 +22,7 @@ import { createClient, faolSessiya } from '@/lib/supabase/client'
 import { useQueryClient } from '@tanstack/react-query'
 import { del } from 'idb-keyval'
 import { kalit } from '@/lib/queries/keys'
+import { qolibKetganQulfniTozala } from '@/lib/aylantirish-qulfi'
 import type { Foydalanuvchi } from './foydalanuvchi'
 
 /** providers.tsx dagi persister kaliti bilan bir xil */
@@ -105,6 +106,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       window.removeEventListener('online', tekshir)
     }
   }, [])
+
+  // Sahifa almashganda qolib ketgan aylantirish qulfini olib tashlash —
+  // oyna yopilmay turib boshqa sahifaga o'tilgan holatlar uchun
+  const yol = usePathname()
+  useEffect(() => {
+    qolibKetganQulfniTozala()
+  }, [yol])
 
   // Boshqa bo'limlarni fonda oldindan yuklab qo'yish — shunda ularga
   // o'tilganda ma'lumot allaqachon keshda tayyor turadi.

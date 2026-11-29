@@ -27,6 +27,9 @@ import type { Json } from '@/types/database'
  * ishlamay qolardi. Foydalanuvchi id'si sessiyadan olinadi.
  */
 
+/** Offline navbatning yagona scope'i — yozuvlar shu tartibda yuboriladi */
+export const OUTBOX_SCOPE = 'outbox'
+
 export const MUTATSIYA = {
   profilYangilash: ['mutatsiya', 'profil', 'yangilash'] as const,
   vazifaYaratish: ['mutatsiya', 'vazifa', 'yaratish'] as const,
@@ -181,12 +184,30 @@ const RPC_NOMI: Record<
   qaytarish: 'undo_complete_task',
 }
 
+/** RPC biznes-qoidasi rad etdi (RAISE EXCEPTION → P0001) */
+function holatZiddiyatimi(xato: { code?: string } | null): boolean {
+  return xato?.code === 'P0001'
+}
+
 /**
  * Hamma mutatsiyalarni nomi bo'yicha ro'yxatdan o'tkazadi.
  * Ilova ishga tushganda bir marta chaqiriladi.
  */
 export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
   const sb = () => createClient()
+
+  /*
+    BARCHA yozuvlar bitta navbatda (scope) — KETMA-KET yuboriladi.
+
+    Nega: internet yo'q paytda "boshlash" → "rejaga qaytarish" →
+    "boshlash" kabi amallar navbatga tushadi. Scope bo'lmasa,
+    aloqa tiklanganda TanStack ularning HAMMASINI BIR VAQTDA
+    yuboradi — server ularni istalgan tartibda oladi va "faqat
+    planned holatdagi vazifani boshlash mumkin" kabi xatolar
+    to'kilib ketardi. Bitta scope — foydalanuvchi qilgan tartibda.
+  */
+  const setMutationDefaults: QueryClient['setMutationDefaults'] = (mKalit, opts) =>
+    qc.setMutationDefaults(mKalit, { scope: { id: OUTBOX_SCOPE }, ...opts })
 
   const vazifalarniYangila = () =>
     qc.invalidateQueries({ queryKey: kalit.vazifalar })
@@ -196,7 +217,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: kalit.bolimlarPrefiks })
 
   // ---------------- Profil ----------------
-  qc.setMutationDefaults(MUTATSIYA.profilYangilash, {
+  setMutationDefaults(MUTATSIYA.profilYangilash, {
     mutationFn: async (ozgarish: ProfilOzgarishi) => {
       const { data, error } = await sb()
         .from('profiles')
@@ -211,7 +232,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
   })
 
   // ---------------- Vazifalar ----------------
-  qc.setMutationDefaults(MUTATSIYA.vazifaYaratish, {
+  setMutationDefaults(MUTATSIYA.vazifaYaratish, {
     mutationFn: async (yangi: YangiVazifa) => {
       const holat = yangi.status ?? 'planned'
       const { data, error } = await sb()
@@ -242,13 +263,21 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
         })
         .select()
         .single()
-      if (error) throw error
+      if (error) {
+        /*
+          23505 (takroriy kalit): id mijozda yaratilgan, demak bu
+          qator serverga allaqachon yetib borgan — avvalgi urinish
+          saqlangan-u, javobi aloqa uzilib kelmay qolgan. Xato emas.
+        */
+        if (error.code === '23505' && yangi.id) return null
+        throw error
+      }
       return data as Task
     },
     onSettled: vazifalarniYangila,
   })
 
-  qc.setMutationDefaults(MUTATSIYA.vazifaYangilash, {
+  setMutationDefaults(MUTATSIYA.vazifaYangilash, {
     mutationFn: async ({
       id,
       mijozVaqti,
@@ -286,7 +315,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     onSettled: vazifalarniYangila,
   })
 
-  qc.setMutationDefaults(MUTATSIYA.vazifaOchirish, {
+  setMutationDefaults(MUTATSIYA.vazifaOchirish, {
     /*
       Yumshoq o'chirish: qator joyida qoladi, faqat `deleted_at`
       to'ladi. Qattiq DELETE ikki qurilmali holatda ma'lumot
@@ -305,7 +334,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     onSettled: vazifalarniYangila,
   })
 
-  qc.setMutationDefaults(MUTATSIYA.vazifaHolati, {
+  setMutationDefaults(MUTATSIYA.vazifaHolati, {
     mutationFn: async ({
       id,
       harakat,
@@ -331,14 +360,28 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
               p_client_computed: true,
             })
           : await sb().rpc(RPC_NOMI[harakat], { task_id: id })
-      if (error) throw error
+      if (error) {
+        /*
+          Holat ziddiyati (P0001: "faqat planned holatdagi vazifani
+          boshlash mumkin" va h.k.) — odatda internetsiz qilingan
+          amal serverga yetib borguncha vazifa boshqa qurilmada
+          yoki oldingi yozuv bilan allaqachon o'sha holatga kelgan.
+          Bu foydalanuvchi xatosi EMAS: server holati to'g'ri deb
+          qabul qilamiz, `onSettled` ro'yxatni qayta yuklaydi.
+        */
+        if (holatZiddiyatimi(error)) {
+          console.warn('[offline] holat ziddiyati, server holati olindi:', error.message)
+          return null
+        }
+        throw error
+      }
       return data as unknown as Task
     },
     onSettled: vazifalarniYangila,
   })
 
   // ---------------- Papkalar ----------------
-  qc.setMutationDefaults(MUTATSIYA.papkaYaratish, {
+  setMutationDefaults(MUTATSIYA.papkaYaratish, {
     mutationFn: async (yangi: YangiPapka) => {
       const { sort_order, ...qolgan } = yangi
       const { data, error } = await sb()
@@ -356,7 +399,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     onSettled: papkalarniYangila,
   })
 
-  qc.setMutationDefaults(MUTATSIYA.papkaYangilash, {
+  setMutationDefaults(MUTATSIYA.papkaYangilash, {
     mutationFn: async ({ id, ...ozgarish }: PapkaOzgarishi) => {
       const { data, error } = await sb()
         .from('folders')
@@ -370,7 +413,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     onSettled: papkalarniYangila,
   })
 
-  qc.setMutationDefaults(MUTATSIYA.papkaOchirish, {
+  setMutationDefaults(MUTATSIYA.papkaOchirish, {
     mutationFn: async (id: string) => {
       const { error } = await sb().from('folders').delete().eq('id', id)
       if (error) throw error
@@ -383,7 +426,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
   })
 
   // ---------------- Bo'limlar ----------------
-  qc.setMutationDefaults(MUTATSIYA.bolimYaratish, {
+  setMutationDefaults(MUTATSIYA.bolimYaratish, {
     mutationFn: async (yangi: YangiBolim) => {
       const { data, error } = await sb()
         .from('sections')
@@ -401,7 +444,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     onSettled: bolimlarniYangila,
   })
 
-  qc.setMutationDefaults(MUTATSIYA.bolimYangilash, {
+  setMutationDefaults(MUTATSIYA.bolimYangilash, {
     mutationFn: async ({ id, ...ozgarish }: BolimOzgarishi) => {
       const { data, error } = await sb()
         .from('sections')
@@ -415,7 +458,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     onSettled: bolimlarniYangila,
   })
 
-  qc.setMutationDefaults(MUTATSIYA.bolimOchirish, {
+  setMutationDefaults(MUTATSIYA.bolimOchirish, {
     mutationFn: async (id: string) => {
       const { error } = await sb().from('sections').delete().eq('id', id)
       if (error) throw error

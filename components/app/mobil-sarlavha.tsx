@@ -94,7 +94,7 @@ export function MobilSarlavha() {
               onClick={() => setOchiq(false)}
               className="fixed inset-0 z-10 min-h-0 cursor-default"
             />
-            <div className="absolute right-0 z-20 mt-1 w-60 overflow-hidden rounded-xl border border-border-subtle bg-surface shadow-float">
+            <div className="absolute top-full right-0 z-20 mt-1 w-60 overflow-hidden rounded-xl border border-border-subtle bg-surface shadow-float">
               <div className="border-b border-border-subtle px-4 py-3">
                 <p className="truncate text-sm font-medium text-text-strong">
                   {ism}

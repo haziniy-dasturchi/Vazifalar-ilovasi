@@ -379,10 +379,9 @@ export const uz = {
   'offline.kutmoqda': '{n} ta o‘zgarish kutmoqda',
   'offline.yuborilmoqda': '{n} ta o‘zgarish sinxronlanmoqda',
   'offline.sinxronlandi': 'Sinxronlandi',
-  'offline.xato':
-    '{n} ta o‘zgarish saqlanmadi. Ilovani yangilab, qayta urinib ko‘ring.',
+  'offline.xato': '{n} ta amalni internetsiz bajarib bo‘lmadi — ro‘yxat yangilandi.',
   'offline.qaytaUrinish': 'Qayta urinish',
-  'offline.batafsil': 'Batafsil',
+  'offline.yopish': 'Yopish',
   // Veb'da: internetsiz faqat ko'rish mumkin, o'zgartirish bloklanadi
   // (pastdagi `offlineOyna.*`)
   'offline.faqatKorish': 'Offline rejim: faqat ko‘rish',
@@ -506,7 +505,7 @@ export const uz = {
   'sahifa.bugun.tugadiMatn': "Bugun rejalashtirilgan vazifalar qolmadi.",
   'sahifa.bugun.bajarildi': "Bugun bajarildi",
   'sahifa.bugun.vaqtSarlavha': "Bugungi ishlaringizga vaqt qo‘ying",
-  'sahifa.bugun.vaqtMatn': "Ishga aniq vaqt belgilasangiz, miya o‘zini o‘sha vaqtga tayyorlaydi va ishlaringiz qolib ketmaslik ehtimoli ortadi.",
+  'sahifa.bugun.vaqtMatn': "“Vazifani qachon qilishingizni aniq belgilamasangiz, miyangiz uni qilishni kutmaydi.”",
   'sahifa.bugun.vaqtMuallif': "— Doniyor Nasriddinov",
   'sahifa.bugun.vaqtsiz': "{soni} ta ishda hali vaqt yo‘q",
   'sahifa.kelgusi.tavsif': "Keyingi 30 kun uchun rejalashtirilgan vazifalar",
@@ -518,7 +517,7 @@ export const uz = {
   'sahifa.jarayonda.bosh': "Hozircha hech narsa boshlanmagan",
   'sahifa.jarayonda.boshMatn': "Bugunga rejalashtirilgan ish ham yo‘q. Avval vazifa qo‘shing — keyin shu yerdan boshlaysiz.",
   'sahifa.jarayonda.tanlang': "Bitta ishni tanlab boshlang",
-  'sahifa.jarayonda.tanlangMatn': "Hozir hech narsa boshlanmagan. Quyidagi bugungi ishlardan bittasini ▶ tugmasi bilan boshlang — bir vaqtda bitta ishga jamlangan odam ko‘proq ulguradi.",
+  'sahifa.jarayonda.tanlangMatn': "Vazifani boshlash uchun ▶ ni bosing. Ishlarni birma-bir bajargan odam ko‘proq ulguradi.",
   'sahifa.jarayonda.bugungi': "Bugungi ishlar",
   'sahifa.korish.kechkiMatn': "Ertangi kun uchun vazifalarni oldindan belgilab qo‘ying.",
   'sahifa.hisobot.sarlavha': "Hisobot",

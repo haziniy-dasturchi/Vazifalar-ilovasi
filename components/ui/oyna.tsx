@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useOrqagaYopish } from '@/lib/orqaga'
 import { useT } from '@/components/app/til-provayder'
+import { aylantirishniQulfla } from '@/lib/aylantirish-qulfi'
 
 /**
  * Bir nechta oyna ustma-ust ochilishi mumkin (masalan vazifani
@@ -76,15 +77,14 @@ export function Oyna({
     }
     document.addEventListener('keydown', klavisha)
 
-    const oldingiOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const qulfniOch = aylantirishniQulfla()
 
     // Fokusni oyna ichiga olib kiramiz — faqat ochilganda
     panelRef.current?.focus()
 
     return () => {
       document.removeEventListener('keydown', klavisha)
-      document.body.style.overflow = oldingiOverflow
+      qulfniOch()
     }
   }, [id])
 
