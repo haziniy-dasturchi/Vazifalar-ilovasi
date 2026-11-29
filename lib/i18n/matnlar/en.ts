@@ -897,6 +897,8 @@ export const en: Record<MatnKaliti, string> = {
   'tanishuv.panel.korsat': 'Show me',
   'tanishuv.panel.papkaOch': 'Create “{papka}” folder',
   'tanishuv.panel.yashirish': 'Later (continue from the Guide)',
+  'tanishuv.panel.otkazish': 'Skip the tutorial',
+  'tanishuv.panel.yashirildi': 'Tutorial hidden. You can continue it anytime from the Guide section.',
   'tanishuv.maqtov.0': 'Awesome!',
   'tanishuv.maqtov.1': 'Great!',
   'tanishuv.maqtov.2': 'Well done!',

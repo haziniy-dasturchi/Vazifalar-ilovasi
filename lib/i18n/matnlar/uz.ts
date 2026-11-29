@@ -914,6 +914,8 @@ export const uz = {
   'tanishuv.panel.korsat': 'Ko‘rsat',
   'tanishuv.panel.papkaOch': '«{papka}» papkasini ochish',
   'tanishuv.panel.yashirish': 'Keyinroq (Yo‘riqnomadan davom ettirasiz)',
+  'tanishuv.panel.otkazish': 'Mashqni o‘tkazib yuborish',
+  'tanishuv.panel.yashirildi': 'Mashq yashirildi. Uni Yo‘riqnoma bo‘limidan istalgan payt davom ettirasiz.',
   'tanishuv.maqtov.0': 'Ajoyib!',
   'tanishuv.maqtov.1': 'Zo‘r!',
   'tanishuv.maqtov.2': 'Barakalla!',

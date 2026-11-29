@@ -19,9 +19,11 @@ import {
   BarChart3,
   FolderKanban,
   Trophy,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { useT } from '@/components/app/til-provayder'
+import { useToast } from '@/components/ui/toast'
 import { Oyna } from '@/components/ui/oyna'
 import { usePapkalar, usePapkaOchirish, usePapkaYaratish } from '@/lib/queries/papkalar'
 import { papkaYoli } from '@/lib/yollar'
@@ -72,6 +74,7 @@ export function DarslarPaneli({
   darsniBelgila: (d: DarsKaliti[]) => void
 }) {
   const t = useT()
+  const { korsat } = useToast()
   const router = useRouter()
   const [ochiq, setOchiq] = useState(false)
   const papkaYarat = usePapkaYaratish()
@@ -160,23 +163,43 @@ export function DarslarPaneli({
     <>
       {/* Doim ko'rinib turadigan kichik "keyingi qadam" tugmasi */}
       {!hammasiTayyor && (
-        <button
-          type="button"
-          onClick={() => setOchiq(true)}
-          className="tanishuv-puls fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-40 flex max-w-[calc(100%-7rem)] cursor-pointer items-center gap-3 rounded-2xl border border-amber-300/60 bg-surface py-2 pr-4 pl-2 text-left shadow-float transition active:scale-95 md:right-28 md:bottom-8 md:left-auto md:max-w-sm"
-        >
-          <Halqa soni={soni} jami={DARSLAR.length} />
-          <span className="min-w-0">
-            <span className="block text-xs font-semibold text-amber-600">
-              {t('tanishuv.panel.qadam', { n: Math.min(soni + 1, DARSLAR.length), jami: DARSLAR.length })}
-            </span>
-            {keyingi && (
-              <span className="block truncate text-sm font-semibold text-text-strong">
-                {t(`tanishuv.dars.${keyingi}.s` as MatnKaliti)}
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-40 max-w-[calc(100%-7rem)] md:right-28 md:bottom-8 md:left-auto md:max-w-sm">
+          <button
+            type="button"
+            onClick={() => setOchiq(true)}
+            className="tanishuv-puls flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-amber-300/60 bg-surface py-2 pr-7 pl-2 text-left shadow-float transition active:scale-95"
+          >
+            <Halqa soni={soni} jami={DARSLAR.length} />
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold text-amber-600">
+                {t('tanishuv.panel.qadam', { n: Math.min(soni + 1, DARSLAR.length), jami: DARSLAR.length })}
               </span>
-            )}
-          </span>
-        </button>
+              {keyingi && (
+                <span className="block truncate text-sm font-semibold text-text-strong">
+                  {t(`tanishuv.dars.${keyingi}.s` as MatnKaliti)}
+                </span>
+              )}
+            </span>
+          </button>
+          {/*
+            Bilinar-bilinmas "o'tkazib yuborish": kichik, xira, burchakda.
+            Mashqni xohlamagan odam uni bitta bosishda yo'qotadi — ro'yxatni
+            ochib, oxirigacha aylantirib "Keyinroq"ni qidirishi shart emas.
+            Yo'riqnomadan istalgan payt davom ettiriladi.
+          */}
+          <button
+            type="button"
+            onClick={() => {
+              saqla({ yopilgan: true })
+              korsat({ matn: t('tanishuv.panel.yashirildi') })
+            }}
+            aria-label={t('tanishuv.panel.otkazish')}
+            title={t('tanishuv.panel.otkazish')}
+            className="absolute top-1 right-1 flex size-6 min-h-0 cursor-pointer items-center justify-center rounded-full text-text-faint transition hover:bg-surface-muted hover:text-text-muted"
+          >
+            <X className="size-3.5" aria-hidden />
+          </button>
+        </div>
       )}
 
       {ochiq && (
@@ -350,7 +373,7 @@ export function DarslarPaneli({
               type="button"
               onClick={() => {
                 if (holat.papkaId) papkaOchir.mutate(holat.papkaId)
-                saqla({ tugadi: true, tugadiSoni: DARSLAR.length })
+                saqla({ tugadi: true, tugadiSoni: DARSLAR.length, qolda: false })
                 router.push('/bugun')
               }}
               className="mt-6 w-full cursor-pointer rounded-2xl bg-brand-primary py-3.5 font-semibold text-white transition hover:bg-brand-primary-hover active:scale-[0.98]"
@@ -359,7 +382,7 @@ export function DarslarPaneli({
             </button>
             <button
               type="button"
-              onClick={() => saqla({ tugadi: true, tugadiSoni: DARSLAR.length })}
+              onClick={() => saqla({ tugadi: true, tugadiSoni: DARSLAR.length, qolda: false })}
               className="mt-2 w-full cursor-pointer rounded-2xl py-3 text-sm font-medium text-text-muted transition hover:bg-surface-muted"
             >
               {t('tanishuv.tabrik.qoldir')}

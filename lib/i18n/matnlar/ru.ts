@@ -898,6 +898,8 @@ export const ru: Record<MatnKaliti, string> = {
   'tanishuv.panel.korsat': 'Показать',
   'tanishuv.panel.papkaOch': 'Создать папку «{papka}»',
   'tanishuv.panel.yashirish': 'Позже (продолжите из Инструкции)',
+  'tanishuv.panel.otkazish': 'Пропустить обучение',
+  'tanishuv.panel.yashirildi': 'Обучение скрыто. Продолжить можно в любой момент в разделе «Инструкция».',
   'tanishuv.maqtov.0': 'Отлично!',
   'tanishuv.maqtov.1': 'Супер!',
   'tanishuv.maqtov.2': 'Молодец!',

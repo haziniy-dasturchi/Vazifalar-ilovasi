@@ -22,7 +22,7 @@ import {
 import { Sahifa } from '@/components/app/sahifa'
 import { useT } from '@/components/app/til-provayder'
 import { useTanishuv } from '@/components/tanishuv/tanishuv-provayder'
-import { DARSLAR, panelFaol, tabrikKorilgan } from '@/lib/tanishuv'
+import { DARSLAR, davomEttirsaBoladi, panelFaol } from '@/lib/tanishuv'
 
 /**
  * To'liq yo'riqnoma.
@@ -388,7 +388,7 @@ function TanishuvKartasi() {
   const tanishuv = useTanishuv()
   if (!tanishuv) return null
   const { holat, saqla, qaytaBoshlash } = tanishuv
-  const davomEtsaBoladi = Boolean(holat?.papkaId && !tabrikKorilgan(holat) && holat.yopilgan)
+  const davomEtsaBoladi = davomEttirsaBoladi(holat)
 
   return (
     <div className="mb-6 flex flex-col gap-4 rounded-2xl border-2 border-amber-300/60 bg-amber-400/10 p-5 sm:flex-row sm:items-center">
@@ -403,7 +403,7 @@ function TanishuvKartasi() {
         {davomEtsaBoladi && (
           <button
             type="button"
-            onClick={() => saqla({ yopilgan: false })}
+            onClick={() => saqla({ yopilgan: false, qolda: true })}
             className="cursor-pointer rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-primary-hover"
           >
             {t('tanishuv.yoriqnoma.davom')}
