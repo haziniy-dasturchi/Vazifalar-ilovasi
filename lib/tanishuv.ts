@@ -112,6 +112,12 @@ export type TanishuvHolati = {
   tugadiSoni?: number
   /** Ko'rilgan bir martalik maslahatlar (yo'l kalitlari) */
   maslahatlar?: string[]
+  /**
+   * Odam tanishuvni Yo'riqnoma sahifasidan O'ZI boshlagan yoki davom
+   * ettirgan. Eski foydalanuvchiga va tugatganlarga tanishuv faqat shu
+   * belgi bilan ko'rinadi — o'z-o'zidan chiqib qolmasligi uchun.
+   */
+  qolda?: boolean
 }
 
 const LOKAL_KALIT = 'samara.tanishuv'
@@ -163,6 +169,9 @@ export function birlashtir(
     kutibOlindi: a.kutibOlindi || b.kutibOlindi,
     yopilgan: a.yopilgan || b.yopilgan,
     tugadi: a.tugadi || b.tugadi,
+    // Qurilmadagi (eng so'nggi) tanlov ustun: tugatgach o'chirilgan belgi
+    // boshqa qurilmadagi eski nusxa bilan qayta yoqilib qolmasin
+    qolda: a.qolda ?? b.qolda,
     tugadiSoni: Math.max(a.tugadiSoni ?? 0, b.tugadiSoni ?? 0) || undefined,
     papkaId: a.papkaId ?? b.papkaId,
     maqsad: a.maqsad ?? b.maqsad,
@@ -175,10 +184,23 @@ export function birlashtir(
   }
 }
 
+/**
+ * Tanishuv o'z-o'zidan ko'rinishi mumkinmi.
+ *
+ * Yangi foydalanuvchiga — ha. Eski foydalanuvchiga (tanishuvdan oldin
+ * ilovani ishlatgan) va bir marta tugatganga — faqat Yo'riqnomadan o'zi
+ * bosgan bo'lsa (`qolda`). Aks holda u oddiy ishlayotganda paydo bo'lib,
+ * vazifa qo'shish yoki loyiha ochishni "dars" deb maqtab xalaqit berardi.
+ */
+function ozIxtiyori(holat: TanishuvHolati): boolean {
+  if (holat.qolda) return true
+  return !holat.eski && !holat.tugadi
+}
+
 /** Kutib olish ko'rsatilishi kerakmi */
 export function kutibOlishKerak(holat: TanishuvHolati | null): boolean {
   if (!holat) return true
-  return !holat.eski && !holat.kutibOlindi
+  return !holat.kutibOlindi && ozIxtiyori(holat)
 }
 
 /**
@@ -195,7 +217,22 @@ export function tabrikKorilgan(holat: TanishuvHolati | null): boolean {
 /** Tanishuv paneli (darslar ro'yxati) ko'rinadimi */
 export function panelFaol(holat: TanishuvHolati | null): boolean {
   return Boolean(
-    holat?.kutibOlindi && holat.papkaId && !holat.yopilgan && !tabrikKorilgan(holat)
+    holat?.kutibOlindi &&
+      holat.papkaId &&
+      !holat.yopilgan &&
+      !tabrikKorilgan(holat) &&
+      ozIxtiyori(holat)
+  )
+}
+
+/**
+ * Yo'riqnomada "Davom ettirish" ko'rinadimi: tanishuv boshlangan, hali
+ * hamma darslar tugamagan, lekin hozir panel ko'rinmayapti (yashirilgan,
+ * eski foydalanuvchi yoki yangi darslar qo'shilgan).
+ */
+export function davomEttirsaBoladi(holat: TanishuvHolati | null): boolean {
+  return Boolean(
+    holat?.kutibOlindi && holat.papkaId && !tabrikKorilgan(holat) && !panelFaol(holat)
   )
 }
 

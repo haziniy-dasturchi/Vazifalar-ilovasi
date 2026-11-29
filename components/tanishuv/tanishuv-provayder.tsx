@@ -139,6 +139,8 @@ export function TanishuvProvayder({ children }: { children: React.ReactNode }) {
       vazifalar: {},
       bajarilgan: [],
       maslahatlar: [],
+      // Yo'riqnomadan o'zi bosdi — eski foydalanuvchiga ham ko'rinadi
+      qolda: true,
     })
   }, [saqla])
 
@@ -280,7 +282,11 @@ export function TanishuvProvayder({ children }: { children: React.ReactNode }) {
   const qaytaUrindi = useRef(false)
   useEffect(() => {
     const kerak =
-      holat?.kutibOlindi && holat.maqsad && !holat.papkaId && !holat.yopilgan && !holat.eski
+      holat?.kutibOlindi &&
+      holat.maqsad &&
+      !holat.papkaId &&
+      !holat.yopilgan &&
+      (!holat.eski || holat.qolda)
     if (!kerak) return
     const urin = () => {
       // Asosiy yaratish hozir ketayotgan bo'lsa — urinishni sarflamaymiz
@@ -563,7 +569,7 @@ export function TanishuvProvayder({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {!kutibOlishOchiq && !yangiYutuq && holat && !holat.eski && holat.kutibOlindi && (
+      {!kutibOlishOchiq && !yangiYutuq && holat && (!holat.eski || holat.qolda) && holat.kutibOlindi && (
         <MaslahatPufagi holat={holat} saqla={saqla} />
       )}
     </Kontekst.Provider>

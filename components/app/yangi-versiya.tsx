@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useToast } from '@/components/ui/toast'
 import { useT } from '@/components/app/til-provayder'
-import { ilovaNativemi, nativePlatforma } from '@/lib/platform'
+import { ilovaNativemi } from '@/lib/platform'
 
 /** Tekshiruvlar orasidagi eng kam oraliq */
 const ORALIQ = 10 * 60 * 1000
@@ -19,15 +19,13 @@ const ORALIQ = 10 * 60 * 1000
  * "Yangilash" tugmali xabar chiqadi. Majburan qayta yuklamaymiz —
  * odam yozayotgan matn yo'qolmasin.
  *
- * Android ilovada esa Google Play'dan so'raladi (`PlayYangilanishi`).
+ * Appda kerak emas: fayllar ilova ichida, yangilanish Play orqali keladi.
  */
 export function YangiVersiya() {
   const t = useT()
   const { korsat } = useToast()
   const korsatildi = useRef(false)
   const oxirgi = useRef(0)
-
-  usePlayYangilanishi()
 
   useEffect(() => {
     const joriy = process.env.NEXT_PUBLIC_VERSIYA
@@ -64,72 +62,4 @@ export function YangiVersiya() {
   }, [korsat, t])
 
   return null
-}
-
-/**
- * Android: Play Market'da yangi versiya bo'lsa "Yangilash" tugmasi.
- *
- * Google Play In-App Updates orqali: tugma bosilganda Play'ning o'z
- * yangilash oynasi ochiladi va ilova o'zi qayta ishga tushadi —
- * odam Play Market'ni qidirib o'tirmaydi. Play bunga ruxsat bermasa
- * (masalan, ilova Play'dan o'rnatilmagan), do'kon sahifasi ochiladi.
- *
- * Ilova ochilganda va har safar qaytib ochilganda (ko'pi bilan
- * 10 daqiqada bir) tekshiriladi, sessiyada bir marta ko'rsatiladi.
- * Plagin faqat appda yuklanadi — veb to'plamiga qo'shilmaydi.
- */
-function usePlayYangilanishi() {
-  const t = useT()
-  const { korsat } = useToast()
-  const korsatildi = useRef(false)
-  const oxirgi = useRef(0)
-
-  useEffect(() => {
-    if (nativePlatforma() !== 'android') return
-
-    async function tekshir() {
-      if (korsatildi.current || document.visibilityState !== 'visible') return
-      if (!navigator.onLine || Date.now() - oxirgi.current < ORALIQ) return
-      oxirgi.current = Date.now()
-      try {
-        const { AppUpdate, AppUpdateAvailability } = await import(
-          '@capawesome/capacitor-app-update'
-        )
-        const info = await AppUpdate.getAppUpdateInfo()
-        if (
-          info.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE ||
-          korsatildi.current
-        ) {
-          return
-        }
-        korsatildi.current = true
-        korsat({
-          matn: t('versiya.yangi'),
-          muddat: 24 * 60 * 60 * 1000,
-          harakat: {
-            matn: t('versiya.yangilash'),
-            bajar: async () => {
-              try {
-                if (info.immediateUpdateAllowed) {
-                  await AppUpdate.performImmediateUpdate()
-                } else {
-                  await AppUpdate.openAppStore()
-                }
-              } catch {
-                // Play yangilash oynasi ochilmadi — do'kon sahifasiga
-                await AppUpdate.openAppStore().catch(() => {})
-              }
-            },
-          },
-        })
-      } catch {
-        // Play xizmatlari yo'q yoki tarmoq xatosi — keyingi safar
-        oxirgi.current = 0
-      }
-    }
-
-    void tekshir()
-    document.addEventListener('visibilitychange', tekshir)
-    return () => document.removeEventListener('visibilitychange', tekshir)
-  }, [korsat, t])
 }

@@ -372,6 +372,11 @@ export const ru: Record<MatnKaliti, string> = {
   'offline.faqatKorish': 'Офлайн-режим: только просмотр',
   'versiya.yangi': 'Доступна новая версия приложения',
   'versiya.yangilash': 'Обновить',
+  'yangilanish.sarlavha': 'Доступно обновление',
+  'yangilanish.matn':
+    'Вышла новая версия Samara — с исправлениями и новыми возможностями. Обновить сейчас?',
+  'yangilanish.yangilash': 'Обновить',
+  'yangilanish.keyinroq': 'Позже',
 
   // ---------- Kirish sahifasi ----------
   'kirish.shior': "Каждый день — продуктивный",
@@ -489,7 +494,7 @@ export const ru: Record<MatnKaliti, string> = {
   'sahifa.bugun.tugadi': "На сегодня всё сделано",
   'sahifa.bugun.tugadiMatn': "Запланированных на сегодня задач не осталось.",
   'sahifa.bugun.bajarildi': "Выполнено сегодня",
-  'sahifa.bugun.vaqtSarlavha': "Назначьте время сегодняшним делам",
+  'sahifa.bugun.vaqtSarlavha': "Назначьте делам время",
   'sahifa.bugun.vaqtMatn': "«Если вы точно не решите, когда сделаете задачу, ваш мозг и не ждёт, что вы её сделаете».",
   'sahifa.bugun.vaqtMuallif': "— Дониёр Насриддинов",
   'sahifa.bugun.vaqtsiz': "Без времени: {soni}",
@@ -501,7 +506,7 @@ export const ru: Record<MatnKaliti, string> = {
   'sahifa.kechki.boshMatn': "Добавьте задачи на завтра в поле выше.",
   'sahifa.jarayonda.bosh': "Пока ничего не начато",
   'sahifa.jarayonda.boshMatn': "На сегодня тоже ничего не запланировано. Сначала добавьте задачу — потом начните её здесь.",
-  'sahifa.jarayonda.tanlang': "Выберите одну задачу и начните",
+  'sahifa.jarayonda.tanlang': "Начните одно дело",
   'sahifa.jarayonda.tanlangMatn': "Нажмите ▶, чтобы начать задачу. Кто делает дела по одному, успевает больше.",
   'sahifa.jarayonda.bugungi': "Задачи на сегодня",
   'sahifa.korish.kechkiMatn': "Заранее наметьте задачи на завтра.",
@@ -892,6 +897,8 @@ export const ru: Record<MatnKaliti, string> = {
   'tanishuv.panel.korsat': 'Показать',
   'tanishuv.panel.papkaOch': 'Создать папку «{papka}»',
   'tanishuv.panel.yashirish': 'Позже (продолжите из Инструкции)',
+  'tanishuv.panel.otkazish': 'Пропустить обучение',
+  'tanishuv.panel.yashirildi': 'Обучение скрыто. Продолжить можно в любой момент в разделе «Инструкция».',
   'tanishuv.maqtov.0': 'Отлично!',
   'tanishuv.maqtov.1': 'Супер!',
   'tanishuv.maqtov.2': 'Молодец!',

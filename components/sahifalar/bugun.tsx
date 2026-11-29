@@ -1,5 +1,6 @@
 'use client'
 
+import { MaslahatKarta } from '@/components/ui/maslahat-karta'
 import { AlarmClock, ListChecks } from 'lucide-react'
 import { Guruh, Sahifa } from '@/components/app/sahifa'
 import { BoshHolat, XatoHolati, Yuklanmoqda } from '@/components/ui/holatlar'
@@ -76,34 +77,17 @@ export function BugunKorinishi() {
       ) : (
         <>
           {/*
-            Vaqt belgilash maslahati (Jarayonda sahifasidagi karta uslubida).
-            Faqat bugun ochiq ish bo'lsa ko'rinadi — vaqtsiz ishlar sonini
-            ham ko'rsatib, foydalanuvchini har biriga vaqt qo'yishga undaydi.
+            Vaqt belgilash maslahati — faqat vaqtsiz ish bor bo'lsa. Hamma
+            ishning vaqti bo'lsa, maslahat ortiqcha joy egallardi.
           */}
-          {kechikkan.length + bugungi.length > 0 && (
-            <div className="mb-5 flex items-start gap-4 rounded-2xl bg-brand-soft px-5 py-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-primary">
-                <AlarmClock className="size-5 text-white" aria-hidden />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-text-strong">
-                  {t('sahifa.bugun.vaqtSarlavha')}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                  {t('sahifa.bugun.vaqtMatn')}
-                </p>
-                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                  <span className="font-medium italic text-text-muted">
-                    {t('sahifa.bugun.vaqtMuallif')}
-                  </span>
-                  {vaqtsizSoni > 0 && (
-                    <span className="font-medium text-brand-primary">
-                      {t('sahifa.bugun.vaqtsiz', { soni: vaqtsizSoni })}
-                    </span>
-                  )}
-                </p>
-              </div>
-            </div>
+          {vaqtsizSoni > 0 && (
+            <MaslahatKarta
+              ikonka={AlarmClock}
+              sarlavha={t('sahifa.bugun.vaqtSarlavha')}
+              matn={t('sahifa.bugun.vaqtMatn')}
+              izoh={t('sahifa.bugun.vaqtMuallif')}
+              nishon={t('sahifa.bugun.vaqtsiz', { soni: vaqtsizSoni })}
+            />
           )}
 
           {kechikkan.length > 0 && (
