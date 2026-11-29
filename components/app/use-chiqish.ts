@@ -56,6 +56,7 @@ export function useChiqish() {
     qc.clear()
     try {
       await del(SAQLAGICH_KALITI)
+      await del(`${SAQLAGICH_KALITI}-egasi`)
     } catch {
       // Kesh o'chmasa ham chiqish davom etadi — sessiya allaqachon yopilgan
     }
