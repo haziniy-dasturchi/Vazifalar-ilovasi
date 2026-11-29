@@ -616,7 +616,6 @@ function BolimBloki({
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
 
   const yopiq = bolim.is_collapsed
-  const t = useT()
   /*
     Admin uchun maxsus loyiha: nomi statistika sahifasini ochadi.
     Bog'lanish ID bo'yicha va faqat serverdan keladi (admins jadvali) —
