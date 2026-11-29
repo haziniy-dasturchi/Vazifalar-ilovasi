@@ -1,5 +1,6 @@
 'use client'
 
+import { MaslahatKarta } from '@/components/ui/maslahat-karta'
 import { ListChecks, Play } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
 import { BoshHolat, XatoHolati, Yuklanmoqda } from '@/components/ui/holatlar'
@@ -109,19 +110,11 @@ function BugundanTanlash({
 
   return (
     <>
-      <div className="mb-5 flex items-start gap-4 rounded-2xl bg-brand-soft px-5 py-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-primary">
-          <ListChecks className="size-5 text-white" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold text-text-strong">
-            {t('sahifa.jarayonda.tanlang')}
-          </p>
-          <p className="mt-1 text-sm leading-relaxed text-text-muted">
-            {t('sahifa.jarayonda.tanlangMatn')}
-          </p>
-        </div>
-      </div>
+      <MaslahatKarta
+        ikonka={ListChecks}
+        sarlavha={t('sahifa.jarayonda.tanlang')}
+        matn={t('sahifa.jarayonda.tanlangMatn')}
+      />
 
       <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
         {t('sahifa.jarayonda.bugungi')}
