@@ -103,6 +103,26 @@ export function qolTartibi(vazifalar: Task[]): Task[] {
 }
 
 /**
+ * "Aqlli" ro'yxatlar (Bugun, Jarayonda, Kelgusi, Kechki reja) uchun:
+ * odam surib qo'ygan tartib (`kun_tartibi`) ustun, hali surilmaganlar
+ * (NULL) — ulardan keyin, sahifaning o'z tartibida (vaqt, muhimlik).
+ * Bajarilganlar baribir oxirida.
+ *
+ * `asosiy` — sahifa allaqachon o'z qoidasi bilan tartiblagan ro'yxat;
+ * hech kim surmagan bo'lsa, natija aynan shu tartibda qoladi.
+ */
+export function kunTartibi(asosiy: Task[]): Task[] {
+  const orni = new Map(asosiy.map((v, i) => [v.id, i]))
+  const qiymat = (v: Task) => v.kun_tartibi ?? Number.MAX_SAFE_INTEGER
+  return [...asosiy].sort(
+    (a, b) =>
+      Number(a.status === 'done') - Number(b.status === 'done') ||
+      qiymat(a) - qiymat(b) ||
+      orni.get(a.id)! - orni.get(b.id)!
+  )
+}
+
+/**
  * Bir kunlik ro'yxat ("Bugun", "Kechki reja") uchun tartib: vaqti
  * qo'yilgan ishlar xronologik (ertaroq vaqt tepada), vaqtsizlari
  * ulardan keyin. Kechikkanlar aralash kunlardan iborat bo'lgani uchun

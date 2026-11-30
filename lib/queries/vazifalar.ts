@@ -8,7 +8,11 @@ import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
 import { yangiId } from '@/lib/id'
 import { bugunISO, isoGa } from '@/lib/sana'
 import { rruleEskiga, vazifaningKeyingiSanasi } from '@/lib/takrorlanish'
-import { keyingiTartib, type TartibOzgarishi } from '@/lib/tartib'
+import {
+  keyingiTartib,
+  type KunTartibOzgarishi,
+  type TartibOzgarishi,
+} from '@/lib/tartib'
 import { kalit } from './keys'
 import { useOutboxMutation } from './outbox-mutatsiya'
 import {
@@ -491,6 +495,7 @@ export function useVazifaYaratish() {
         // qator ham shunga mos bo'lsin
         recurrence: rruleEskiga(yangi.rrule ?? null) as Task['recurrence'],
         sort_order: yangi.sort_order ?? 0,
+        kun_tartibi: null,
         started_at: holat === 'in_progress' ? hozir : null,
         completed_at: null,
         // Faqat takrorlanuvchi vazifa bajarilganda to'ladi
@@ -549,6 +554,40 @@ export function useVazifaYaratish() {
     mutateAsync: ((yangi, opts) =>
       mutatsiya.mutateAsync(tartibBilan(yangi), opts)) as typeof mutatsiya.mutateAsync,
   }
+}
+
+/**
+ * "Aqlli" ro'yxatlarda (Bugun, Jarayonda, Kelgusi, Kechki reja) surish.
+ * `kun_tartibi` papkadagi `sort_order`ga tegmaydi — "Bugun"dagi surish
+ * papkalardagi tartibni buzmaydi.
+ */
+export function useVazifalarniKunBoyichaTartiblash() {
+  const qc = useQueryClient()
+
+  return useOutboxMutation({
+    mutationKey: MUTATSIYA.vazifaKunTartibi,
+
+    onMutate: async (ozgarishlar: KunTartibOzgarishi[]) => {
+      await qc.cancelQueries({ queryKey: kalit.vazifalar })
+      const nusxa = keshNusxasi(qc)
+      const yangi = new Map(ozgarishlar.map((o) => [o.id, o.kun_tartibi]))
+      qc.setQueriesData<Task[]>({ queryKey: kalit.vazifalar }, (eski) =>
+        royxatmi(eski)
+          ? eski.map((v) =>
+              yangi.has(v.id) ? { ...v, kun_tartibi: yangi.get(v.id)! } : v
+            )
+          : eski
+      )
+      return { nusxa }
+    },
+
+    onError: (_xato, _o, context) => keshniTikla(qc, context?.nusxa),
+    onSettled: () => {
+      if (qc.isMutating({ mutationKey: [...MUTATSIYA.vazifaKunTartibi] }) <= 1) {
+        vazifalarniYangilash(qc)
+      }
+    },
+  })
 }
 
 /**

@@ -1,6 +1,13 @@
 'use client'
 
-import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -70,6 +77,12 @@ let oxirgiSurishVaqti = -Infinity
 
 function surishTugadi() {
   oxirgiSurishVaqti = performance.now()
+  document.documentElement.classList.remove('surish-davom')
+}
+
+/** Surish davomida kursor hamma joyda "musht" (globals.css) */
+function surishBoshlandi() {
+  document.documentElement.classList.add('surish-davom')
 }
 
 function surishdanKeyingiBosishniTos(e: React.MouseEvent) {
@@ -109,6 +122,9 @@ export function SurilmaRoyxat<T extends { id: string }>({
 
   const idlar = useMemo(() => elementlar.map((e) => e.id), [elementlar])
 
+  // Surish paytida ro'yxat yo'qolsa (sahifa almashdi) — kursor "musht"da qolib ketmasin
+  useEffect(() => () => document.documentElement.classList.remove('surish-davom'), [])
+
   function topNomi(id: UniqueIdentifier) {
     const el = elementlar.find((e) => e.id === id)
     return el ? nomi(el) : ''
@@ -144,6 +160,7 @@ export function SurilmaRoyxat<T extends { id: string }>({
       modifiers={
         chegarada ? [restrictToVerticalAxis, restrictToParentElement] : [restrictToVerticalAxis]
       }
+      onDragStart={surishBoshlandi}
       onDragEnd={tugadi}
       onDragCancel={surishTugadi}
       accessibility={{

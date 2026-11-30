@@ -12,7 +12,8 @@ import {
 import { usePapkalar } from '@/lib/queries/papkalar'
 import { useBolimNomlari } from '@/lib/queries/bolimlar'
 import { bugunISO } from '@/lib/sana'
-import { iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { iyerarxiya, kunTartibi, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { TartibliVazifalar } from '@/components/vazifa/tartibli-vazifalar'
 import type { Task } from '@/types/vazifalar'
 import { useT } from '@/components/app/til-provayder'
 
@@ -32,7 +33,9 @@ export function JarayondaKorinishi() {
   const bolimNomlari = useBolimNomlari()
   const papkaMap = new Map(papkalar?.map((p) => [p.id, p]))
 
-  const { otalar, bolalar } = iyerarxiya(data ?? [])
+  const { otalar: boshlanganlar, bolalar } = iyerarxiya(data ?? [])
+  // Odam surib qo'ygan tartib ustun, qolganlari — boshlangan vaqti bo'yicha
+  const otalar = kunTartibi(boshlanganlar)
 
   function qator(v: Task, bolalarManbasi = bolalar) {
     const papka = papkaMap.get(v.folder_id)
@@ -64,7 +67,7 @@ export function JarayondaKorinishi() {
       ) : otalar.length === 0 ? (
         <BugundanTanlash qator={qator} />
       ) : (
-        <ul className="space-y-2">{otalar.map((v) => qator(v))}</ul>
+        <TartibliVazifalar vazifalar={otalar} qator={(v) => qator(v)} tur="kun" />
       )}
     </Sahifa>
   )
@@ -94,7 +97,8 @@ function BugundanTanlash({
   const bugungi = saralash(
     otalar.filter((v) => v.status !== 'done' && v.due_date === bugun)
   )
-  const tanlov = [...kechikkan, ...bugungi]
+  // Bugun sahifasidagi bilan bir xil: har guruh o'z ichida surilgan tartibda
+  const tanlov = [...kunTartibi(kechikkan), ...kunTartibi(bugungi)]
 
   if (isPending) return <Yuklanmoqda qator={2} />
 
@@ -122,7 +126,7 @@ function BugundanTanlash({
           {tanlov.length}
         </span>
       </h2>
-      <ul className="space-y-2">{tanlov.map((v) => qator(v, bolalar))}</ul>
+      <TartibliVazifalar vazifalar={tanlov} qator={(v) => qator(v, bolalar)} tur="kun" />
     </>
   )
 }

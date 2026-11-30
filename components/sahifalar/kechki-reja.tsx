@@ -16,7 +16,8 @@ import { useErtangiVazifalar, useVazifaYaratish } from '@/lib/queries/vazifalar'
 import { useFaolPapkalar } from '@/lib/queries/papkalar'
 import { useBolimNomlari, useBolimlar } from '@/lib/queries/bolimlar'
 import { isoGa, toliqSana } from '@/lib/sana'
-import { iyerarxiya, subtasklar, vaqtBoyichaSaralash } from '@/lib/vazifa-yordam'
+import { iyerarxiya, kunTartibi, subtasklar, vaqtBoyichaSaralash } from '@/lib/vazifa-yordam'
+import { TartibliVazifalar } from '@/components/vazifa/tartibli-vazifalar'
 import type { Folder, Task, TaskPriority } from '@/types/vazifalar'
 
 const IQTIBOS =
@@ -33,7 +34,8 @@ export function KechkiRejaKorinishi() {
   const papkaMap = new Map(papkalar?.map((p) => [p.id, p]))
 
   const { otalar, bolalar } = iyerarxiya(data ?? [])
-  const tartiblangan = vaqtBoyichaSaralash(otalar)
+  // Odam surib qo'ygan tartib ustun, qolganlari — vaqt bo'yicha
+  const tartiblangan = kunTartibi(vaqtBoyichaSaralash(otalar))
 
   function qator(v: Task) {
     const papka = papkaMap.get(v.folder_id)
@@ -75,7 +77,7 @@ export function KechkiRejaKorinishi() {
             matn={t('sahifa.kechki.boshMatn')}
           />
         ) : (
-          <ul className="space-y-2">{tartiblangan.map(qator)}</ul>
+          <TartibliVazifalar vazifalar={tartiblangan} qator={qator} tur="kun" />
         )}
       </div>
     </Sahifa>

@@ -8,7 +8,8 @@ import { useKelgusiVazifalar } from '@/lib/queries/vazifalar'
 import { usePapkalar } from '@/lib/queries/papkalar'
 import { useBolimNomlari } from '@/lib/queries/bolimlar'
 import { sanaMatni, toliqSana } from '@/lib/sana'
-import { iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { iyerarxiya, kunTartibi, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { TartibliVazifalar } from '@/components/vazifa/tartibli-vazifalar'
 import type { Task } from '@/types/vazifalar'
 import { useT } from '@/components/app/til-provayder'
 
@@ -55,8 +56,11 @@ export function KelgusiKorinishi() {
             sarlavha={`${sanaMatni(sana)} · ${toliqSana(sana)}`}
             soni={royxat.length}
           >
-            <ul className="space-y-2">
-              {royxat.map((v) => {
+            {/* Har kun o'z ichida suriladi; boshqa kunga — sana orqali */}
+            <TartibliVazifalar
+              vazifalar={kunTartibi(royxat)}
+              tur="kun"
+              qator={(v) => {
                 const papka = papkaMap.get(v.folder_id)
                 return (
                   <VazifaQatori
@@ -70,8 +74,8 @@ export function KelgusiKorinishi() {
                     }
                   />
                 )
-              })}
-            </ul>
+              }}
+            />
           </Guruh>
         ))
       )}

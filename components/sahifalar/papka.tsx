@@ -35,7 +35,8 @@ import {
   useBolimlar,
   useBolimlarniTartiblash,
 } from '@/lib/queries/bolimlar'
-import { usePapkaVazifalari, useVazifalarniTartiblash } from '@/lib/queries/vazifalar'
+import { usePapkaVazifalari } from '@/lib/queries/vazifalar'
+import { TartibliVazifalar } from '@/components/vazifa/tartibli-vazifalar'
 import {
   SurilmaElement,
   SurilmaRoyxat,
@@ -414,7 +415,7 @@ export function PapkaKorinishi() {
                   <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
                     {t('papka.loyihasiz')}
                   </h2>
-                  <VazifalarRoyxati vazifalar={bolimsiz} qator={qator} />
+                  <TartibliVazifalar vazifalar={bolimsiz} qator={qator} tur="papka" />
                 </section>
               )}
 
@@ -432,7 +433,7 @@ export function PapkaKorinishi() {
               <section className="mb-7">
                 {bolimsiz.length > 0 ? (
                   <div className="mb-2">
-                    <VazifalarRoyxati vazifalar={bolimsiz} qator={qator} />
+                    <TartibliVazifalar vazifalar={bolimsiz} qator={qator} tur="papka" />
                   </div>
                 ) : (
                   bolimlar?.length === 0 &&
@@ -877,7 +878,7 @@ function BolimBloki({
         <>
           {korinadigan.length > 0 && (
             <div className="mb-2">
-              <VazifalarRoyxati vazifalar={korinadigan} qator={qator} />
+              <TartibliVazifalar vazifalar={korinadigan} qator={qator} tur="papka" />
             </div>
           )}
           <InlineQoshish papkaId={papkaId} bolimId={bolim.id} />
@@ -904,46 +905,5 @@ function BolimBloki({
         />
       )}
     </section>
-  )
-}
-
-// -------------------------------------------------------------
-// Surib tartiblanadigan vazifalar ro'yxati
-// -------------------------------------------------------------
-
-/**
- * Bitta ro'yxat (bo'limsiz yoki bitta bo'lim) ichida surish. Vazifa
- * boshqa bo'limga surilmaydi — buning uchun vazifa oynasidagi
- * tanlagich bor; surish faqat tepaga/pastga.
- */
-function VazifalarRoyxati({
-  vazifalar,
-  qator,
-}: {
-  vazifalar: Task[]
-  qator: (v: Task) => React.ReactNode
-}) {
-  const t = useT()
-  const { korsat } = useToast()
-  const tartiblash = useVazifalarniTartiblash()
-
-  function tartibla(yangi: Task[]) {
-    const ozgarishlar = tartibOzgarishlari(yangi)
-    if (ozgarishlar.length === 0) return
-    tartiblash.mutate(ozgarishlar, {
-      onError: () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' }),
-    })
-  }
-
-  return (
-    <SurilmaRoyxat elementlar={vazifalar} onTartib={tartibla} nomi={(v) => v.title}>
-      <ul className="space-y-2">
-        {vazifalar.map((v) => (
-          <SurilmaElement key={v.id} id={v.id}>
-            {qator(v)}
-          </SurilmaElement>
-        ))}
-      </ul>
-    </SurilmaRoyxat>
   )
 }

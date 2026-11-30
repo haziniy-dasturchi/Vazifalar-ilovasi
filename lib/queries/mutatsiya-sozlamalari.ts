@@ -6,7 +6,7 @@ import { rruleEskiga } from '@/lib/takrorlanish'
 import { kalit } from './keys'
 import type { Folder, Section, Task, Theme } from '@/types/vazifalar'
 import type { Json } from '@/types/database'
-import type { TartibOzgarishi } from '@/lib/tartib'
+import type { KunTartibOzgarishi, TartibOzgarishi } from '@/lib/tartib'
 
 /**
  * Offline yozishning yuragi.
@@ -45,6 +45,8 @@ export const MUTATSIYA = {
   bolimOchirish: ['mutatsiya', 'bolim', 'ochirish'] as const,
   // Surib tartiblash — bitta surish = bitta yozuv (bir nechta qator)
   vazifaTartibi: ['mutatsiya', 'vazifa', 'tartib'] as const,
+  /** Bugun/Jarayonda/Kelgusi/Kechki reja dagi tartib (`kun_tartibi`) */
+  vazifaKunTartibi: ['mutatsiya', 'vazifa', 'kun-tartibi'] as const,
   papkaTartibi: ['mutatsiya', 'papka', 'tartib'] as const,
   bolimTartibi: ['mutatsiya', 'bolim', 'tartib'] as const,
 }
@@ -429,6 +431,20 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
   setMutationDefaults(MUTATSIYA.vazifaTartibi, {
     mutationFn: tartibYozuvchi('tasks'),
     onSettled: oxirgisiBolsa(MUTATSIYA.vazifaTartibi, vazifalarniYangila),
+  })
+
+  setMutationDefaults(MUTATSIYA.vazifaKunTartibi, {
+    mutationFn: async (ozgarishlar: KunTartibOzgarishi[]) => {
+      const natijalar = await Promise.all(
+        ozgarishlar.map(({ id, kun_tartibi }) =>
+          sb().from('tasks').update({ kun_tartibi }).eq('id', id)
+        )
+      )
+      const xato = natijalar.find((n) => n.error)?.error
+      if (xato) throw xato
+      return null
+    },
+    onSettled: oxirgisiBolsa(MUTATSIYA.vazifaKunTartibi, vazifalarniYangila),
   })
 
   setMutationDefaults(MUTATSIYA.papkaTartibi, {

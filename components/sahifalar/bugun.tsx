@@ -12,7 +12,14 @@ import { usePapkalar } from '@/lib/queries/papkalar'
 import { useBolimNomlari } from '@/lib/queries/bolimlar'
 import { bugunISO, sarlavhaSana } from '@/lib/sana'
 import { BugunTopshiriqXulosasi } from '@/components/topshiriq/hisobot'
-import { bugungiBajarilganlar, iyerarxiya, subtasklar, vaqtBoyichaSaralash } from '@/lib/vazifa-yordam'
+import {
+  bugungiBajarilganlar,
+  iyerarxiya,
+  kunTartibi,
+  subtasklar,
+  vaqtBoyichaSaralash,
+} from '@/lib/vazifa-yordam'
+import { TartibliVazifalar } from '@/components/vazifa/tartibli-vazifalar'
 import { useT } from '@/components/app/til-provayder'
 
 export function BugunKorinishi() {
@@ -29,13 +36,18 @@ export function BugunKorinishi() {
 
   const { otalar, bolalar } = iyerarxiya(data ?? [])
 
-  const kechikkan = vaqtBoyichaSaralash(
-    otalar.filter(
-      (v) => v.status !== 'done' && v.due_date !== null && v.due_date < bugun
+  // Odam surib qo'ygan tartib ustun, qolganlari — vaqt bo'yicha
+  const kechikkan = kunTartibi(
+    vaqtBoyichaSaralash(
+      otalar.filter(
+        (v) => v.status !== 'done' && v.due_date !== null && v.due_date < bugun
+      )
     )
   )
-  const bugungi = vaqtBoyichaSaralash(
-    otalar.filter((v) => v.status !== 'done' && v.due_date === bugun)
+  const bugungi = kunTartibi(
+    vaqtBoyichaSaralash(
+      otalar.filter((v) => v.status !== 'done' && v.due_date === bugun)
+    )
   )
   const { bajarilgan } = bugungiBajarilganlar(otalar, bugun)
   const vaqtsizSoni = [...kechikkan, ...bugungi].filter((v) => !v.due_time).length
@@ -97,13 +109,13 @@ export function BugunKorinishi() {
               rang="#dc2626"
               amal={<KechikkanlarniKochirish idlar={kechikkan.map((v) => v.id)} />}
             >
-              <ul className="space-y-2">{kechikkan.map(qator)}</ul>
+              <TartibliVazifalar vazifalar={kechikkan} qator={qator} tur="kun" />
             </Guruh>
           )}
 
           {bugungi.length > 0 && (
             <Guruh sarlavha={t('nav.bugun')} soni={bugungi.length}>
-              <ul className="space-y-2">{bugungi.map(qator)}</ul>
+              <TartibliVazifalar vazifalar={bugungi} qator={qator} tur="kun" />
             </Guruh>
           )}
 

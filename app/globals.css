@@ -448,3 +448,23 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/*
+  "Ushlab suring" belgisi: suriladigan vazifa, loyiha va papka ustida
+  kursor ochiq qo'l (grab), surilayotganda — musht (grabbing). Qator
+  nomi bosilsa baribir oyna ochiladi; tugmalar (doira, ▶) va matndagi
+  havolalar o'z ko'rsatkichida qoladi — ular bosish uchun.
+  Faqat sichqonchali qurilmada: telefonda kursor yo'q.
+*/
+@media (pointer: fine) {
+  .surilma,
+  .surilma > [role='button'],
+  .surilma > a {
+    cursor: grab;
+  }
+}
+/* Surish davomida — sahifaning qayerida bo'lmasin (surilma.tsx qo'yadi) */
+html.surish-davom,
+html.surish-davom * {
+  cursor: grabbing !important;
+}

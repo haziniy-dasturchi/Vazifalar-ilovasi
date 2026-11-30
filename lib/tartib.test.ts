@@ -4,9 +4,10 @@ import {
   guruhIchidaKochir,
   keyingiTartib,
   kochir,
+  kunTartibOzgarishlari,
   tartibOzgarishlari,
 } from './tartib'
-import { qolTartibi } from './vazifa-yordam'
+import { kunTartibi, qolTartibi } from './vazifa-yordam'
 import type { Task } from '@/types/vazifalar'
 
 const el = (id: string, sort_order = 0) => ({ id, sort_order })
@@ -130,5 +131,45 @@ describe('qolTartibi', () => {
       v('ochiq', { sort_order: 5 }),
     ])
     expect(r.map((x) => x.id)).toEqual(['ochiq', 'bajarilgan'])
+  })
+})
+
+describe('kun tartibi (Bugun, Kelgusi...)', () => {
+  const v = (id: string, o: Partial<Task> = {}): Task =>
+    ({ id, status: 'planned', kun_tartibi: null, ...o }) as Task
+
+  it('hech surilmagan — sahifaning o‘z tartibi (masalan vaqt) saqlanadi', () => {
+    expect(kunTartibi([v('09:00'), v('12:00'), v('vaqtsiz')]).map((x) => x.id)).toEqual([
+      '09:00',
+      '12:00',
+      'vaqtsiz',
+    ])
+  })
+
+  it('surilganlar oldinda o‘z tartibida, yangi (NULL) — oxirida', () => {
+    const r = kunTartibi([
+      v('yangi-09:00'),
+      v('b', { kun_tartibi: 1 }),
+      v('a', { kun_tartibi: 0 }),
+    ])
+    expect(r.map((x) => x.id)).toEqual(['a', 'b', 'yangi-09:00'])
+  })
+
+  it('bajarilganlar oxirida', () => {
+    const r = kunTartibi([v('done', { status: 'done', kun_tartibi: 0 }), v('ochiq')])
+    expect(r.map((x) => x.id)).toEqual(['ochiq', 'done'])
+  })
+
+  it('o‘zgarishlar: NULL ham yoziladi, joyidagisi yo‘q', () => {
+    expect(
+      kunTartibOzgarishlari([
+        { id: 'a', kun_tartibi: 0 },
+        { id: 'b', kun_tartibi: null },
+        { id: 'c', kun_tartibi: 5 },
+      ])
+    ).toEqual([
+      { id: 'b', kun_tartibi: 1 },
+      { id: 'c', kun_tartibi: 2 },
+    ])
   })
 })

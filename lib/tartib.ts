@@ -71,3 +71,17 @@ export function keyingiTartib(
   if (!qardoshlar.some((q) => q.sort_order !== 0)) return 0
   return Math.max(...qardoshlar.map((q) => q.sort_order)) + 1
 }
+
+export type KunTartibOzgarishi = { id: string; kun_tartibi: number }
+
+/**
+ * "Aqlli" ro'yxatlar (Bugun, Kelgusi...) uchun: `kun_tartibi` 0..n-1,
+ * faqat o'zgarganlari. NULL (hali surilmagan) ham o'zgargan hisoblanadi.
+ */
+export function kunTartibOzgarishlari(
+  yangiTartib: readonly { id: string; kun_tartibi: number | null }[]
+): KunTartibOzgarishi[] {
+  return yangiTartib.flatMap((el, i) =>
+    el.kun_tartibi === i ? [] : [{ id: el.id, kun_tartibi: i }]
+  )
+}
