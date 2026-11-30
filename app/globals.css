@@ -450,17 +450,16 @@
 }
 
 /*
-  "Ushlab suring" belgisi: suriladigan vazifa, loyiha va papka ustida
-  kursor ochiq qo'l (grab), surilayotganda — musht (grabbing). Qator
-  nomi bosilsa baribir oyna ochiladi; tugmalar (doira, ▶) va matndagi
-  havolalar o'z ko'rsatkichida qoladi — ular bosish uchun.
+  Kursor: suriladigan vazifa, loyiha va papka ustida — barmoq (pointer),
+  ya'ni "bosish mumkin". Ushlab tortilganda (surish boshlangach) —
+  musht (grabbing), butun sahifada: mahkam ushlab tortayotgandek.
+  Qator bo'shliqlari (karta chetlari) ham barmoq bo'lsin — aks holda
+  kursor qator ichida o'qdan barmoqqa sakrab turardi.
   Faqat sichqonchali qurilmada: telefonda kursor yo'q.
 */
 @media (pointer: fine) {
-  .surilma,
-  .surilma > [role='button'],
-  .surilma > a {
-    cursor: grab;
+  .surilma {
+    cursor: pointer;
   }
 }
 /* Surish davomida — sahifaning qayerida bo'lmasin (surilma.tsx qo'yadi) */

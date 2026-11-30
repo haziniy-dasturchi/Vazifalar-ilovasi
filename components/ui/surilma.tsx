@@ -269,7 +269,7 @@ export function SurishTutqichi({ className = '' }: { className?: string }) {
       {...surish.tinglovchilar}
       aria-label={t('surish.tutqich')}
       title={t('surish.tutqich')}
-      className={`surilma hidden min-h-0 cursor-grab items-center justify-center rounded-md text-text-faint opacity-0 transition hover:text-text-muted focus-visible:opacity-100 active:cursor-grabbing pointer-fine:flex ${className}`}
+      className={`surilma hidden min-h-0 cursor-pointer items-center justify-center rounded-md text-text-faint opacity-0 transition hover:text-text-muted focus-visible:opacity-100 active:cursor-grabbing pointer-fine:flex ${className}`}
     >
       <GripVertical className="size-4" aria-hidden />
     </button>
