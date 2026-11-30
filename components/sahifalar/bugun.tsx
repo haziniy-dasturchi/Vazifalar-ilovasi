@@ -66,11 +66,14 @@ export function BugunKorinishi() {
       ) : isError ? (
         <XatoHolati qayta={() => refetch()} />
       ) : hammasiBosh ? (
-        <BoshHolat
-          ikonka={ListChecks}
-          sarlavha={t('sahifa.bugun.bosh')}
-          matn={t('sahifa.bugun.boshMatn')}
-        />
+        // Pastdagi "Vazifa qo'shish" maydoni kartaga yopishib qolmasin
+        <div className="mb-4">
+          <BoshHolat
+            ikonka={ListChecks}
+            sarlavha={t('sahifa.bugun.bosh')}
+            matn={t('sahifa.bugun.boshMatn')}
+          />
+        </div>
       ) : (
         <>
           {/*
@@ -105,11 +108,13 @@ export function BugunKorinishi() {
           )}
 
           {bugungi.length === 0 && kechikkan.length === 0 && (
-            <BoshHolat
-              rasm="/illustrations/empty-today-done.svg"
-              sarlavha={t('sahifa.bugun.tugadi')}
-              matn={t('sahifa.bugun.tugadiMatn')}
-            />
+            <div className="mb-4">
+              <BoshHolat
+                rasm="/illustrations/empty-today-done.svg"
+                sarlavha={t('sahifa.bugun.tugadi')}
+                matn={t('sahifa.bugun.tugadiMatn')}
+              />
+            </div>
           )}
         </>
       )}

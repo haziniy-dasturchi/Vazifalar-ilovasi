@@ -6,7 +6,7 @@ import {
   useMutationState,
   useQueryClient,
 } from '@tanstack/react-query'
-import { CircleCheck, CloudOff, RefreshCw, TriangleAlert } from 'lucide-react'
+import { CircleCheck, CloudOff, RefreshCw } from 'lucide-react'
 import { useT } from '@/components/app/til-provayder'
 import { ilovaNativemi } from '@/lib/platform'
 
@@ -44,16 +44,14 @@ export function OfflineBelgisi() {
   // Server rad etgan yozuvlar — o'zi qayta urinmaydi, lekin yo'qolmaydi
   const xatoXabarlari = useMutationState({
     filters: { status: 'error' },
-    // Qaysi yozuv (mutatsiya kaliti) va server nima dedi — "Batafsil"
-    // ochilganda ko'rinadi. Foydalanuvchi skrinshot yuborsa, sabab
-    // darhol aniq bo'ladi, konsol ochish shart bo'lmaydi.
+    // Qaysi yozuv (mutatsiya kaliti) va server nima dedi — faqat
+    // konsolga yoziladi, foydalanuvchiga texnik matn ko'rsatilmaydi
     select: (m) => {
       const qayer = (m.options.mutationKey ?? []).slice(1).join('.') || 'mutatsiya'
       const xato = m.state.error as { message?: string; code?: string } | null
       return `${qayer}: ${xato?.message ?? '?'}${xato?.code ? ` (${xato.code})` : ''}`
     },
   })
-  const [batafsil, setBatafsil] = useState(false)
   const xatolar = xatoXabarlari.length
 
   // Haqiqiy xato matni faqat konsolga — foydalanuvchi texnik tilni
@@ -87,6 +85,15 @@ export function OfflineBelgisi() {
     }
   }
 
+  // Muvaffaqiyatsiz yozuvlarni unutish — ro'yxat allaqachon serverdan
+  // qayta yuklangan, ular endi faqat ekranni band qiladi
+  function yopish() {
+    const kesh = qc.getMutationCache()
+    for (const m of kesh.getAll()) {
+      if (m.state.status === 'error') kesh.remove(m)
+    }
+  }
+
   if (onlayn && kutayotgan === 0 && xatolar === 0 && !sinxronlandiKorsat) {
     return null
   }
@@ -115,7 +122,10 @@ export function OfflineBelgisi() {
       )}
 
       {xatolar > 0 && (
-        <Chiziq ikonka={TriangleAlert} xato>
+        // Qizil emas: bu odatda internetsiz qilingan amal serverdagi
+        // holatga to'g'ri kelmagani, ma'lumot yo'qolgani emas.
+        // Texnik sabab faqat konsolda.
+        <Chiziq ikonka={CloudOff} ogohlantirish>
           {t('offline.xato', { n: xatolar })}
           <button
             type="button"
@@ -126,18 +136,12 @@ export function OfflineBelgisi() {
           </button>
           <button
             type="button"
-            onClick={() => setBatafsil((b) => !b)}
-            aria-expanded={batafsil}
+            onClick={yopish}
             className="ml-2 shrink-0 underline underline-offset-2 opacity-80"
           >
-            {t('offline.batafsil')}
+            {t('offline.yopish')}
           </button>
         </Chiziq>
-      )}
-      {xatolar > 0 && batafsil && (
-        <pre className="max-h-40 overflow-auto border-b border-danger/20 bg-danger-soft px-4 py-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-danger select-text">
-          {xatoXabarlari.join('\n')}
-        </pre>
       )}
     </div>
   )
@@ -145,12 +149,12 @@ export function OfflineBelgisi() {
 
 function Chiziq({
   ikonka: Ikonka,
-  xato = false,
+  ogohlantirish = false,
   aylanmoqda = false,
   children,
 }: {
   ikonka: typeof CloudOff
-  xato?: boolean
+  ogohlantirish?: boolean
   aylanmoqda?: boolean
   children: React.ReactNode
 }) {
@@ -158,15 +162,15 @@ function Chiziq({
     <div
       role="status"
       className={`flex items-center justify-center gap-2 border-b px-4 py-1.5 text-xs font-medium ${
-        xato
-          ? 'border-danger/20 bg-danger-soft text-danger'
+        ogohlantirish
+          ? 'border-border-subtle bg-surface-sunken text-text-strong'
           : 'border-border-subtle bg-surface-sunken text-text-muted'
       }`}
     >
       <Ikonka className={`size-3.5 shrink-0 ${aylanmoqda ? 'animate-spin' : ''}`} aria-hidden />
-      {/* Xato to'liq o'qilishi va "Batafsil" tugmasi telefonda ham
+      {/* Xabar to'liq o'qilishi va tugmalar telefonda ham
           ko'rinishi uchun qatorga sig'masa ko'chadi */}
-      <span className={xato ? 'flex flex-wrap items-center justify-center gap-y-1 text-center' : 'truncate'}>
+      <span className={ogohlantirish ? 'flex flex-wrap items-center justify-center gap-y-1 text-center' : 'truncate'}>
         {children}
       </span>
     </div>

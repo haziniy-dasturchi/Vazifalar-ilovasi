@@ -379,10 +379,9 @@ export const uz = {
   'offline.kutmoqda': '{n} ta o‘zgarish kutmoqda',
   'offline.yuborilmoqda': '{n} ta o‘zgarish sinxronlanmoqda',
   'offline.sinxronlandi': 'Sinxronlandi',
-  'offline.xato':
-    '{n} ta o‘zgarish saqlanmadi. Ilovani yangilab, qayta urinib ko‘ring.',
+  'offline.xato': '{n} ta amalni internetsiz bajarib bo‘lmadi — ro‘yxat yangilandi.',
   'offline.qaytaUrinish': 'Qayta urinish',
-  'offline.batafsil': 'Batafsil',
+  'offline.yopish': 'Yopish',
   // Veb'da: internetsiz faqat ko'rish mumkin, o'zgartirish bloklanadi
   // (pastdagi `offlineOyna.*`)
   'offline.faqatKorish': 'Offline rejim: faqat ko‘rish',
@@ -511,7 +510,7 @@ export const uz = {
   'sahifa.bugun.tugadiMatn': "Bugun rejalashtirilgan vazifalar qolmadi.",
   'sahifa.bugun.bajarildi': "Bugun bajarildi",
   'sahifa.bugun.vaqtSarlavha': "Ishlaringizga vaqt qo‘ying",
-  'sahifa.bugun.vaqtMatn': "Aniq vaqti bor ish kamdan-kam qolib ketadi.",
+  'sahifa.bugun.vaqtMatn': "“Vazifani qachon qilishingizni aniq belgilamasangiz, miyangiz uni qilishni kutmaydi.”",
   'sahifa.bugun.vaqtMuallif': "— Doniyor Nasriddinov",
   'sahifa.bugun.vaqtsiz': "{soni} tasi vaqtsiz",
   'sahifa.kelgusi.tavsif': "Keyingi 30 kun uchun rejalashtirilgan vazifalar",
@@ -523,7 +522,7 @@ export const uz = {
   'sahifa.jarayonda.bosh': "Hozircha hech narsa boshlanmagan",
   'sahifa.jarayonda.boshMatn': "Bugunga rejalashtirilgan ish ham yo‘q. Avval vazifa qo‘shing — keyin shu yerdan boshlaysiz.",
   'sahifa.jarayonda.tanlang': "Bitta ishni boshlang",
-  'sahifa.jarayonda.tanlangMatn': "▶ ni bosing — bitta ishga jamlangan ko‘proq ulguradi.",
+  'sahifa.jarayonda.tanlangMatn': "Vazifani boshlash uchun ▶ ni bosing. Ishlarni birma-bir bajargan odam ko‘proq ulguradi.",
   'sahifa.jarayonda.bugungi': "Bugungi ishlar",
   'sahifa.korish.kechkiMatn': "Ertangi kun uchun vazifalarni oldindan belgilab qo‘ying.",
   'sahifa.hisobot.sarlavha': "Hisobot",
