@@ -161,7 +161,10 @@ export function VazifaQatori({
                 : 'text-text-strong'
             }`}
           >
-            {vazifa.title}
+            {/* Nomdagi havola ("didox.uz") bir bosishda ochiladi;
+                qatorning qolgan joyi bosilsa — avvalgidek oyna */}
+            <HavolaliMatn matn={vazifa.title} toxtat />
+
           </p>
 
           {/* Izoh — bitta qatorda, kichik va xira. Bo'sh bo'lsa

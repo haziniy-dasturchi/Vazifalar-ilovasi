@@ -48,4 +48,24 @@ describe('havolalarniAjrat', () => {
       { tur: 'matn', matn: 'Ertaga ertalab.' },
     ])
   })
+
+  it('protokolsiz domenni (didox.uz) havola qiladi', () => {
+    const b = havolalarniAjrat('didox.uz dagi hujjatlarni imzolash.')
+    expect(b[0]).toEqual({ tur: 'havola', matn: 'didox.uz', manzil: 'https://didox.uz' })
+    expect(b[1]).toEqual({ tur: 'matn', matn: ' dagi hujjatlarni imzolash.' })
+  })
+
+  it('yo‘lli va katta harfli domen, oxiridagi nuqta tashqarida', () => {
+    const b = havolalarniAjrat('Kanal: t.me/samara_uz. Sayt: My.Gov.UZ')
+    expect(b.filter((x) => x.tur === 'havola')).toEqual([
+      { tur: 'havola', matn: 't.me/samara_uz', manzil: 'https://t.me/samara_uz' },
+      { tur: 'havola', matn: 'My.Gov.UZ', manzil: 'https://My.Gov.UZ' },
+    ])
+  })
+
+  it('havola bo‘lmagan nuqtali matnlarga tegmaydi', () => {
+    for (const m of ['hisobot.pdf ni yubor', 'v1.2 versiya', '5.3 soat', 'ali@mail.ru ga yoz', 'uz.samaralikun.samara']) {
+      expect(havolalarniAjrat(m).every((x) => x.tur === 'matn')).toBe(true)
+    }
+  })
 })
