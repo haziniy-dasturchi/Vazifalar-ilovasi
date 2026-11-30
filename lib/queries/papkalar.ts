@@ -6,6 +6,7 @@ import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
 import { kalit } from './keys'
 import { useOutboxMutation } from './outbox-mutatsiya'
 import { MUTATSIYA, type YangiPapka } from './mutatsiya-sozlamalari'
+import type { TartibOzgarishi } from '@/lib/tartib'
 import type { Folder } from '@/types/vazifalar'
 
 /** Papkalar — Kiruvchi doim birinchi, keyin tartib bo'yicha */
@@ -109,6 +110,44 @@ export function usePapkaYangilash() {
 
     onSettled: () => {
       qc.invalidateQueries({ queryKey: kalit.papkalar })
+    },
+  })
+}
+
+/** Papkalarni surib tartiblash (Kiruvchi doim birinchi — u surilmaydi) */
+export function usePapkalarniTartiblash() {
+  const qc = useQueryClient()
+
+  return useOutboxMutation({
+    mutationKey: MUTATSIYA.papkaTartibi,
+
+    onMutate: async (ozgarishlar: TartibOzgarishi[]) => {
+      await qc.cancelQueries({ queryKey: kalit.papkalar })
+      const oldingi = qc.getQueryData<Folder[]>(kalit.papkalar)
+      const yangi = new Map(ozgarishlar.map((o) => [o.id, o.sort_order]))
+
+      qc.setQueryData<Folder[]>(kalit.papkalar, (eski) =>
+        eski
+          ?.map((p) => (yangi.has(p.id) ? { ...p, sort_order: yangi.get(p.id)! } : p))
+          // So'rovdagi tartib bilan bir xil: Kiruvchi, keyin sort_order
+          .sort(
+            (a, b) =>
+              Number(b.is_inbox) - Number(a.is_inbox) ||
+              a.sort_order - b.sort_order ||
+              a.created_at.localeCompare(b.created_at)
+          )
+      )
+      return { oldingi }
+    },
+
+    onError: (_xato, _o, context) => {
+      if (context?.oldingi) qc.setQueryData(kalit.papkalar, context.oldingi)
+    },
+
+    onSettled: () => {
+      if (qc.isMutating({ mutationKey: [...MUTATSIYA.papkaTartibi] }) <= 1) {
+        qc.invalidateQueries({ queryKey: kalit.papkalar })
+      }
     },
   })
 }

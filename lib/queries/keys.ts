@@ -17,6 +17,8 @@ export const kalit = {
   jarayondagi: () => ['vazifalar', 'jarayonda'] as const,
   kelgusi: () => ['vazifalar', 'kelgusi'] as const,
   ertangi: () => ['vazifalar', 'ertangi'] as const,
+  /** Barcha kichik vazifalar (har qanday sahifadagi qatorda ko'rsatish uchun) */
+  subtasklar: () => ['vazifalar', 'subtasklar'] as const,
   /** Barcha topshiriq so'rovlari shu prefiks bilan boshlanadi */
   topshiriqlarPrefiks: ['topshiriqlar'] as const,
   kelganTopshiriqlar: () => ['topshiriqlar', 'kelgan'] as const,

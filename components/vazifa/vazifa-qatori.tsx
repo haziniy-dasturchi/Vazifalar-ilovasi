@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import {
-  Check,
   ChevronRight,
   CornerUpLeft,
+  ListTree,
   Play,
   Repeat2,
 } from 'lucide-react'
@@ -12,6 +12,8 @@ import { useVazifaHolati } from '@/lib/queries/vazifalar'
 import { HavolaliMatn } from '@/components/ui/havolali-matn'
 import { useToast } from '@/components/ui/toast'
 import { VazifaOynasi } from '@/components/vazifa/vazifa-oynasi'
+import { KichikVazifalar, useKichikVazifalar } from '@/components/vazifa/kichik-vazifalar'
+import { SurishTutqichi, useSurilma } from '@/components/ui/surilma'
 import { SuvDoira } from '@/components/vazifa/foiz-tanlagich'
 import { MUHIMLIK_NOMI, MUHIMLIK_RANGI } from '@/lib/papka-stillari'
 import {
@@ -35,12 +37,17 @@ const VAQT_RANGI: Record<VaqtHolati, string> = {
 
 export function VazifaQatori({
   vazifa,
-  subtasklar = [],
+  subtasklar: sahifaBergan,
   papkaNomi,
   papkaRangi,
   bolimNomi,
 }: {
   vazifa: Task
+  /**
+   * Sahifa o'z ro'yxatidan topgan kichik vazifalar — faqat zaxira.
+   * Asosiy manba umumiy kesh (`useKichikVazifalar`): "Bugun" kabi
+   * ro'yxatlarda sanasiz kichik vazifalar umuman bo'lmaydi.
+   */
   subtasklar?: Task[]
   papkaNomi?: string
   papkaRangi?: string
@@ -52,6 +59,12 @@ export function VazifaQatori({
   const { korsat } = useToast()
   const [ochiq, setOchiq] = useState(false)
   const [tahrirOchiq, setTahrirOchiq] = useState(false)
+  const surish = useSurilma()
+
+  // Iyerarxiya bir darajali: kichik vazifaning o'z kichik vazifasi bo'lmaydi
+  const kichikmi = vazifa.parent_id !== null
+  const bolalar = useKichikVazifalar(vazifa.id, sahifaBergan)
+  const subtasklar = kichikmi ? [] : bolalar
 
   const bajarilgan = vazifa.status === 'done'
   const foiz = vazifa.progress ?? 0
@@ -84,14 +97,24 @@ export function VazifaQatori({
   }
 
   return (
-    <li>
+    <li ref={surish?.tugunRef} style={surish?.uslub}>
+      {/*
+        Surish tinglovchilari FAQAT shu kartada: `<li>` ichida vazifa
+        oynasi va kichik vazifalar ro'yxati ham bor — ular ustida
+        sichqoncha yoki barmoq qimirlasa, butun qator surilib ketmasin.
+      */}
       <div
-        className={`group flex items-start gap-2 rounded-2xl p-2.5 transition sm:gap-3 sm:p-3 ${
+        {...surish?.tinglovchilar}
+        className={`group relative flex items-start gap-2 rounded-2xl p-2.5 transition sm:gap-3 sm:p-3 ${
           jarayonda
             ? 'border-l-4 border-status-progress-line bg-status-progress'
             : 'bg-surface shadow-card'
-        } ${bajarilgan ? 'opacity-55' : ''}`}
+        } ${bajarilgan && !surish?.surilmoqda ? 'opacity-55' : ''} ${
+          surish ? 'surilma' : ''
+        } ${surish?.surilmoqda ? 'shadow-float ring-2 ring-brand-primary/40' : ''}`}
       >
+        <SurishTutqichi className="absolute top-1/2 -left-6 size-6 -translate-y-1/2 group-hover:opacity-100" />
+
         {/* Belgilash doirasi — chegarasi muhimlik rangida, ichi esa
             bajarilgan foizga qarab "suv" bilan to'ladi */}
         <button
@@ -226,13 +249,22 @@ export function VazifaQatori({
                   setOchiq((v) => !v)
                 }}
                 aria-expanded={ochiq}
-                className="flex min-h-0 shrink-0 items-center gap-1 rounded-md text-text-muted transition hover:text-brand-onsoft"
+                aria-label={`${ochiq ? t('kichik.yashirish') : t('kichik.korsatish')}: ${
+                  subtasklar.length - ochiqSubtask
+                }/${subtasklar.length}`}
+                title={ochiq ? t('kichik.yashirish') : t('kichik.korsatish')}
+                className={`-my-1 flex min-h-0 shrink-0 items-center gap-1 rounded-md px-1 py-1 transition hover:bg-surface-muted hover:text-brand-onsoft ${
+                  ochiqSubtask === 0 ? 'text-brand-onsoft' : 'text-text-muted'
+                }`}
               >
                 <ChevronRight
                   className={`size-3.5 transition ${ochiq ? 'rotate-90' : ''}`}
                   aria-hidden
                 />
-                {subtasklar.length - ochiqSubtask}/{subtasklar.length} qadam
+                <ListTree className="size-3.5" aria-hidden />
+                <span className="tabular-nums">
+                  {subtasklar.length - ochiqSubtask}/{subtasklar.length}
+                </span>
               </button>
             )}
           </div>
@@ -259,13 +291,11 @@ export function VazifaQatori({
         )}
       </div>
 
-      {/* Subtasklar */}
+      {/* Kichik vazifalar — o'z ichida surib tartiblanadi */}
       {ochiq && subtasklar.length > 0 && (
-        <ul className="mt-2 ml-7 space-y-2 border-l-2 border-border-subtle pl-3">
-          {subtasklar.map((s) => (
-            <VazifaQatori key={s.id} vazifa={s} />
-          ))}
-        </ul>
+        <div className="mt-2 ml-5 border-l-2 border-border-subtle pl-3 sm:ml-7">
+          <KichikVazifalar ota={vazifa} royxat={subtasklar} Qator={VazifaQatori} />
+        </div>
       )}
 
       {tahrirOchiq && (

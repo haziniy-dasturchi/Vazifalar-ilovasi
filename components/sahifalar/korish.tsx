@@ -22,7 +22,11 @@ import {
   useBugungiVazifalar,
   useJarayondagiVazifalar,
 } from '@/lib/queries/vazifalar'
-import { useFaolPapkalar } from '@/lib/queries/papkalar'
+import { useFaolPapkalar, usePapkalarniTartiblash } from '@/lib/queries/papkalar'
+import { SurilmaElement, SurilmaQator, SurilmaRoyxat } from '@/components/ui/surilma'
+import { useToast } from '@/components/ui/toast'
+import { tartibOzgarishlari } from '@/lib/tartib'
+import type { Folder } from '@/types/vazifalar'
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import { papkaYoli } from '@/lib/yollar'
 import { bugunISO, sarlavhaSana } from '@/lib/sana'
@@ -35,6 +39,8 @@ export function KorishKorinishi() {
     useJarayondagiVazifalar()
   const { data: papkalar } = useFaolPapkalar()
   const [papkaOchiq, setPapkaOchiq] = useState(false)
+  const tartiblash = usePapkalarniTartiblash()
+  const { korsat } = useToast()
 
   const bugun = bugunISO()
   const vazifalar = data ?? []
@@ -42,13 +48,25 @@ export function KorishKorinishi() {
   // Loyihalar papkasi alohida ko'rsatiladi — yon paneldagidek
   const loyihalarPapkasi = papkalar?.find((p) => p.is_projects)
   const oddiyPapkalar = papkalar?.filter((p) => !p.is_projects) ?? []
+  // Kiruvchi doim birinchi va surilmaydi (yon paneldagidek)
+  const kiruvchi = oddiyPapkalar.find((p) => p.is_inbox)
+  const surilmalar = oddiyPapkalar.filter((p) => !p.is_inbox)
 
-  function papkaQatori(papka: (typeof oddiyPapkalar)[number]) {
+  function papkalarniTartibla(yangi: Folder[]) {
+    const ozgarishlar = tartibOzgarishlari(yangi)
+    if (ozgarishlar.length === 0) return
+    tartiblash.mutate(ozgarishlar, {
+      onError: () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' }),
+    })
+  }
+
+  function papkaQatori(papka: (typeof oddiyPapkalar)[number], surilma = false) {
     const Ikonka = papkaIkonkasi(papka.icon, papka.is_inbox)
-    return (
-      <li key={papka.id} className="border-b border-border-subtle last:border-0">
+    const havola = (
         <Link
           href={papkaYoli(papka.id)}
+          // Brauzerning o'z "havolani sudrash"i surish bilan to'qnashmasin
+          draggable={false}
           className="flex min-h-touch items-center gap-3 px-4 py-3 transition hover:bg-surface-muted"
         >
           <Ikonka
@@ -60,7 +78,15 @@ export function KorishKorinishi() {
             {papka.name}
           </span>
         </Link>
-      </li>
+    )
+    const chiziq = 'border-b border-border-subtle last:border-0'
+    if (!surilma) return <li key={papka.id} className={chiziq}>{havola}</li>
+    return (
+      <SurilmaElement key={papka.id} id={papka.id}>
+        <SurilmaQator className={chiziq} tutqichJoyi="top-1/2 left-0 -translate-y-1/2">
+          {havola}
+        </SurilmaQator>
+      </SurilmaElement>
     )
   }
 
@@ -179,7 +205,17 @@ export function KorishKorinishi() {
 
             {oddiyPapkalar.length > 0 && (
               <ul className="overflow-hidden rounded-2xl bg-surface shadow-card">
-                {oddiyPapkalar.map(papkaQatori)}
+                {kiruvchi && papkaQatori(kiruvchi)}
+                {/* Ro'yxat `overflow-hidden` (yumaloq burchaklar uchun) —
+                    surilgan qator undan chiqib, kesilib qolmasin */}
+                <SurilmaRoyxat
+                  elementlar={surilmalar}
+                  onTartib={papkalarniTartibla}
+                  nomi={(p) => p.name}
+                  chegarada
+                >
+                  {surilmalar.map((p) => papkaQatori(p, true))}
+                </SurilmaRoyxat>
               </ul>
             )}
           </section>

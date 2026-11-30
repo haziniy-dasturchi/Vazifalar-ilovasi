@@ -12,6 +12,7 @@ import {
   type BolimOzgarishi,
   type YangiBolim,
 } from './mutatsiya-sozlamalari'
+import type { TartibOzgarishi } from '@/lib/tartib'
 import type { Database } from '@/types/database'
 import type { Section } from '@/types/vazifalar'
 
@@ -156,6 +157,41 @@ export function useBolimYangilash(papkaId: string) {
 
     onSettled: () => {
       qc.invalidateQueries({ queryKey: kalit.bolimlarPrefiks })
+    },
+  })
+}
+
+/** Bo'limlar (Loyihalar papkasida — loyihalar)ni surib tartiblash */
+export function useBolimlarniTartiblash(papkaId: string) {
+  const qc = useQueryClient()
+
+  return useOutboxMutation<null, Error, TartibOzgarishi[], { oldingi?: Section[] }>({
+    mutationKey: MUTATSIYA.bolimTartibi,
+
+    onMutate: async (ozgarishlar) => {
+      await qc.cancelQueries({ queryKey: kalit.bolimlar(papkaId) })
+      const oldingi = qc.getQueryData<Section[]>(kalit.bolimlar(papkaId))
+      const yangi = new Map(ozgarishlar.map((o) => [o.id, o.sort_order]))
+
+      qc.setQueryData<Section[]>(kalit.bolimlar(papkaId), (eski) =>
+        eski
+          ?.map((b) => (yangi.has(b.id) ? { ...b, sort_order: yangi.get(b.id)! } : b))
+          .sort(
+            (a, b) =>
+              a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at)
+          )
+      )
+      return { oldingi }
+    },
+
+    onError: (_xato, _o, context) => {
+      if (context?.oldingi) qc.setQueryData(kalit.bolimlar(papkaId), context.oldingi)
+    },
+
+    onSettled: () => {
+      if (qc.isMutating({ mutationKey: [...MUTATSIYA.bolimTartibi] }) <= 1) {
+        qc.invalidateQueries({ queryKey: kalit.bolimlarPrefiks })
+      }
     },
   })
 }

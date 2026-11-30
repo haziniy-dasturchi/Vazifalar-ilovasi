@@ -33,15 +33,23 @@ import {
   useBolimYangilash,
   useBolimYaratish,
   useBolimlar,
+  useBolimlarniTartiblash,
 } from '@/lib/queries/bolimlar'
-import { usePapkaVazifalari } from '@/lib/queries/vazifalar'
+import { usePapkaVazifalari, useVazifalarniTartiblash } from '@/lib/queries/vazifalar'
+import {
+  SurilmaElement,
+  SurilmaRoyxat,
+  SurishTutqichi,
+  useSurilma,
+} from '@/components/ui/surilma'
+import { guruhIchidaKochir, tartibOzgarishlari } from '@/lib/tartib'
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import {
   LOYIHA_HOLATLARI,
   loyihalarniGuruhla,
   type LoyihaHolati,
 } from '@/lib/loyiha-guruhlari'
-import { iyerarxiya, saralash, subtasklar } from '@/lib/vazifa-yordam'
+import { iyerarxiya, qolTartibi, subtasklar } from '@/lib/vazifa-yordam'
 import type { MatnKaliti } from '@/lib/i18n'
 import { PAPKA_ZAXIRA_ID } from '@/lib/yollar'
 import type { Section, Task } from '@/types/vazifalar'
@@ -77,6 +85,7 @@ export function PapkaKorinishi() {
   const yangilash = usePapkaYangilash()
   const ochirish = usePapkaOchirish()
   const bolimYaratish = useBolimYaratish(papkaId)
+  const bolimTartibi = useBolimlarniTartiblash(papkaId)
 
   const [menyuOchiq, setMenyuOchiq] = useState(false)
   useOrqagaYopish(menyuOchiq, () => setMenyuOchiq(false))
@@ -119,11 +128,24 @@ export function PapkaKorinishi() {
     MUHIM: faqat KO'RINISH filtrlanadi. Sonlar (nechtadan nechta
     bajarildi, qancha qoldi) to'liq ro'yxatdan hisoblanadi.
   */
-  const bolimsiz = saralash(
+  /*
+    Tartib — QO'LDA (`qolTartibi`): vazifani surib joyini o'zgartirish
+    mumkin. Hech surilmagan ro'yxat avvalgidek muhimlik bo'yicha turadi.
+  */
+  const bolimsiz = qolTartibi(
     otalar.filter((v) => v.section_id === null && v.status !== 'done')
   )
   const bolimBoyicha = (bolim: Section) =>
-    saralash(otalar.filter((v) => v.section_id === bolim.id))
+    qolTartibi(otalar.filter((v) => v.section_id === bolim.id))
+
+  /** Bo'lim/loyiha surilganda — butun ro'yxat zich qayta raqamlanadi */
+  function bolimlarniTartibla(yangiTartib: Section[]) {
+    const ozgarishlar = tartibOzgarishlari(yangiTartib)
+    if (ozgarishlar.length === 0) return
+    bolimTartibi.mutate(ozgarishlar, {
+      onError: () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' }),
+    })
+  }
 
   const Ikonka = papkaIkonkasi(papka?.icon ?? null, papka?.is_inbox)
   /** Loyihalar papkasida "bo'lim" aslida loyiha — nomlanishi boshqa */
@@ -379,6 +401,7 @@ export function PapkaKorinishi() {
                 papkaId={papkaId}
                 bolimVazifalari={bolimBoyicha}
                 qator={qator}
+                tartibla={bolimlarniTartibla}
               />
 
               {/*
@@ -391,7 +414,7 @@ export function PapkaKorinishi() {
                   <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
                     {t('papka.loyihasiz')}
                   </h2>
-                  <ul className="space-y-2">{bolimsiz.map(qator)}</ul>
+                  <VazifalarRoyxati vazifalar={bolimsiz} qator={qator} />
                 </section>
               )}
 
@@ -408,7 +431,9 @@ export function PapkaKorinishi() {
               {/* Bo'limga tegishli bo'lmagan vazifalar */}
               <section className="mb-7">
                 {bolimsiz.length > 0 ? (
-                  <ul className="mb-2 space-y-2">{bolimsiz.map(qator)}</ul>
+                  <div className="mb-2">
+                    <VazifalarRoyxati vazifalar={bolimsiz} qator={qator} />
+                  </div>
                 ) : (
                   bolimlar?.length === 0 &&
                   /*
@@ -440,15 +465,24 @@ export function PapkaKorinishi() {
                 <InlineQoshish papkaId={papkaId} />
               </section>
 
-              {bolimlar?.map((bolim) => (
-                <BolimBloki
-                  key={bolim.id}
-                  bolim={bolim}
-                  papkaId={papkaId}
-                  vazifalar={bolimBoyicha(bolim)}
-                  qator={qator}
-                />
-              ))}
+              {bolimlar && bolimlar.length > 0 && (
+                <SurilmaRoyxat
+                  elementlar={bolimlar}
+                  onTartib={bolimlarniTartibla}
+                  nomi={(b) => b.name}
+                >
+                  {bolimlar.map((bolim) => (
+                    <SurilmaElement key={bolim.id} id={bolim.id}>
+                      <BolimBloki
+                        bolim={bolim}
+                        papkaId={papkaId}
+                        vazifalar={bolimBoyicha(bolim)}
+                        qator={qator}
+                      />
+                    </SurilmaElement>
+                  ))}
+                </SurilmaRoyxat>
+              )}
 
               {/* Yangi bo'lim — oddiy papkada ro'yxat oxirida */}
               {yangiBolimBlok}
@@ -499,11 +533,13 @@ function LoyihalarRoyxati({
   papkaId,
   bolimVazifalari,
   qator,
+  tartibla,
 }: {
   bolimlar: Section[]
   papkaId: string
   bolimVazifalari: (bolim: Section) => Task[]
   qator: (v: Task) => React.ReactNode
+  tartibla: (yangiTartib: Section[]) => void
 }) {
   const t = useT()
   // Tugagan loyihalar sukut bo'yicha yig'ilgan — ular faqat tarix
@@ -561,17 +597,31 @@ function LoyihalarRoyxati({
               </div>
             )}
 
-            {ochiq &&
-              royxat.map((bolim) => (
-                <BolimBloki
-                  key={bolim.id}
-                  bolim={bolim}
-                  papkaId={papkaId}
-                  vazifalar={bolimVazifalari(bolim)}
-                  qator={qator}
-                  loyihami
-                />
-              ))}
+            {/*
+              Loyiha faqat O'Z guruhi ichida suriladi: guruh holatdan
+              kelib chiqadi (jarayonda/rejada/bajarilgan), surish bilan
+              o'zgarmaydi. Umumiy tartibda esa boshqa guruhdagilar
+              o'z o'rnida qoladi (`guruhIchidaKochir`).
+            */}
+            {ochiq && (
+              <SurilmaRoyxat
+                elementlar={royxat}
+                onTartib={(yangi) => tartibla(guruhIchidaKochir(bolimlar, yangi))}
+                nomi={(b) => b.name}
+              >
+                {royxat.map((bolim) => (
+                  <SurilmaElement key={bolim.id} id={bolim.id}>
+                    <BolimBloki
+                      bolim={bolim}
+                      papkaId={papkaId}
+                      vazifalar={bolimVazifalari(bolim)}
+                      qator={qator}
+                      loyihami
+                    />
+                  </SurilmaElement>
+                ))}
+              </SurilmaRoyxat>
+            )}
           </section>
         )
       })}
@@ -608,6 +658,7 @@ function BolimBloki({
   const yangilash = useBolimYangilash(papkaId)
   const ochirish = useBolimOchirish(papkaId)
   const { korsat } = useToast()
+  const surish = useSurilma()
 
   const [menyuOchiq, setMenyuOchiq] = useState(false)
   useOrqagaYopish(menyuOchiq, () => setMenyuOchiq(false))
@@ -662,7 +713,9 @@ function BolimBloki({
       va karta ortiqcha "shovqin" qo'shardi.
     */
     <section
-      className={
+      ref={surish?.tugunRef}
+      style={surish?.uslub}
+      className={`${
         loyihami
           ? // `shadow-raised` ataylab kuchliroq: o'lchab ko'rilganda
             // yorug' mavzuda chegara fondan atigi 1.16 farq qiladi —
@@ -670,10 +723,22 @@ function BolimBloki({
             // bir-biridan aniq ajralib turishi kerak, shuning uchun
             // asosiy ajratuvchi vazifani soya bajaradi.
             'mb-5 rounded-2xl border border-border-subtle bg-surface p-3 shadow-raised md:p-4'
-          : 'mb-7'
-      }
+          : 'mb-7 rounded-2xl'
+      } ${surish?.surilmoqda ? 'bg-surface shadow-float ring-2 ring-brand-primary/40' : ''}`}
     >
-      <div className="mb-2 flex items-center gap-1 px-1">
+      {/*
+        Sarlavha qatori — bo'lim/loyihani shu yerdan ushlab suriladi.
+        Ichidagi vazifalar o'z ro'yxatida alohida suriladi.
+      */}
+      <div
+        {...surish?.tinglovchilar}
+        className={`group relative mb-2 flex items-center gap-1 px-1 ${surish ? 'surilma' : ''}`}
+      >
+        <SurishTutqichi
+          className={`absolute top-1/2 size-6 -translate-y-1/2 group-hover:opacity-100 ${
+            loyihami ? '-left-3 md:-left-4' : '-left-6'
+          }`}
+        />
         <button
           type="button"
           onClick={(e) => {
@@ -811,7 +876,9 @@ function BolimBloki({
       {!yopiq && (
         <>
           {korinadigan.length > 0 && (
-            <ul className="mb-2 space-y-2">{korinadigan.map(qator)}</ul>
+            <div className="mb-2">
+              <VazifalarRoyxati vazifalar={korinadigan} qator={qator} />
+            </div>
           )}
           <InlineQoshish papkaId={papkaId} bolimId={bolim.id} />
         </>
@@ -837,5 +904,46 @@ function BolimBloki({
         />
       )}
     </section>
+  )
+}
+
+// -------------------------------------------------------------
+// Surib tartiblanadigan vazifalar ro'yxati
+// -------------------------------------------------------------
+
+/**
+ * Bitta ro'yxat (bo'limsiz yoki bitta bo'lim) ichida surish. Vazifa
+ * boshqa bo'limga surilmaydi — buning uchun vazifa oynasidagi
+ * tanlagich bor; surish faqat tepaga/pastga.
+ */
+function VazifalarRoyxati({
+  vazifalar,
+  qator,
+}: {
+  vazifalar: Task[]
+  qator: (v: Task) => React.ReactNode
+}) {
+  const t = useT()
+  const { korsat } = useToast()
+  const tartiblash = useVazifalarniTartiblash()
+
+  function tartibla(yangi: Task[]) {
+    const ozgarishlar = tartibOzgarishlari(yangi)
+    if (ozgarishlar.length === 0) return
+    tartiblash.mutate(ozgarishlar, {
+      onError: () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' }),
+    })
+  }
+
+  return (
+    <SurilmaRoyxat elementlar={vazifalar} onTartib={tartibla} nomi={(v) => v.title}>
+      <ul className="space-y-2">
+        {vazifalar.map((v) => (
+          <SurilmaElement key={v.id} id={v.id}>
+            {qator(v)}
+          </SurilmaElement>
+        ))}
+      </ul>
+    </SurilmaRoyxat>
   )
 }

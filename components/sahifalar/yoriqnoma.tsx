@@ -146,8 +146,10 @@ const BOLIMLAR: Bolim[] = [
     tafsilot: [
       { sarlavha: 'Sana va vaqt', matn: '«Sana tanlash» → Bugun, Ertaga yoki kalendar. Vaqt qo‘ysangiz — eslatma keladi.' },
       { sarlavha: 'Takror', matn: 'Har kuni, har hafta, har oy yoki o‘zingiz tanlagan kunlar. Bajarilgach o‘zi keyingi sanaga o‘tadi.' },
-      { sarlavha: 'Muhimlik', matn: 'P1 — eng muhim, P4 — oddiy. Muhimlari tepada turadi.' },
-      { sarlavha: 'Foiz va ichki ishlar', matn: 'Uzoq ishni foiz bilan davom ettiring (100% — bajarildi) yoki kichik qadamlarga bo‘ling.' },
+      { sarlavha: 'Muhimlik', matn: 'P1 — eng muhim, P4 — oddiy. Doira chegarasi muhimlik rangida bo‘ladi.' },
+      { sarlavha: 'Foiz', matn: 'Uzoq ishni foiz bilan davom ettiring: bugun 50%, ertaga qolgani. 100% — bajarildi.' },
+      { sarlavha: 'Kichik vazifalar', matn: 'Vazifani oching → «Kichik vazifa qo‘shish». Katta ishni qadamlarga bo‘ling — ro‘yxatda «1/3» ko‘rinadi, bossangiz ochiladi.' },
+      { sarlavha: 'Tartib', matn: 'Vazifa, loyiha yoki papkani ushlab, tepaga yoki pastga suring. Telefonda — biroz bosib turing, keyin suring.' },
     ],
   },
   {

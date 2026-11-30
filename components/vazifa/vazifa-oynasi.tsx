@@ -12,6 +12,8 @@ import { useToast } from '@/components/ui/toast'
 import { useT } from '@/components/app/til-provayder'
 import { MuhimlikTanlagich } from '@/components/vazifa/muhimlik-tanlagich'
 import { FoizTanlagich } from '@/components/vazifa/foiz-tanlagich'
+import { KichikVazifalar, useKichikVazifalar } from '@/components/vazifa/kichik-vazifalar'
+import { VazifaQatori } from '@/components/vazifa/vazifa-qatori'
 import { useFaolPapkalar } from '@/lib/queries/papkalar'
 import { useBolimlar } from '@/lib/queries/bolimlar'
 import {
@@ -88,6 +90,8 @@ export function VazifaOynasi({
   const [muhimlik, setMuhimlik] = useState<TaskPriority>(vazifa?.priority ?? 4)
   const [foiz, setFoiz] = useState<number>(vazifa?.progress ?? 0)
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
+  const kichikVazifalar = useKichikVazifalar(vazifa?.id ?? '')
+  const kichikBajarilgan = kichikVazifalar.filter((v) => v.status === 'done').length
 
   /*
     Kalit so'zlar: nomga yozilgan "ertaga", "har 15", "p1" kabi
@@ -271,6 +275,31 @@ export function VazifaOynasi({
           <div className="mt-1 px-1">
             <IzohMaydoni qiymat={izoh} onChange={setIzoh} onEnter={saqla} />
           </div>
+
+          {/*
+            Kichik vazifalar — faqat MAVJUD asosiy vazifada (yangi vazifa
+            hali saqlanmagan, kichik vazifani bog'laydigan joy yo'q;
+            iyerarxiya esa bir darajali). Har biri darhol saqlanadi —
+            pastdagi "Saqlash"ni kutmaydi.
+          */}
+          {tahrir && !subtaskmi && vazifa && (
+            <section className="mt-5" aria-label={t('kichik.sarlavha')}>
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-medium text-text-muted">
+                {t('kichik.sarlavha')}
+                {kichikVazifalar.length > 0 && (
+                  <span className="text-text-faint tabular-nums">
+                    {kichikBajarilgan}/{kichikVazifalar.length}
+                  </span>
+                )}
+              </h3>
+              <KichikVazifalar
+                ota={vazifa}
+                royxat={kichikVazifalar}
+                Qator={VazifaQatori}
+                oynada
+              />
+            </section>
+          )}
 
           <fieldset className="mt-5">
             <legend className="mb-2 text-sm font-medium text-text-muted">

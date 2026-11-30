@@ -6,6 +6,7 @@ import { rruleEskiga } from '@/lib/takrorlanish'
 import { kalit } from './keys'
 import type { Folder, Section, Task, Theme } from '@/types/vazifalar'
 import type { Json } from '@/types/database'
+import type { TartibOzgarishi } from '@/lib/tartib'
 
 /**
  * Offline yozishning yuragi.
@@ -42,6 +43,10 @@ export const MUTATSIYA = {
   bolimYaratish: ['mutatsiya', 'bolim', 'yaratish'] as const,
   bolimYangilash: ['mutatsiya', 'bolim', 'yangilash'] as const,
   bolimOchirish: ['mutatsiya', 'bolim', 'ochirish'] as const,
+  // Surib tartiblash — bitta surish = bitta yozuv (bir nechta qator)
+  vazifaTartibi: ['mutatsiya', 'vazifa', 'tartib'] as const,
+  papkaTartibi: ['mutatsiya', 'papka', 'tartib'] as const,
+  bolimTartibi: ['mutatsiya', 'bolim', 'tartib'] as const,
 }
 
 /** Sessiyadagi foydalanuvchi id — tarmoqsiz, saqlangan sessiyadan */
@@ -91,6 +96,11 @@ export type YangiVazifa = {
    * Bitta amalda yuborilganda esa u navbatga butun holda tushadi.
    */
   status?: Task['status']
+  /**
+   * Qo'lda tartib. Hook (`useVazifaYaratish`) keshdagi qardoshlarga
+   * qarab o'zi to'ldiradi: tartiblangan ro'yxatda — oxiriga.
+   */
+  sort_order?: number
 }
 
 export type VazifaOzgarishi = Partial<
@@ -256,6 +266,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
           priority: yangi.priority ?? 4,
           progress: yangi.progress ?? 0,
           status: holat,
+          sort_order: yangi.sort_order ?? 0,
           // "Jarayonda" ro'yxati `started_at` bo'yicha saralanadi —
           // `start_task` RPC'si qo'yadigan qiymatni shu yerda ham
           // qo'yamiz, aks holda vazifa ro'yxat boshida osilib qolardi
@@ -324,10 +335,17 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
       `deleted_at is null` filtrini qo'yadi.
     */
     mutationFn: async (id: string) => {
+      /*
+        Kichik vazifalar ham birga o'chadi. Yumshoq o'chirishda bazadagi
+        `on delete cascade` ishlamaydi (qator joyida qoladi) — faqat ota
+        belgilansa, uning kichik vazifalari "egasiz" qolib, papkada
+        oddiy vazifa bo'lib chiqib qolardi.
+      */
       const { error } = await sb()
         .from('tasks')
         .update({ deleted_at: new Date().toISOString() })
-        .eq('id', id)
+        .or(`id.eq.${id},parent_id.eq.${id}`)
+        .is('deleted_at', null)
       if (error) throw error
       return id
     },
@@ -378,6 +396,49 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
       return data as unknown as Task
     },
     onSettled: vazifalarniYangila,
+  })
+
+  /*
+    Surib tartiblash: bir surishda bir nechta qatorning `sort_order`i
+    o'zgaradi. Ular BITTA yozuv bo'lib navbatga tushadi (aks holda
+    internetsiz qilingan surish yarim-yorti yetib borishi mumkin edi)
+    va parallel yuboriladi. Qayta urinish xavfsiz: har qator aniq
+    qiymatga yoziladi.
+
+    `onSettled` ro'yxatni faqat OXIRGI surish tugaganda qayta yuklaydi:
+    ketma-ket tez surilganda oraliq javob keyingi surishning keshdagi
+    natijasini bir lahzaga eski holatga qaytarib, ro'yxat "sakrardi".
+  */
+  const tartibYozuvchi =
+    (jadval: 'tasks' | 'folders' | 'sections') =>
+    async (ozgarishlar: TartibOzgarishi[]) => {
+      const natijalar = await Promise.all(
+        ozgarishlar.map(({ id, sort_order }) =>
+          sb().from(jadval).update({ sort_order }).eq('id', id)
+        )
+      )
+      const xato = natijalar.find((n) => n.error)?.error
+      if (xato) throw xato
+      return null
+    }
+
+  const oxirgisiBolsa = (mKalit: readonly string[], yangila: () => unknown) => () => {
+    if (qc.isMutating({ mutationKey: [...mKalit] }) <= 1) yangila()
+  }
+
+  setMutationDefaults(MUTATSIYA.vazifaTartibi, {
+    mutationFn: tartibYozuvchi('tasks'),
+    onSettled: oxirgisiBolsa(MUTATSIYA.vazifaTartibi, vazifalarniYangila),
+  })
+
+  setMutationDefaults(MUTATSIYA.papkaTartibi, {
+    mutationFn: tartibYozuvchi('folders'),
+    onSettled: oxirgisiBolsa(MUTATSIYA.papkaTartibi, papkalarniYangila),
+  })
+
+  setMutationDefaults(MUTATSIYA.bolimTartibi, {
+    mutationFn: tartibYozuvchi('sections'),
+    onSettled: oxirgisiBolsa(MUTATSIYA.bolimTartibi, bolimlarniYangila),
   })
 
   // ---------------- Papkalar ----------------

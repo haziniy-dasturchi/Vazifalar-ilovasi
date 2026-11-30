@@ -32,6 +32,8 @@ export function InlineQoshish({
   matn,
   defaultDate = null,
   defaultStatus,
+  ixcham = false,
+  formasiz = false,
 }: {
   papkaId: string
   bolimId?: string | null
@@ -41,6 +43,14 @@ export function InlineQoshish({
   defaultDate?: string | null
   /** Yangi vazifa qaysi holatda tug'ilsin ("Jarayonda" sahifasida 'in_progress') */
   defaultStatus?: Task['status']
+  /** Yengil ko'rinish (kichik vazifalar ro'yxati oxirida) */
+  ixcham?: boolean
+  /**
+   * `<form>` emas, `<div>`. Vazifa oynasining o'zi forma —
+   * HTML'da forma ichida forma bo'lmaydi (ichkisi e'tiborsiz qoladi
+   * va Enter tashqi oynani saqlab yopardi).
+   */
+  formasiz?: boolean
 }) {
   const t = useT()
   const [ochiq, setOchiq] = useState(false)
@@ -155,7 +165,9 @@ export function InlineQoshish({
     const yuboriladigan = {
       id: yangiId(),
       folder_id: papkaQiymati,
-      section_id: otaId ? null : tanlanganBolim || null,
+      // Kichik vazifa — ota-vazifaning bo'limida (baza triggeri ham shunday
+      // qiladi; keshdagi nusxa ham darhol to'g'ri bo'lsin)
+      section_id: otaId ? bolimId : tanlanganBolim || null,
       parent_id: otaId,
       title: tozalangan,
       description: izoh.trim() || null,
@@ -179,6 +191,21 @@ export function InlineQoshish({
     }
   }
 
+  if (!ochiq && ixcham) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOchiq(true)}
+        className="group flex min-h-touch w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-left text-sm font-medium text-text-muted transition hover:bg-surface-muted hover:text-brand-onsoft"
+      >
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full text-brand-onsoft transition group-hover:bg-brand-primary group-hover:text-white">
+          <Plus className="size-4" aria-hidden />
+        </span>
+        {matn ?? t('vazifa.qoshishTugma')}
+      </button>
+    )
+  }
+
   if (!ochiq) {
     return (
       <button
@@ -196,12 +223,18 @@ export function InlineQoshish({
     )
   }
 
+  const Qobiq = formasiz ? 'div' : 'form'
+
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        qoshish()
-      }}
+    <Qobiq
+      onSubmit={
+        formasiz
+          ? undefined
+          : (e: React.FormEvent) => {
+              e.preventDefault()
+              qoshish()
+            }
+      }
       className="rounded-xl border border-border-subtle bg-surface p-2 shadow-card"
     >
       <KalitMaydon
@@ -305,7 +338,8 @@ export function InlineQoshish({
           {t('umumiy.bekor')}
         </button>
         <button
-          type="submit"
+          type={formasiz ? 'button' : 'submit'}
+          onClick={formasiz ? qoshish : undefined}
           disabled={!tahlil.nom || loyihaTanlanmagan}
           title={loyihaTanlanmagan ? t('vazifa.loyihaShart') : undefined}
           className="min-h-0 cursor-pointer rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-40 disabled:cursor-not-allowed"
@@ -313,6 +347,6 @@ export function InlineQoshish({
           {t('umumiy.qoshish')}
         </button>
       </div>
-    </form>
+    </Qobiq>
   )
 }

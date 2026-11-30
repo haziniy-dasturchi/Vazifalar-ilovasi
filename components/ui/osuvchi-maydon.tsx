@@ -110,6 +110,9 @@ export function OsuvchiMaydon({
           onEnter?.()
         } else if (e.key === 'Escape' && onEscape) {
           e.preventDefault()
+          // Oyna ichidagi maydon (vazifa oynasidagi "Kichik vazifa
+          // qo'shish") Escape'da faqat o'zini yopsin — butun oynani emas
+          e.stopPropagation()
           onEscape()
         }
       }}

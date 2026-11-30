@@ -8,7 +8,11 @@ import { ProfilMenyu } from './profil-menyu'
 import { useT } from './til-provayder'
 import { useBolimTartibi } from '@/lib/queries/bolim-tartibi'
 import { useTopshiriqBelgisi } from '@/lib/queries/topshiriqlar'
-import { useFaolPapkalar } from '@/lib/queries/papkalar'
+import { useFaolPapkalar, usePapkalarniTartiblash } from '@/lib/queries/papkalar'
+import { SurilmaElement, SurilmaQator, SurilmaRoyxat } from '@/components/ui/surilma'
+import { useToast } from '@/components/ui/toast'
+import { tartibOzgarishlari } from '@/lib/tartib'
+import type { Folder } from '@/types/vazifalar'
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import { PapkaOynasi } from '@/components/papka/papka-oynasi'
 import { usePapkaniOldindanYuklash } from '@/lib/queries/vazifalar'
@@ -27,6 +31,8 @@ export function YonPanel() {
   const [oynaOchiq, setOynaOchiq] = useState(false)
   const papkaniOldindanYukla = usePapkaniOldindanYuklash()
   const bolimlarniOldindanYukla = useBolimlarniOldindanYuklash()
+  const tartiblash = usePapkalarniTartiblash()
+  const { korsat } = useToast()
 
   function papkaUstigaTegish(papkaId: string) {
     papkaniOldindanYukla(papkaId)
@@ -37,16 +43,28 @@ export function YonPanel() {
   // sarlavhasi bilan ko'rsatiladi
   const loyihalarPapkasi = papkalar?.find((p) => p.is_projects)
   const oddiyPapkalar = papkalar?.filter((p) => !p.is_projects) ?? []
+  // Kiruvchi doim birinchi va surilmaydi — qolganlari tartiblanadi
+  const kiruvchi = oddiyPapkalar.find((p) => p.is_inbox)
+  const surilmalar = oddiyPapkalar.filter((p) => !p.is_inbox)
 
-  function papkaQatori(papka: (typeof oddiyPapkalar)[number]) {
+  function papkalarniTartibla(yangi: Folder[]) {
+    const ozgarishlar = tartibOzgarishlari(yangi)
+    if (ozgarishlar.length === 0) return
+    tartiblash.mutate(ozgarishlar, {
+      onError: () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' }),
+    })
+  }
+
+  function papkaQatori(papka: (typeof oddiyPapkalar)[number], surilma = false) {
     const Ikonka = papkaIkonkasi(papka.icon, papka.is_inbox)
     const faol =
       yol.replace(/\/$/, '') === `/papka/${papka.id}` ||
       (yol.replace(/\/$/, '') === `/papka/${PAPKA_ZAXIRA_ID}` && soroqId === papka.id)
-    return (
-      <li key={papka.id}>
+    const havola = (
         <Link
           href={papkaYoli(papka.id)}
+          // Brauzerning o'z "havolani sudrash"i surish bilan to'qnashmasin
+          draggable={false}
           aria-current={faol ? 'page' : undefined}
           onPointerEnter={() => papkaUstigaTegish(papka.id)}
           onPointerDown={() => papkaUstigaTegish(papka.id)}
@@ -63,7 +81,12 @@ export function YonPanel() {
           />
           <span className="truncate">{papka.name}</span>
         </Link>
-      </li>
+    )
+    if (!surilma) return <li key={papka.id}>{havola}</li>
+    return (
+      <SurilmaElement key={papka.id} id={papka.id}>
+        <SurilmaQator tutqichJoyi="top-1/2 -left-3 -translate-y-1/2">{havola}</SurilmaQator>
+      </SurilmaElement>
     )
   }
 
@@ -198,7 +221,16 @@ export function YonPanel() {
             ))}
           </ul>
         ) : (
-          <ul className="space-y-1">{oddiyPapkalar.map(papkaQatori)}</ul>
+          <ul className="space-y-1">
+            {kiruvchi && papkaQatori(kiruvchi)}
+            <SurilmaRoyxat
+              elementlar={surilmalar}
+              onTartib={papkalarniTartibla}
+              nomi={(p) => p.name}
+            >
+              {surilmalar.map((p) => papkaQatori(p, true))}
+            </SurilmaRoyxat>
+          </ul>
         )}
       </nav>
 

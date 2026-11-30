@@ -402,6 +402,33 @@ main'ga `9738c89` (Vercel'da jonli). Foydalanuvchi talabi.
 buzilgan edi (0x0A -> 0x8A, bit almashishi) — tiklandi. Takrorlansa,
 disk/xotirani tekshirish kerak.
 
+## 4e. Surib tartiblash va kichik vazifalar — BAJARILDI (30-noyabr)
+
+Migratsiya YO'Q: `sort_order` va `parent_id` (1 daraja, trigger) bazada
+avvaldan bor edi.
+
+- `@dnd-kit` — `components/ui/surilma.tsx` (yagona qurilma). Sichqoncha:
+  6 px siljigach; telefon: 220 ms bosib turish (tez surish = aylantirish);
+  klaviatura: faqat ⋮⋮ tutqichdan. Surishdan keyingi "click" 400 ms
+  to'siladi — busiz yon paneldagi papka havolasi ochilib ketardi.
+- Tartib zich 0..n-1 (`lib/tartib.ts`), faqat o'zgarganlar yuboriladi,
+  bitta surish = bitta offline yozuv (`MUTATSIYA.*Tartibi`). 1024 qadam
+  ATAYLAB yo'q: tanishuv darslarni `sort_order` = dars raqami bilan taniydi.
+- Papka/loyiha/kichik vazifa ro'yxati `qolTartibi`: hech surilmagan
+  ro'yxat (hammasi 0) avvalgidek muhimlik bo'yicha. Bugun/Kelgusi
+  sahifalari o'zgarmagan (vaqt/muhimlik tartibi).
+- Kichik vazifalar umumiy so'rovda (`kalit.subtasklar`) — "Bugun"da
+  sanasiz kichik vazifalar ro'yxatga tushmaydi, "1/3" belgisi shundan.
+  Vazifa oynasida "Kichik vazifalar" bo'limi (darhol saqlanadi).
+- Ota o'chirilsa kichik vazifalar ham `deleted_at` oladi (avval egasiz
+  qolib, papkada oddiy vazifa bo'lib chiqardi).
+
+**Tekshirilgani:** 16 yangi test (jami 207), `tsc`, `next build`; brauzerda
+soxta Supabase (fetch ushlagich) bilan: sichqoncha, sintetik touch
+(tez surish ≠ surish), klaviatura, qorong'i mavzu, mobil o'lcham.
+
+**Tekshirilmagani:** haqiqiy Android telefonda barmoq bilan.
+
 ## 5. Hali qilinmagan / ma'lum kamchiliklar
 
 - iOS push — kod tayyor, lekin APNs kaliti (Apple Developer a'zoligi)

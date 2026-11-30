@@ -73,7 +73,13 @@ export function Oyna({
   useEffect(() => {
     function klavisha(e: KeyboardEvent) {
       const engTepadagi = ochiqOynalarStegi[ochiqOynalarStegi.length - 1]
-      if (e.key === 'Escape' && engTepadagi === id) yopRef.current()
+      /*
+        `defaultPrevented`: Escape'ni oyna ichidagi maydon o'zi ishlatgan
+        (masalan "Kichik vazifa qo'shish" qatori faqat o'zini yopadi).
+        React hodisalari ham `document`da tinglanadi, shuning uchun
+        `stopPropagation` bu yerga yetib kelishni to'xtata olmaydi.
+      */
+      if (e.key === 'Escape' && engTepadagi === id && !e.defaultPrevented) yopRef.current()
     }
     document.addEventListener('keydown', klavisha)
 

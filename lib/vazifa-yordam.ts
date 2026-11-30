@@ -83,6 +83,26 @@ export function saralash(vazifalar: Task[]): Task[] {
 }
 
 /**
+ * Papka, loyiha va kichik vazifalar ro'yxati tartibi — QO'LDA
+ * belgilangan (`sort_order`, surib o'zgartiriladi).
+ *
+ * Bajarilganlar baribir oxirida. Hech qachon surilmagan ro'yxatda
+ * `sort_order` hammasida 0 bo'ladi — shunda avvalgidek muhimlik va
+ * qo'shilgan vaqt bo'yicha tartiblanadi, ya'ni bu o'zgarish eski
+ * foydalanuvchilarning ko'rinishini buzmaydi. Bir marta surilgach
+ * ro'yxat 0..n-1 deb raqamlanadi va odam qo'ygan tartib ustun bo'ladi.
+ */
+export function qolTartibi(vazifalar: Task[]): Task[] {
+  return [...vazifalar].sort(
+    (a, b) =>
+      Number(a.status === 'done') - Number(b.status === 'done') ||
+      a.sort_order - b.sort_order ||
+      a.priority - b.priority ||
+      a.created_at.localeCompare(b.created_at)
+  )
+}
+
+/**
  * Bir kunlik ro'yxat ("Bugun", "Kechki reja") uchun tartib: vaqti
  * qo'yilgan ishlar xronologik (ertaroq vaqt tepada), vaqtsizlari
  * ulardan keyin. Kechikkanlar aralash kunlardan iborat bo'lgani uchun

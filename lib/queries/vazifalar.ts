@@ -8,6 +8,7 @@ import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
 import { yangiId } from '@/lib/id'
 import { bugunISO, isoGa } from '@/lib/sana'
 import { rruleEskiga, vazifaningKeyingiSanasi } from '@/lib/takrorlanish'
+import { keyingiTartib, type TartibOzgarishi } from '@/lib/tartib'
 import { kalit } from './keys'
 import { useOutboxMutation } from './outbox-mutatsiya'
 import {
@@ -151,6 +152,29 @@ async function kelgusiSorovi(supabase: Mijoz, kunSoni: number): Promise<Task[]> 
   return (data ?? []) as Task[]
 }
 
+/**
+ * Foydalanuvchining BARCHA kichik vazifalari.
+ *
+ * Nega bitta umumiy so'rov: "Bugun", "Kelgusi" kabi ro'yxatlar sana
+ * bo'yicha tanlaydi, kichik vazifada esa ko'pincha sana yo'q — ular
+ * ro'yxatga tushmaydi va ota-vazifa qatorida "0/3" belgisi ham,
+ * ochiladigan ro'yxat ham chiqmasdi. Har qator uchun alohida so'rov
+ * esa sahifada o'nlab so'rov degani. Kichik vazifalar soni odatda
+ * kichik, bittada olinadi va har qanday qator undan o'zinikini oladi.
+ */
+async function subtasklarSorovi(supabase: Mijoz): Promise<Task[]> {
+  const { data, error } = await supabase
+    .from('tasks')
+    .select(USTUNLAR)
+    .is('deleted_at', null)
+    .not('parent_id', 'is', null)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true })
+
+  if (error) throw error
+  return (data ?? []) as Task[]
+}
+
 async function ertangiSorovi(supabase: Mijoz): Promise<Task[]> {
   const ertaga = new Date()
   ertaga.setDate(ertaga.getDate() + 1)
@@ -217,6 +241,16 @@ export function useKelgusiVazifalar(kunSoni = 30) {
   })
 }
 
+/** Barcha kichik vazifalar — qator o'z ota-vazifasinikini shundan oladi */
+export function useBarchaSubtasklar() {
+  const supabase = useSupabase()
+
+  return useQuery({
+    queryKey: kalit.subtasklar(),
+    queryFn: () => subtasklarSorovi(supabase),
+  })
+}
+
 /** Kechki reja: ertangi kunga rejalashtirilgan, hali bajarilmagan vazifalar */
 export function useErtangiVazifalar() {
   const supabase = useSupabase()
@@ -243,6 +277,7 @@ export function useAsosiyRoyxatlarniOldindanYuklash() {
       qc.prefetchQuery({ queryKey: kalit.bugungi(), queryFn: () => bugungiSorovi(supabase) })
       qc.prefetchQuery({ queryKey: kalit.jarayondagi(), queryFn: () => jarayondagiSorovi(supabase) })
       qc.prefetchQuery({ queryKey: kalit.kelgusi(), queryFn: () => kelgusiSorovi(supabase, 30) })
+      qc.prefetchQuery({ queryKey: kalit.subtasklar(), queryFn: () => subtasklarSorovi(supabase) })
     }, 150)
 
     return () => clearTimeout(vaqt)
@@ -400,12 +435,31 @@ function royxatlarniKochir(qc: QueryClient, eski: Task | undefined, yangi: Task)
 
 export type { YangiVazifa }
 
+/**
+ * Yangi vazifaning qardoshlari (bir ro'yxatda turadiganlari) keshdan:
+ * kichik vazifa — o'sha ota-vazifaning boshqa kichik vazifalari;
+ * oddiy vazifa — o'sha papka va bo'limdagi ota-vazifalar.
+ * Kesh yuklanmagan bo'lsa — `undefined`.
+ */
+function qardoshlar(qc: QueryClient, yangi: YangiVazifa): Task[] | undefined {
+  if (yangi.parent_id) {
+    return qc
+      .getQueryData<Task[]>(kalit.subtasklar())
+      ?.filter((v) => v.parent_id === yangi.parent_id)
+  }
+  return qc
+    .getQueryData<Task[]>(kalit.papkaVazifalari(yangi.folder_id))
+    ?.filter(
+      (v) => v.parent_id === null && v.section_id === (yangi.section_id ?? null)
+    )
+}
+
 export function useVazifaYaratish() {
   const supabase = useSupabase()
   const qc = useQueryClient()
   const { id: userId } = useFoydalanuvchi()
 
-  return useOutboxMutation({
+  const mutatsiya = useOutboxMutation({
     mutationKey: MUTATSIYA.vazifaYaratish,
 
     onMutate: async (yangi: YangiVazifa) => {
@@ -436,7 +490,7 @@ export function useVazifaYaratish() {
         // Eski ustun serverda `rrule` dan hisoblanadi; keshdagi
         // qator ham shunga mos bo'lsin
         recurrence: rruleEskiga(yangi.rrule ?? null) as Task['recurrence'],
-        sort_order: 9999,
+        sort_order: yangi.sort_order ?? 0,
         started_at: holat === 'in_progress' ? hozir : null,
         completed_at: null,
         // Faqat takrorlanuvchi vazifa bajarilganda to'ladi
@@ -452,6 +506,11 @@ export function useVazifaYaratish() {
         kalit.papkaVazifalari(yangi.folder_id),
         (eski) => (eski ? [...eski, vaqtinchalik] : eski)
       )
+      if (vaqtinchalik.parent_id) {
+        qc.setQueryData<Task[]>(kalit.subtasklar(), (eski) =>
+          eski ? [...eski, vaqtinchalik] : eski
+        )
+      }
       if (vaqtinchalik.due_date && vaqtinchalik.due_date <= bugunISO()) {
         qc.setQueryData<Task[]>(kalit.bugungi(), (eski) =>
           eski ? [...eski, vaqtinchalik] : eski
@@ -471,6 +530,60 @@ export function useVazifaYaratish() {
 
     onError: (_xato, _yangi, context) => keshniTikla(qc, context?.nusxa),
     onSettled: () => vazifalarniYangilash(qc),
+  })
+
+  /*
+    `sort_order` chaqiruvchidan emas, shu yerda — keshdan to'ldiriladi.
+    U `onMutate` da emas, YUBORILADIGAN argumentga yozilishi shart:
+    offline navbatdagi yozuv serverga aynan shu argument bilan boradi.
+  */
+  const tartibBilan = (yangi: YangiVazifa): YangiVazifa =>
+    yangi.sort_order !== undefined
+      ? yangi
+      : { ...yangi, sort_order: keyingiTartib(qardoshlar(qc, yangi)) }
+
+  return {
+    ...mutatsiya,
+    mutate: ((yangi, opts) =>
+      mutatsiya.mutate(tartibBilan(yangi), opts)) as typeof mutatsiya.mutate,
+    mutateAsync: ((yangi, opts) =>
+      mutatsiya.mutateAsync(tartibBilan(yangi), opts)) as typeof mutatsiya.mutateAsync,
+  }
+}
+
+/**
+ * Surib tartiblash. Chaqiruvchi ro'yxatning yangi tartibidan
+ * `tartibOzgarishlari()` bilan faqat o'zgargan qatorlarni beradi.
+ * Kesh darhol yangilanadi — element qo'yib yuborilgan joyida qoladi,
+ * server javobini kutmaydi (internetsiz ham).
+ */
+export function useVazifalarniTartiblash() {
+  const qc = useQueryClient()
+
+  return useOutboxMutation({
+    mutationKey: MUTATSIYA.vazifaTartibi,
+
+    onMutate: async (ozgarishlar: TartibOzgarishi[]) => {
+      await qc.cancelQueries({ queryKey: kalit.vazifalar })
+      const nusxa = keshNusxasi(qc)
+      const yangi = new Map(ozgarishlar.map((o) => [o.id, o.sort_order]))
+      qc.setQueriesData<Task[]>({ queryKey: kalit.vazifalar }, (eski) =>
+        royxatmi(eski)
+          ? eski.map((v) =>
+              yangi.has(v.id) ? { ...v, sort_order: yangi.get(v.id)! } : v
+            )
+          : eski
+      )
+      return { nusxa }
+    },
+
+    onError: (_xato, _o, context) => keshniTikla(qc, context?.nusxa),
+    // Faqat oxirgi surish tugaganda (izoh: mutatsiya-sozlamalari.ts)
+    onSettled: () => {
+      if (qc.isMutating({ mutationKey: [...MUTATSIYA.vazifaTartibi] }) <= 1) {
+        vazifalarniYangilash(qc)
+      }
+    },
   })
 }
 
@@ -621,6 +734,22 @@ export function useVazifaHolati() {
           !royxatmi(eski) ? eski : eski.map((v) =>
             v.parent_id === id && v.status !== 'done'
               ? { ...v, status: 'done', progress: 100, completed_at: hozir }
+              : v
+          )
+        )
+      }
+
+      /*
+        Takrorlanuvchi ota-vazifa bajarilganda server uning kichik
+        vazifalarini yangi takrorlanish uchun QAYTA OCHADI
+        (`complete_task`). Keshda ham shunday — aks holda internetsiz
+        bajarilganda kichik vazifalar "bajarilgan" bo'lib qolardi.
+      */
+      if (harakat === 'bajarish' && keyingiSana) {
+        qc.setQueriesData<Task[]>({ queryKey: kalit.vazifalar }, (eski) =>
+          !royxatmi(eski) ? eski : eski.map((v) =>
+            v.parent_id === id && v.status !== 'planned'
+              ? { ...v, status: 'planned', progress: 0, completed_at: null, started_at: null }
               : v
           )
         )
