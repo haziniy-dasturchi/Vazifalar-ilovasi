@@ -360,7 +360,12 @@ export function PapkaKorinishi() {
         </span>
       }
       harakat={
-        papka && (
+        /*
+          Loyihalar papkasi tizimniki: nomi, izohi, arxivlash va o'chirish
+          yo'q (u o'zini yuqoridagi tanishtiruv kartasi bilan izohlaydi) —
+          menyuda biror amal qolmaydi, shuning uchun tugmaning o'zi ham yo'q.
+        */
+        papka && !papka.is_projects && (
           <div className="relative">
             <button
               type="button"
@@ -441,7 +446,7 @@ export function PapkaKorinishi() {
           onBolimTartib={bolimlarniTartibla}
         >
           {/* Papka izohi — Todoist'dagidek nom ostida */}
-          {papka?.izoh?.trim() && (
+          {!loyihalarmi && papka?.izoh?.trim() && (
             <p className="-mt-3 mb-5 px-1 text-sm leading-relaxed break-words whitespace-pre-line text-text-muted md:text-base">
               <HavolaliMatn matn={papka.izoh.trim()} />
             </p>
