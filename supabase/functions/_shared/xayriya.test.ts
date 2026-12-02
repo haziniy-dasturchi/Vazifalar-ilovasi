@@ -120,6 +120,15 @@ describe('paymeSorovi', () => {
   it('CheckPerformTransaction: to‘g‘ri xayriyaga ruxsat beradi', async () => {
     const j = await chaqir('CheckPerformTransaction', { amount: 2_500_000, account: hisob })
     expect(j).toMatchObject({ result: { allow: true } })
+    // Fiskal chek: bitta pozitsiya, narx = to'lov summasi
+    expect(j).toMatchObject({
+      result: {
+        detail: {
+          receipt_type: 0,
+          items: [{ price: 2_500_000, count: 1, code: '10305008002000000', package_code: '1514295', vat_percent: 0 }],
+        },
+      },
+    })
   })
 
   it('CheckPerformTransaction: summa va ID xatolari', async () => {

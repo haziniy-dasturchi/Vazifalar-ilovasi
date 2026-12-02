@@ -34,6 +34,35 @@ const ESKI_HISOB_MAYDONI = 'xayriya_id'
 export const PAYME_ENG_KAM_TIYIN = 1_000 * 100
 export const PAYME_ENG_KOP_TIYIN = 10_000_000 * 100
 
+/**
+ * Fiskal chek (Payme fiskalizatsiyasi) — `CheckPerformTransaction` javobidagi `detail`.
+ * МХИК tasnif.soliq.uz'dan: "Учинчи шахсларга дастурий таъминотдан фойдаланиш
+ * имкониятини бериш хизматлари", o'lchov birligi "хизмат (сўм)".
+ * ЧП QQS to'lovchisi emas — 0%.
+ */
+export const PAYME_CHEK = {
+  nomi: "Samara ilovasini qo'llab-quvvatlash",
+  ikpu: '10305008002000000',
+  qadoqKodi: '1514295',
+  qqsFoizi: 0,
+} as const
+
+function chekTafsiloti(summaTiyin: number) {
+  return {
+    receipt_type: 0,
+    items: [
+      {
+        title: PAYME_CHEK.nomi,
+        price: summaTiyin,
+        count: 1,
+        code: PAYME_CHEK.ikpu,
+        package_code: PAYME_CHEK.qadoqKodi,
+        vat_percent: PAYME_CHEK.qqsFoizi,
+      },
+    ],
+  }
+}
+
 /** Ochilgan, lekin yakunlanmagan tranzaksiya 12 soatdan keyin eskiradi */
 export const PAYME_MUDDAT_MS = 12 * 60 * 60 * 1000
 
@@ -188,7 +217,7 @@ const USULLAR: Record<
 > = {
   async CheckPerformTransaction(ombor, p) {
     await xayriyaniTekshir(ombor, p)
-    return { allow: true }
+    return { allow: true, detail: chekTafsiloti(p.amount as number) }
   },
 
   async CreateTransaction(ombor, p, hozir) {
