@@ -35,6 +35,7 @@ export function PapkaOynasi({
   const [nom, setNom] = useState(papka?.name ?? '')
   const [rang, setRang] = useState(papka?.color ?? PAPKA_RANGLARI[2].hex)
   const [ikonka, setIkonka] = useState(papka?.icon ?? 'papka')
+  const [izoh, setIzoh] = useState(papka?.izoh ?? '')
 
   const bajarilmoqda = yaratish.isPending || yangilash.isPending
   const nomToliq = nom.trim().length > 0
@@ -48,7 +49,8 @@ export function PapkaOynasi({
   async function saqla() {
     if (!nomToliq || bajarilmoqda) return
 
-    const maydonlar = { name: nom.trim(), color: rang, icon: ikonka }
+    // Bo'sh izoh bazada NULL — "bor, lekin bo'sh" holati kerak emas
+    const maydonlar = { name: nom.trim(), color: rang, icon: ikonka, izoh: izoh.trim() || null }
 
     if (papka) {
       yangilash.mutate({ id: papka.id, ...maydonlar })
@@ -131,6 +133,21 @@ export function PapkaOynasi({
               className="min-h-touch flex-1 bg-transparent py-3 text-base text-text-strong outline-none placeholder:text-text-faint"
             />
           </div>
+        </label>
+
+        {/* Izoh — Todoist'dagidek: papka sahifasida nom ostida ko'rinadi */}
+        <label className="mt-5 block">
+          <span className="mb-2 block text-sm font-medium text-text-muted">
+            {t('papka.izoh')}
+          </span>
+          <textarea
+            value={izoh}
+            onChange={(e) => setIzoh(e.target.value)}
+            placeholder={t('papka.izohJoy')}
+            maxLength={2000}
+            rows={2}
+            className="block w-full resize-y rounded-xl border border-border-control bg-surface px-4 py-3 text-base leading-relaxed text-text-strong outline-none placeholder:text-text-faint focus:border-brand-onsoft"
+          />
         </label>
 
         <fieldset className="mt-5">

@@ -324,10 +324,36 @@ function keshdaYangila(qc: QueryClient, id: string, ozgarish: Partial<Task>) {
   )
 }
 
-/** Keshdagi barcha ro'yxatlardan vazifani (va uning subtasklarini) olib tashlash */
+/**
+ * Vazifaning barcha darajadagi avlodlari (bolasi, nevarasi ...) — keshdagi
+ * barcha ro'yxatlardan. Kichik vazifalar 4 darajagacha ichma-ich bo'ladi.
+ */
+function avlodIdlari(qc: QueryClient, id: string): Set<string> {
+  const bolalari = new Map<string, string[]>()
+  for (const [, royxat] of qc.getQueriesData<Task[]>({ queryKey: kalit.vazifalar })) {
+    if (!royxatmi(royxat)) continue
+    for (const v of royxat) {
+      if (!v.parent_id) continue
+      const r = bolalari.get(v.parent_id)
+      if (r) { if (!r.includes(v.id)) r.push(v.id) } else bolalari.set(v.parent_id, [v.id])
+    }
+  }
+  const natija = new Set<string>()
+  const navbat = [...(bolalari.get(id) ?? [])]
+  while (navbat.length > 0) {
+    const v = navbat.pop()!
+    if (natija.has(v)) continue
+    natija.add(v)
+    navbat.push(...(bolalari.get(v) ?? []))
+  }
+  return natija
+}
+
+/** Keshdagi barcha ro'yxatlardan vazifani (va uning barcha avlodini) olib tashlash */
 function keshdanOlib(qc: QueryClient, id: string) {
+  const avlod = avlodIdlari(qc, id)
   qc.setQueriesData<Task[]>({ queryKey: kalit.vazifalar }, (eski) =>
-    royxatmi(eski) ? eski.filter((v) => v.id !== id && v.parent_id !== id) : eski
+    royxatmi(eski) ? eski.filter((v) => v.id !== id && !avlod.has(v.id)) : eski
   )
 }
 
@@ -768,10 +794,13 @@ export function useVazifaHolati() {
       keshdaYangila(qc, id, ozgarish)
       if (eskiVazifa) royxatlarniKochir(qc, eskiVazifa, { ...eskiVazifa, ...ozgarish })
 
+      // Barcha darajadagi kichik vazifalar (server ham shunday qiladi)
+      const avlod = harakat === 'bajarish' ? avlodIdlari(qc, id) : new Set<string>()
+
       if (harakat === 'bajarish' && subtasklarBilan && !keyingiSana) {
         qc.setQueriesData<Task[]>({ queryKey: kalit.vazifalar }, (eski) =>
           !royxatmi(eski) ? eski : eski.map((v) =>
-            v.parent_id === id && v.status !== 'done'
+            avlod.has(v.id) && v.status !== 'done'
               ? { ...v, status: 'done', progress: 100, completed_at: hozir }
               : v
           )
@@ -787,7 +816,7 @@ export function useVazifaHolati() {
       if (harakat === 'bajarish' && keyingiSana) {
         qc.setQueriesData<Task[]>({ queryKey: kalit.vazifalar }, (eski) =>
           !royxatmi(eski) ? eski : eski.map((v) =>
-            v.parent_id === id && v.status !== 'planned'
+            avlod.has(v.id) && v.status !== 'planned'
               ? { ...v, status: 'planned', progress: 0, completed_at: null, started_at: null }
               : v
           )

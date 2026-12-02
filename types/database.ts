@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           icon: string | null
           id: string
+          izoh: string | null
           is_archived: boolean
           is_inbox: boolean
           is_projects: boolean
@@ -33,6 +34,7 @@ export type Database = {
           created_at?: string
           icon?: string | null
           id?: string
+          izoh?: string | null
           is_archived?: boolean
           is_inbox?: boolean
           is_projects?: boolean
@@ -46,6 +48,7 @@ export type Database = {
           created_at?: string
           icon?: string | null
           id?: string
+          izoh?: string | null
           is_archived?: boolean
           is_inbox?: boolean
           is_projects?: boolean
@@ -222,6 +225,8 @@ export type Database = {
           created_at: string
           folder_id: string
           id: string
+          havola: string | null
+          izoh: string | null
           is_collapsed: boolean
           name: string
           sort_order: number
@@ -231,6 +236,8 @@ export type Database = {
           created_at?: string
           folder_id: string
           id?: string
+          havola?: string | null
+          izoh?: string | null
           is_collapsed?: boolean
           name: string
           sort_order?: number
@@ -240,6 +247,8 @@ export type Database = {
           created_at?: string
           folder_id?: string
           id?: string
+          havola?: string | null
+          izoh?: string | null
           is_collapsed?: boolean
           name?: string
           sort_order?: number

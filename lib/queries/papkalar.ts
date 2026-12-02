@@ -63,6 +63,7 @@ export function usePapkaYaratish() {
         name: yangi.name,
         color: yangi.color,
         icon: yangi.icon,
+        izoh: yangi.izoh ?? null,
         sort_order: 999,
         is_inbox: false,
         is_projects: false,
@@ -85,7 +86,9 @@ export function usePapkaYaratish() {
   })
 }
 
-type PapkaOzgarishi = Partial<Pick<Folder, 'name' | 'color' | 'icon' | 'is_archived' | 'sort_order'>>
+type PapkaOzgarishi = Partial<
+  Pick<Folder, 'name' | 'color' | 'icon' | 'izoh' | 'is_archived' | 'sort_order'>
+>
 
 export function usePapkaYangilash() {
   const supabase = useSupabase()

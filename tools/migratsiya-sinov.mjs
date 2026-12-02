@@ -782,6 +782,57 @@ await sifatida(C, 'jamoadosh@sinov.uz', `delete from public.topshiriq_reaksiyala
 belgi("faqat o'zinikini o'chiradi", (await db.query(
   `select count(*)::int n from public.topshiriq_reaksiyalari where izoh_id = '${rIzoh}'`)).rows[0].n === 1)
 
+
+// ---------------------------------------------------------------
+// 2-dekabr: ichma-ich kichik vazifalar, izohlar, xayriya izohi
+// ---------------------------------------------------------------
+console.log('\n== Ichma-ich kichik vazifalar ==')
+const N = '00000000-0000-4000-8000-0000000000aa'
+await db.exec(`insert into auth.users (id, email) values ('${N}', 'ichma@sinov.uz') on conflict do nothing;`)
+const NF = (await db.query(`insert into public.folders (user_id, name, color) values ('${N}', 'Ichma', '#112233') returning id`)).rows[0].id
+const NS = (await db.query(`insert into public.sections (user_id, folder_id, name) values ('${N}', '${NF}', 'Bo''lim') returning id`)).rows[0].id
+const NS2 = (await db.query(`insert into public.sections (user_id, folder_id, name) values ('${N}', '${NF}', 'Ikkinchi') returning id`)).rows[0].id
+const qosh = async (nom, ota) => (await db.query(
+  `insert into public.tasks (user_id, folder_id, section_id, parent_id, title)
+   values ('${N}', '${NF}', ${ota ? 'null' : `'${NS}'`}, ${ota ? `'${ota}'` : 'null'}, '${nom}') returning id`)).rows[0].id
+const d1 = await qosh('1-daraja')
+const d2 = await qosh('2-daraja', d1)
+const d3 = await qosh('3-daraja', d2)
+const d4 = await qosh('4-daraja', d3)
+const d5 = await qosh('5-daraja', d4)
+belgi("5 darajagacha qo'shiladi", Boolean(d5))
+belgi("kichik vazifa ota bo'limini oladi", (await db.query(`select section_id from public.tasks where id = '${d5}'`)).rows[0].section_id === NS)
+let olti = false
+try { await qosh('6-daraja', d5) } catch { olti = true }
+belgi("6-daraja rad etiladi", olti)
+let aylana = false
+try { await db.exec(`update public.tasks set parent_id = '${d4}' where id = '${d2}'`) } catch { aylana = true }
+belgi("aylana (o'z avlodiga ko'chirish) rad etiladi", aylana)
+await db.exec(`update public.tasks set section_id = '${NS2}' where id = '${d1}'`)
+belgi("ota boshqa bo'limga ko'chsa, barcha avlod ko'chadi",
+  (await db.query(`select count(*)::int n from public.tasks where id in ('${d2}','${d3}','${d4}','${d5}') and section_id = '${NS2}'`)).rows[0].n === 4)
+await sifatida(N, 'ichma@sinov.uz', `select public.complete_task('${d1}', true)`)
+belgi("ota bajarilsa barcha darajadagi kichik vazifalar bajariladi",
+  (await db.query(`select count(*)::int n from public.tasks where id in ('${d2}','${d3}','${d4}','${d5}') and status = 'done'`)).rows[0].n === 4)
+const e1 = await qosh("O‘chiriladigan")
+const e2 = await qosh('bola', e1)
+const e3 = await qosh('nevara', e2)
+await sifatida(N, 'ichma@sinov.uz', `update public.tasks set deleted_at = now() where id = '${e1}'`)
+belgi("yumshoq o'chirish barcha avlodga tarqaladi",
+  (await db.query(`select count(*)::int n from public.tasks where id in ('${e2}','${e3}') and deleted_at is not null`)).rows[0].n === 2)
+belgi("papka izohi saqlanadi", await (async () => { await db.exec(`update public.folders set izoh = 'Ish haqida' where id = '${NF}'`); return true })())
+let yomonHavola = false
+try { await db.exec(`update public.sections set havola = 'javascript:alert(1)' where id = '${NS}'`) } catch { yomonHavola = true }
+belgi("loyiha havolasi faqat http(s)", yomonHavola)
+await db.exec(`update public.sections set havola = 'https://t.me/haziniyilmmaskani' where id = '${NS}'`)
+belgi("to'g'ri havola qabul qilinadi", true)
+await db.exec(`select set_config('request.jwt.claims', '{"sub":"${N}","role":"authenticated"}', false);`)
+const xId = (await db.query(`select public.xayriya_yarat(5000, 'payme', '  Zo''r ilova  ', true) as id`))
+const xr = (await db.query(`select izoh, etirof, summa_tiyin from public.xayriyalar order by created_at desc limit 1`)).rows[0]
+belgi("xayriya izohi va e'tirof saqlanadi", xr.izoh === "Zo'r ilova" && xr.etirof === true && Number(xr.summa_tiyin) === 500000)
+const ikkiArg = (await db.query(`select public.xayriya_yarat(10000, 'payme') as id`)).rows[0].id
+belgi("eski (2 argumentli) chaqiruv ishlaydi", Boolean(ikkiArg))
+
 await db.close()
 console.log(xato === 0 ? '\nHAMMASI JOYIDA' : `\n${xato} ta muammo`)
 process.exit(xato === 0 ? 0 : 1)

@@ -75,13 +75,13 @@ const SurishKonteksti = createContext<SurishHolati | null>(null)
  */
 let oxirgiSurishVaqti = -Infinity
 
-function surishTugadi() {
+export function surishTugadi() {
   oxirgiSurishVaqti = performance.now()
   document.documentElement.classList.remove('surish-davom')
 }
 
 /** Surish davomida kursor hamma joyda "musht" (globals.css) */
-function surishBoshlandi() {
+export function surishBoshlandi() {
   document.documentElement.classList.add('surish-davom')
 }
 
@@ -95,6 +95,15 @@ function surishdanKeyingiBosishniTos(e: React.MouseEvent) {
 /** Element suriladigan ro'yxat ichidami — bo'lsa, uning holati */
 export function useSurilma(): SurishHolati | null {
   return useContext(SurishKonteksti)
+}
+
+/** Barcha surish ro'yxatlari uchun bir xil sensorlar (sichqoncha, barmoq, klaviatura) */
+export function useSurishSensorlari() {
+  return useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
 }
 
 export function SurilmaRoyxat<T extends { id: string }>({
@@ -114,11 +123,7 @@ export function SurilmaRoyxat<T extends { id: string }>({
   children: ReactNode
 }) {
   const t = useT()
-  const sensorlar = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  )
+  const sensorlar = useSurishSensorlari()
 
   const idlar = useMemo(() => elementlar.map((e) => e.id), [elementlar])
 
@@ -176,7 +181,16 @@ export function SurilmaRoyxat<T extends { id: string }>({
 }
 
 /** Ro'yxatdagi bitta element — ichidagi komponent `useSurilma()` bilan ulanadi */
-export function SurilmaElement({ id, children }: { id: string; children: ReactNode }) {
+export function SurilmaElement({
+  id,
+  data,
+  children,
+}: {
+  id: string
+  /** Bir nechta tur bitta ro'yxatda (masalan bo'lim va vazifa) — ajratish uchun */
+  data?: Record<string, unknown>
+  children: ReactNode
+}) {
   const {
     setNodeRef,
     setActivatorNodeRef,
@@ -185,7 +199,7 @@ export function SurilmaElement({ id, children }: { id: string; children: ReactNo
     transform,
     transition,
     isDragging,
-  } = useSortable({ id })
+  } = useSortable({ id, data })
 
   const holat = useMemo<SurishHolati>(
     () => ({

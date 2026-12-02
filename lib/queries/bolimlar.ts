@@ -110,6 +110,8 @@ export function useBolimYaratish(papkaId: string) {
         user_id: userId,
         folder_id: yangi.folder_id,
         name: yangi.name.trim(),
+        izoh: yangi.izoh ?? null,
+        havola: yangi.havola ?? null,
         sort_order: 999,
         is_collapsed: false,
         created_at: new Date().toISOString(),

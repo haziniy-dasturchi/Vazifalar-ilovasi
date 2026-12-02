@@ -5,6 +5,7 @@ import { CircleCheck, Gift, Loader2 } from 'lucide-react'
 import { useToast } from '@/components/ui/toast'
 import { useSupabase } from '@/lib/supabase/use-supabase'
 import {
+  IZOH_ENG_KOP,
   ENG_KAM_SUMMA,
   ENG_KOP_SUMMA,
   TAYYOR_SUMMALAR,
@@ -23,7 +24,10 @@ import {
 type XomNatija<T> = PromiseLike<{ data: T | null; error: { message: string } | null }>
 function xom(supabase: ReturnType<typeof useSupabase>) {
   return supabase as unknown as {
-    rpc: (n: 'xayriya_yarat', a: { p_summa_som: number; p_tizim: TolovTizimi }) => XomNatija<string>
+    rpc: (
+      n: 'xayriya_yarat',
+      a: { p_summa_som: number; p_tizim: TolovTizimi; p_izoh: string | null; p_etirof: boolean }
+    ) => XomNatija<string>
     from: (t: 'xayriyalar') => {
       select: (q: 'holat') => {
         order: (u: 'created_at', s: { ascending: boolean }) => {
@@ -54,6 +58,8 @@ export function XayriyaBolimi() {
 
   const [summa, setSumma] = useState<number>(TAYYOR_SUMMALAR[1])
   const [boshqa, setBoshqa] = useState('')
+  const [izoh, setIzoh] = useState('')
+  const [etirof, setEtirof] = useState(false)
   const [yuborilmoqda, setYuborilmoqda] = useState<TolovTizimi | null>(null)
   const [natija, setNatija] = useState<'tekshirilmoqda' | 'tolandi' | 'kutilmoqda' | null>(null)
 
@@ -97,6 +103,8 @@ export function XayriyaBolimi() {
       const { data: id, error } = await xom(supabase).rpc('xayriya_yarat', {
         p_summa_som: tanlangan,
         p_tizim: tizim,
+        p_izoh: izoh.trim() || null,
+        p_etirof: etirof,
       })
       if (error || typeof id !== 'string') throw error ?? new Error('ID qaytmadi')
 
@@ -145,7 +153,7 @@ export function XayriyaBolimi() {
         Summani tanlang — to‘lov bir teginishda.
       </p>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
         {TAYYOR_SUMMALAR.map((s) => {
           const faol = !boshqa && summa === s
           return (
@@ -185,6 +193,38 @@ export function XayriyaBolimi() {
           {sonFormat(ENG_KAM_SUMMA)} dan {sonFormat(ENG_KOP_SUMMA)} so‘mgacha
         </p>
       )}
+
+      {/*
+        Izoh — ixtiyoriy. To'lov tasdiqlangach Samara jamoasining fikrlar
+        guruhiga boradi. Ism kanalda faqat odam rozi bo'lsa tilga olinadi.
+      */}
+      <label className="mt-4 block">
+        <span className="text-sm font-medium text-text-strong">
+          Nima uchun Samara’ni qo‘llab-quvvatlayapsiz?
+        </span>
+        <span className="ml-1 text-xs text-text-faint">(ixtiyoriy)</span>
+        <textarea
+          value={izoh}
+          onChange={(e) => setIzoh(e.target.value.slice(0, IZOH_ENG_KOP))}
+          rows={3}
+          maxLength={IZOH_ENG_KOP}
+          placeholder="Masalan: ilova kunimni tartibga solishga yordam berdi"
+          className="mt-1.5 block w-full resize-none rounded-xl border border-border-subtle bg-transparent px-3 py-2.5 text-sm text-text-strong outline-none placeholder:text-text-faint focus:border-brand-primary"
+        />
+      </label>
+
+      <label className="mt-2 flex cursor-pointer items-start gap-2.5 text-sm text-text-muted">
+        <input
+          type="checkbox"
+          checked={etirof}
+          onChange={(e) => setEtirof(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-[var(--brand-primary)]"
+        />
+        <span>
+          Ismimni Samara’ning Telegram kanalida minnatdorchilik bilan tilga
+          olishlariga roziman
+        </span>
+      </label>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {sozlama.payme && (

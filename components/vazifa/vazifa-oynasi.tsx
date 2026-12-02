@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { CornerDownRight, Trash2 } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
 import { KalitMaydon } from '@/components/vazifa/kalit-maydon'
@@ -12,7 +12,13 @@ import { useToast } from '@/components/ui/toast'
 import { useT } from '@/components/app/til-provayder'
 import { MuhimlikTanlagich } from '@/components/vazifa/muhimlik-tanlagich'
 import { FoizTanlagich } from '@/components/vazifa/foiz-tanlagich'
-import { KichikVazifalar, useKichikVazifalar } from '@/components/vazifa/kichik-vazifalar'
+import {
+  ENG_CHUQUR,
+  KichikVazifalar,
+  useKichikVazifalar,
+  useOtaVazifa,
+  useVazifaChuqurligi,
+} from '@/components/vazifa/kichik-vazifalar'
 import { VazifaQatori } from '@/components/vazifa/vazifa-qatori'
 import { useFaolPapkalar } from '@/lib/queries/papkalar'
 import { useBolimlar } from '@/lib/queries/bolimlar'
@@ -92,6 +98,8 @@ export function VazifaOynasi({
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
   const kichikVazifalar = useKichikVazifalar(vazifa?.id ?? '')
   const kichikBajarilgan = kichikVazifalar.filter((v) => v.status === 'done').length
+  const chuqurlik = useVazifaChuqurligi(vazifa)
+  const ota = useOtaVazifa(vazifa?.parent_id)
 
   /*
     Kalit so'zlar: nomga yozilgan "ertaga", "har 15", "p1" kabi
@@ -256,6 +264,15 @@ export function VazifaOynasi({
             saqla()
           }}
         >
+          {/* Kichik vazifa — qaysi vazifaning qismi ekani (Todoist'dagidek) */}
+          {ota && (
+            <p className="mb-2 flex min-w-0 items-center gap-1.5 text-sm text-text-muted">
+              <CornerDownRight className="size-4 shrink-0" aria-hidden />
+              <span className="sr-only">{t('kichik.ota')}:</span>
+              <span className="truncate">{ota.title}</span>
+            </p>
+          )}
+
           {/* Uzun nom to'liq ko'rinishi uchun o'suvchi maydon —
               bir qatorli <input> da matnning faqat boshi ko'rinardi */}
           <KalitMaydon
@@ -282,7 +299,7 @@ export function VazifaOynasi({
             iyerarxiya esa bir darajali). Har biri darhol saqlanadi —
             pastdagi "Saqlash"ni kutmaydi.
           */}
-          {tahrir && !subtaskmi && vazifa && (
+          {tahrir && vazifa && chuqurlik < ENG_CHUQUR && (
             <section className="mt-5" aria-label={t('kichik.sarlavha')}>
               <h3 className="mb-2 flex items-center gap-2 text-sm font-medium text-text-muted">
                 {t('kichik.sarlavha')}
@@ -296,6 +313,7 @@ export function VazifaOynasi({
                 ota={vazifa}
                 royxat={kichikVazifalar}
                 Qator={VazifaQatori}
+                chuqurlik={1}
                 oynada
               />
             </section>

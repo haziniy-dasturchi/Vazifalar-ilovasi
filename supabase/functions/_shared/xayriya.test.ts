@@ -27,6 +27,22 @@ function soxtaOmbor(boshlangich: Xayriya[]) {
       Object.assign(x, ozgarish)
       return { ...x }
     },
+    async tranzaksiyaQatori(hisob, maydonlar) {
+      if ([...yozuvlar.values()].some((y) => y.payme_tx_id && y.payme_tx_id === maydonlar.payme_tx_id)) {
+        return null
+      }
+      const yangiId = `00000000-0000-4000-8000-${String(yozuvlar.size).padStart(12, '0')}`
+      const x: Xayriya = {
+        ...xayriya({ id: yangiId, raqam: yozuvlar.size + 100 }),
+        tizim: hisob.tizim,
+        izoh: hisob.izoh,
+        etirof: hisob.etirof,
+        hisob_id: hisob.hisob_id ?? hisob.id,
+        ...maydonlar,
+      }
+      yozuvlar.set(yangiId, x)
+      return { ...x }
+    },
     async paymeDavrda(dan, gacha) {
       return [...yozuvlar.values()].filter(
         (x) => x.payme_tx_id && x.payme_time! >= dan && x.payme_time! <= gacha
@@ -56,6 +72,9 @@ function xayriya(qoshimcha: Partial<Xayriya> = {}): Xayriya {
     payme_reason: null,
     click_trans_id: null,
     click_paydoc_id: null,
+    hisob_id: null,
+    izoh: null,
+    etirof: false,
     ...qoshimcha,
   }
 }
@@ -103,12 +122,24 @@ describe('paymeSorovi', () => {
     expect(j).toMatchObject({ result: { allow: true } })
   })
 
-  it('CheckPerformTransaction: summa, ID va holat xatolari', async () => {
-    expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount: 100, account: hisob }))).toBe(-31001)
+  it('CheckPerformTransaction: summa va ID xatolari', async () => {
+    for (const amount of [0, -100, 150.5, '1000']) {
+      expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount, account: hisob }))).toBe(-31001)
+    }
     expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount: 2_500_000, account: { xayriya_id: ID2 } }))).toBe(-31050)
     expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount: 2_500_000, account: { xayriya_id: 'yomon' } }))).toBe(-31050)
+  })
+
+  it('jamg‘armali hisob: summa va holat bo‘yicha cheklov yo‘q', async () => {
+    // Boshqa summa (hisobdagidan farqli) — ruxsat
+    expect(await chaqir('CheckPerformTransaction', { amount: 100, account: hisob }))
+      .toMatchObject({ result: { allow: true } })
+    expect(await chaqir('CheckPerformTransaction', { amount: 99_000_000_00, account: hisob }))
+      .toMatchObject({ result: { allow: true } })
+    // Allaqachon to'langan hisobga ham yana to'lasa bo'ladi
     yozuvlar.get(ID)!.holat = 'tolandi'
-    expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount: 2_500_000, account: hisob }))).toBe(-31099)
+    expect(await chaqir('CheckPerformTransaction', { amount: 2_500_000, account: hisob }))
+      .toMatchObject({ result: { allow: true } })
   })
 
   it('Click xayriyasini Payme orqali to‘latmaydi', async () => {
@@ -137,11 +168,51 @@ describe('paymeSorovi', () => {
     })
   })
 
-  it('ikkinchi tranzaksiya band xayriyaga ochilmaydi', async () => {
+  it('jamg‘armali hisob: ikkinchi to‘lov alohida qator, o‘z summasi bilan', async () => {
+    yozuvlar.get(ID)!.izoh = 'Zo‘r ilova'
     await chaqir('CreateTransaction', { id: 'tx1', time: T, amount: 2_500_000, account: hisob })
-    const j = await chaqir('CreateTransaction', { id: 'tx2', time: T, amount: 2_500_000, account: hisob })
-    expect(xatoKodi(j)).toBe(-31099)
-    expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount: 2_500_000, account: hisob }))).toBe(-31099)
+    await chaqir('PerformTransaction', { id: 'tx1' }, T + 1)
+    const j = await chaqir('CreateTransaction', { id: 'tx2', time: T + 10, amount: 700_000, account: hisob })
+    expect(j).toMatchObject({ result: { state: 1 } })
+    const ikkinchi = [...yozuvlar.values()].find((x) => x.payme_tx_id === 'tx2')!
+    expect(ikkinchi).toMatchObject({ hisob_id: ID, summa_tiyin: 700_000, izoh: 'Zo‘r ilova', holat: 'kutilmoqda' })
+    expect(ikkinchi.id).not.toBe(ID)
+    // Birinchisi o'zgarmagan
+    expect(yozuvlar.get(ID)).toMatchObject({ payme_tx_id: 'tx1', holat: 'tolandi', summa_tiyin: 2_500_000 })
+
+    await chaqir('PerformTransaction', { id: 'tx2' }, T + 20)
+    expect(yozuvlar.get(ikkinchi.id)!.holat).toBe('tolandi')
+    // Takroriy Create ikkinchi qatorni qaytaradi, yangisini ochmaydi
+    const oldingiSon = yozuvlar.size
+    expect(await chaqir('CreateTransaction', { id: 'tx2', time: T + 10, amount: 700_000, account: hisob }))
+      .toMatchObject({ error: { code: -31008 } })
+    expect(yozuvlar.size).toBe(oldingiSon)
+
+    const davr = await chaqir('GetStatement', { from: T - 1, to: T + 100 })
+    expect(davr).toMatchObject({
+      result: { transactions: [{ id: 'tx1', account: hisob }, { id: 'tx2', account: hisob }] },
+    })
+  })
+
+  it('birinchi to‘lov hisob summasidan farq qilsa, haqiqiy summa yoziladi', async () => {
+    await chaqir('CreateTransaction', { id: 'tx1', time: T, amount: 1_000_000, account: hisob })
+    expect(yozuvlar.get(ID)!.summa_tiyin).toBe(1_000_000)
+  })
+
+  it('tolandi hodisasi faqat bir marta chaqiriladi', async () => {
+    const tolanganlar: string[] = []
+    const h = { tolandi: (x: Xayriya) => void tolanganlar.push(x.id) }
+    await paymeSorovi({ jsonrpc: '2.0', id: 1, method: 'CreateTransaction', params: { id: 'tx1', time: T, amount: 2_500_000, account: hisob } }, ombor, T, h)
+    await paymeSorovi({ jsonrpc: '2.0', id: 2, method: 'PerformTransaction', params: { id: 'tx1' } }, ombor, T + 1, h)
+    await paymeSorovi({ jsonrpc: '2.0', id: 3, method: 'PerformTransaction', params: { id: 'tx1' } }, ombor, T + 2, h)
+    expect(tolanganlar).toEqual([ID])
+  })
+
+  it('hodisa yiqilsa ham to‘lov tasdiqlanadi', async () => {
+    const h = { tolandi: () => { throw new Error('telegram yo‘q') } }
+    await paymeSorovi({ jsonrpc: '2.0', id: 1, method: 'CreateTransaction', params: { id: 'tx1', time: T, amount: 2_500_000, account: hisob } }, ombor, T, h)
+    const j = await paymeSorovi({ jsonrpc: '2.0', id: 2, method: 'PerformTransaction', params: { id: 'tx1' } }, ombor, T + 1, h)
+    expect(j).toMatchObject({ result: { state: 2 } })
   })
 
   it('12 soatdan keyin Perform qilinmaydi va bekor bo‘ladi', async () => {

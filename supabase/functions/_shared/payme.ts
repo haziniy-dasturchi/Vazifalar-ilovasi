@@ -14,7 +14,13 @@
  * Hujjat: https://developer.help.paycom.uz/metody-merchant-api/
  *
  * Qoidalar: javob HAR DOIM HTTP 200, xato `error` ichida qaytadi;
- * summa tiyinda; bitta xayriya — bitta Payme tranzaksiyasi.
+ * summa tiyinda.
+ *
+ * Hisob turi — JAMG'ARMALI (Payme talabi): bitta hisobga (`xayriya_id`)
+ * istalgan summada, istalgancha to'lov kelishi mumkin. Birinchi to'lov
+ * hisob qatorining o'ziga yoziladi, keyingilari — alohida qator bo'lib,
+ * `hisob_id` orqali birinchisiga bog'lanadi. Har bir Payme tranzaksiyasi
+ * baribir bitta qatorga to'g'ri keladi (`payme_tx_id` noyob).
  */
 
 import { uuidmi, type Xayriya, type XayriyaOmbori } from './xayriya-ombori.ts'
@@ -109,15 +115,21 @@ function hisobdanXayriyaId(p: Parametrlar): string {
   return id
 }
 
-/** Xayriyaga hozir to'lasa bo'ladimi — Check va Create uchun umumiy */
+/**
+ * Hisob mavjud va Payme'nikimi — Check va Create uchun umumiy.
+ *
+ * Summa hisobdagi bilan SOLISHTIRILMAYDI va hisob holati tekshirilmaydi:
+ * jamg'armali hisobga summa va to'lovlar soni bo'yicha cheklov
+ * qo'yilmasligi kerak (Payme talabi). Faqat musbat butun son bo'lsin.
+ */
 async function xayriyaniTekshir(ombor: XayriyaOmbori, p: Parametrlar): Promise<Xayriya> {
   const id = hisobdanXayriyaId(p)
-  if (!sonMi(p.amount)) throw new PaymeXato('summa')
+  if (!sonMi(p.amount) || !Number.isInteger(p.amount) || p.amount <= 0) {
+    throw new PaymeXato('summa')
+  }
 
   const x = await ombor.idBoyicha(id)
   if (!x || x.tizim !== 'payme') throw new PaymeXato('xayriyaYoq', PAYME_HISOB_MAYDONI)
-  if (x.summa_tiyin !== p.amount) throw new PaymeXato('summa')
-  if (x.holat !== 'kutilmoqda') throw new PaymeXato('xayriyaBand', PAYME_HISOB_MAYDONI)
   return x
 }
 
@@ -153,14 +165,17 @@ async function eskirganiniBekorQil(ombor: XayriyaOmbori, x: Xayriya, hozir: numb
   )
 }
 
+/** To'lov tasdiqlanganda (masalan, Telegram'ga xabar) — ixtiyoriy */
+export type PaymeHodisalari = {
+  tolandi?: (x: Xayriya) => void
+}
+
 const USULLAR: Record<
   string,
-  (ombor: XayriyaOmbori, p: Parametrlar, hozir: number) => Promise<unknown>
+  (ombor: XayriyaOmbori, p: Parametrlar, hozir: number, h: PaymeHodisalari) => Promise<unknown>
 > = {
   async CheckPerformTransaction(ombor, p) {
-    const x = await xayriyaniTekshir(ombor, p)
-    // Boshqa tranzaksiya ochiq turgan bo'lsa — ikkinchisiga yo'l yo'q
-    if (x.payme_tx_id) throw new PaymeXato('xayriyaBand', PAYME_HISOB_MAYDONI)
+    await xayriyaniTekshir(ombor, p)
     return { allow: true }
   },
 
@@ -184,21 +199,25 @@ const USULLAR: Record<
       }
     }
 
-    const x = await xayriyaniTekshir(ombor, p)
-    if (x.payme_tx_id) throw new PaymeXato('xayriyaBand', PAYME_HISOB_MAYDONI)
+    const hisob = await xayriyaniTekshir(ombor, p)
+    const tx = {
+      payme_tx_id: p.id,
+      payme_time: p.time,
+      payme_create_time: hozir,
+      payme_state: HOLAT.yaratildi,
+      summa_tiyin: p.amount as number,
+    }
 
-    const yangi = await ombor.yangila(
-      x.id,
-      {
-        payme_tx_id: p.id,
-        payme_time: p.time,
-        payme_create_time: hozir,
-        payme_state: HOLAT.yaratildi,
-      },
-      { payme_tx_id: null, holat: 'kutilmoqda' }
-    )
-    // Shu orada boshqa tranzaksiya egallab olgan
-    if (!yangi) throw new PaymeXato('xayriyaBand', PAYME_HISOB_MAYDONI)
+    // Birinchi to'lov — hisob qatorining o'ziga (hali tranzaksiyasi yo'q bo'lsa)
+    let yangi =
+      !hisob.payme_tx_id && hisob.holat === 'kutilmoqda'
+        ? await ombor.yangila(hisob.id, tx, { payme_tx_id: null, holat: 'kutilmoqda' })
+        : null
+    // Keyingilari (yoki birinchisini parallel so'rov egallagan bo'lsa) — yangi qator
+    if (!yangi) yangi = await ombor.tranzaksiyaQatori(hisob, { ...tx, holat: 'kutilmoqda' })
+    // Shu tranzaksiya parallel so'rovda allaqachon yozilgan
+    if (!yangi) yangi = await ombor.paymeTxBoyicha(p.id)
+    if (!yangi) throw new PaymeXato('bajarilmaydi')
 
     return {
       create_time: yangi.payme_create_time,
@@ -207,7 +226,7 @@ const USULLAR: Record<
     }
   },
 
-  async PerformTransaction(ombor, p, hozir) {
+  async PerformTransaction(ombor, p, hozir, h) {
     const x = await tranzaksiyaniOl(ombor, p)
 
     if (x.payme_state === HOLAT.bajarildi) {
@@ -230,6 +249,15 @@ const USULLAR: Record<
       },
       { payme_state: HOLAT.yaratildi }
     )
+    // Faqat birinchi marta (takroriy Perform emas). Xabar yuborish
+    // to'lov javobini kutdirmaydi va yiqilsa ham to'lovga ta'sir qilmaydi.
+    if (bajarildi && h.tolandi) {
+      try {
+        h.tolandi(bajarildi)
+      } catch (e) {
+        console.error('tolandi hodisasi', e)
+      }
+    }
     // Parallel so'rov ulgurgan — joriy holatni qayta o'qib javob beramiz
     const natija = bajarildi ?? (await ombor.paymeTxBoyicha(x.payme_tx_id!))
     if (!natija || natija.payme_state !== HOLAT.bajarildi) throw new PaymeXato('bajarilmaydi')
@@ -276,7 +304,7 @@ const USULLAR: Record<
         id: x.payme_tx_id,
         time: x.payme_time,
         amount: x.summa_tiyin,
-        account: { [PAYME_HISOB_MAYDONI]: x.id },
+        account: { [PAYME_HISOB_MAYDONI]: x.hisob_id ?? x.id },
         ...tranzaksiyaHolati(x),
       })),
     }
@@ -290,7 +318,8 @@ const USULLAR: Record<
 export async function paymeSorovi(
   tana: unknown,
   ombor: XayriyaOmbori,
-  hozir: number = Date.now()
+  hozir: number = Date.now(),
+  hodisalar: PaymeHodisalari = {}
 ): Promise<PaymeJavob> {
   const sorov = tana as { id?: JsonRpcId; method?: unknown; params?: unknown } | null
   const id = sorov && (typeof sorov.id === 'number' || typeof sorov.id === 'string') ? sorov.id : null
@@ -305,7 +334,7 @@ export async function paymeSorovi(
     sorov.params && typeof sorov.params === 'object' ? (sorov.params as Parametrlar) : {}
 
   try {
-    return { jsonrpc: '2.0', id, result: await usul(ombor, parametrlar, hozir) }
+    return { jsonrpc: '2.0', id, result: await usul(ombor, parametrlar, hozir, hodisalar) }
   } catch (e) {
     if (e instanceof PaymeXato) return xatoJavob(id, e.turi, e.maydon)
     throw e

@@ -84,3 +84,28 @@ export function havolalarniAjrat(matn: string): MatnBolagi[] {
 
   return natija
 }
+
+/**
+ * Loyihaga ulanadigan havolani odam qanday yozsa ham to'g'ri manzilga
+ * aylantiradi:
+ *   "@haziniyilmmaskani"     -> https://t.me/haziniyilmmaskani
+ *   "t.me/kanal", "sayt.uz"  -> https://...
+ *   "https://..."            -> o'zgarishsiz
+ * Bo'sh — `null` (havola yo'q). Tushunib bo'lmasa — `undefined`.
+ *
+ * Faqat http(s): "javascript:" kabi manzil bosilganda kod ishga
+ * tushishi mumkin edi (bazada ham shunday cheklov bor).
+ */
+export function havolaniTozala(kirish: string): string | null | undefined {
+  const s = kirish.trim()
+  if (!s) return null
+  if (/\s/.test(s) || s.length > 500) return undefined
+
+  const telegram = s.match(/^@([A-Za-z0-9_]{3,64})$/)
+  if (telegram) return `https://t.me/${telegram[1]}`
+
+  if (/^https?:\/\/[^\s]+\.[^\s]+/i.test(s)) return s
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return undefined
+  if (/^[^/\s]+\.[a-z]{2,}([/?#].*)?$/i.test(s)) return `https://${s}`
+  return undefined
+}

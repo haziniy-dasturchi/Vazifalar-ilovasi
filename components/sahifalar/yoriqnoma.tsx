@@ -148,8 +148,8 @@ const BOLIMLAR: Bolim[] = [
       { sarlavha: 'Takror', matn: 'Har kuni, har hafta, har oy yoki o‘zingiz tanlagan kunlar. Bajarilgach o‘zi keyingi sanaga o‘tadi.' },
       { sarlavha: 'Muhimlik', matn: 'P1 — eng muhim, P4 — oddiy. Doira chegarasi muhimlik rangida bo‘ladi.' },
       { sarlavha: 'Foiz', matn: 'Uzoq ishni foiz bilan davom ettiring: bugun 50%, ertaga qolgani. 100% — bajarildi.' },
-      { sarlavha: 'Kichik vazifalar', matn: 'Vazifani oching → «Kichik vazifa qo‘shish». Katta ishni qadamlarga bo‘ling — ro‘yxatda «1/3» ko‘rinadi, bossangiz ochiladi.' },
-      { sarlavha: 'Tartib', matn: 'Vazifa, loyiha yoki papkani ushlab, tepaga yoki pastga suring. Telefonda — biroz bosib turing, keyin suring.' },
+      { sarlavha: 'Kichik vazifalar', matn: 'Vazifani oching → «Kichik vazifa qo‘shish». Katta ishni qadamlarga bo‘ling, qadamni yana qadamlarga ham (4 darajagacha). Ro‘yxatda «1/3» ko‘rinadi, bossangiz ochiladi.' },
+      { sarlavha: 'Tartib', matn: 'Vazifa, loyiha yoki papkani ushlab, tepaga yoki pastga suring. Vazifani boshqa bo‘limga ham sudrab o‘tkazsa bo‘ladi. Telefonda — biroz bosib turing, keyin suring.' },
     ],
   },
   {
@@ -196,6 +196,7 @@ const BOLIMLAR: Bolim[] = [
     rasmIzoh: 'Loyihalar holat bo‘yicha uch guruhga bo‘linadi.',
     tafsilot: [
       { sarlavha: 'Qachon', matn: 'Boshi va oxiri bor katta ishlar uchun: «Sayt», «Imtihonga tayyorgarlik».' },
+      { sarlavha: 'Izoh va havola', matn: 'Loyiha menyusi → «Tahrirlash»: maqsadini yozing va havola ulang (@kanal yoki sayt). Kartada ↗ tugmasi bir bosishda ochadi.' },
     ],
   },
   {

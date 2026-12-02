@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   Archive,
+  ArrowUpRight,
   BarChart3,
   ChevronDown,
   CircleCheckBig,
@@ -35,19 +36,28 @@ import {
   useBolimlar,
   useBolimlarniTartiblash,
 } from '@/lib/queries/bolimlar'
-import { usePapkaVazifalari } from '@/lib/queries/vazifalar'
-import { TartibliVazifalar } from '@/components/vazifa/tartibli-vazifalar'
 import {
-  SurilmaElement,
-  SurilmaRoyxat,
-  SurishTutqichi,
-  useSurilma,
-} from '@/components/ui/surilma'
+  usePapkaVazifalari,
+  useVazifaYangilash,
+  useVazifalarniTartiblash,
+} from '@/lib/queries/vazifalar'
+import { SurishTutqichi, useSurilma } from '@/components/ui/surilma'
+import {
+  BOLIMSIZ,
+  BolimElementi,
+  BolimlarGuruhi,
+  PapkaSurish,
+  PapkaVazifaRoyxati,
+  useRoyxatJoyi,
+} from '@/components/papka/papka-surish'
+import { BolimOynasi } from '@/components/papka/bolim-oynasi'
+import { HavolaliMatn } from '@/components/ui/havolali-matn'
 import { guruhIchidaKochir, tartibOzgarishlari } from '@/lib/tartib'
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import {
   LOYIHA_HOLATLARI,
   loyihalarniGuruhla,
+  type Guruhlar,
   type LoyihaHolati,
 } from '@/lib/loyiha-guruhlari'
 import { iyerarxiya, qolTartibi, subtasklar } from '@/lib/vazifa-yordam'
@@ -87,6 +97,8 @@ export function PapkaKorinishi() {
   const ochirish = usePapkaOchirish()
   const bolimYaratish = useBolimYaratish(papkaId)
   const bolimTartibi = useBolimlarniTartiblash(papkaId)
+  const vazifaYangilash = useVazifaYangilash()
+  const vazifaTartibi = useVazifalarniTartiblash()
 
   const [menyuOchiq, setMenyuOchiq] = useState(false)
   useOrqagaYopish(menyuOchiq, () => setMenyuOchiq(false))
@@ -139,18 +151,77 @@ export function PapkaKorinishi() {
   const bolimBoyicha = (bolim: Section) =>
     qolTartibi(otalar.filter((v) => v.section_id === bolim.id))
 
-  /** Bo'lim/loyiha surilganda — butun ro'yxat zich qayta raqamlanadi */
-  function bolimlarniTartibla(yangiTartib: Section[]) {
-    const ozgarishlar = tartibOzgarishlari(yangiTartib)
-    if (ozgarishlar.length === 0) return
-    bolimTartibi.mutate(ozgarishlar, {
-      onError: () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' }),
-    })
-  }
-
   const Ikonka = papkaIkonkasi(papka?.icon ?? null, papka?.is_inbox)
   /** Loyihalar papkasida "bo'lim" aslida loyiha — nomlanishi boshqa */
   const loyihalarmi = Boolean(papka?.is_projects)
+
+  const xato = () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
+
+  /*
+    Surish uchun: har bir ro'yxatda KO'RINADIGAN (bajarilmagan) vazifalar.
+    Vazifa shu ro'yxatlar orasida — bo'limdan bo'limga — sudrab o'tkaziladi.
+  */
+  const royxatlar = new Map<string, Task[]>([
+    [BOLIMSIZ, bolimsiz],
+    ...(bolimlar ?? []).map(
+      (b) => [b.id, bolimBoyicha(b).filter((v) => v.status !== 'done')] as [string, Task[]]
+    ),
+  ])
+
+  /*
+    Loyihalar holat bo'yicha guruhlanadi (jarayonda/rejada/bajarilgan);
+    loyiha faqat o'z guruhi ichida suriladi. Oddiy papkada — bitta guruh.
+  */
+  const loyihaGuruhlari: Guruhlar<Section> | null = loyihalarmi
+    ? loyihalarniGuruhla(bolimlar ?? [], (b) => {
+        const v = bolimBoyicha(b)
+        return { jami: v.length, bajarilgan: v.filter((x) => x.status === 'done').length }
+      })
+    : null
+  const bolimGuruhlari = loyihaGuruhlari
+    ? LOYIHA_HOLATLARI.map((h) => loyihaGuruhlari[h].map((b) => b.id))
+    : [(bolimlar ?? []).map((b) => b.id)]
+  const bolimNomlari = new Map((bolimlar ?? []).map((b) => [b.id, b.name]))
+
+  /** Bo'lim/loyiha surilganda — butun ro'yxat zich qayta raqamlanadi */
+  function bolimlarniTartibla(guruh: string[]) {
+    const xarita = new Map((bolimlar ?? []).map((b) => [b.id, b]))
+    const yangiGuruh = guruh.map((id) => xarita.get(id)).filter((b): b is Section => Boolean(b))
+    const ozgarishlar = tartibOzgarishlari(guruhIchidaKochir(bolimlar ?? [], yangiGuruh))
+    if (ozgarishlar.length > 0) bolimTartibi.mutate(ozgarishlar, { onError: xato })
+  }
+
+  /**
+   * Vazifa qo'yildi. Boshqa bo'limga o'tgan bo'lsa — bo'limi va o'rni
+   * BITTA yozuvda (aks holda bir lahza eski o'rnida "sakrab" turardi),
+   * qolganlarning tartibi — alohida. Kichik vazifalar ota bilan birga
+   * ko'chadi (baza triggeri).
+   */
+  function vazifaJoyi(vazifa: Task, konteyner: string, tartib: Task[]) {
+    const bolimId = konteyner === BOLIMSIZ ? null : konteyner
+    const ozgarishlar = tartibOzgarishlari(tartib)
+    if ((vazifa.section_id ?? null) !== bolimId) {
+      vazifaYangilash.mutate(
+        {
+          id: vazifa.id,
+          mijozVaqti: new Date().toISOString(),
+          section_id: bolimId,
+          sort_order: tartib.findIndex((v) => v.id === vazifa.id),
+        },
+        { onError: xato }
+      )
+      const qolgan = ozgarishlar.filter((o) => o.id !== vazifa.id)
+      if (qolgan.length > 0) vazifaTartibi.mutate(qolgan, { onError: xato })
+      korsat({
+        matn: t('vazifa.kochirildi', {
+          joy: bolimId ? (bolimNomlari.get(bolimId) ?? '') : (papka?.name ?? ''),
+        }),
+        tone: 'muvaffaqiyat',
+      })
+    } else if (ozgarishlar.length > 0) {
+      vazifaTartibi.mutate(ozgarishlar, { onError: xato })
+    }
+  }
 
   function qator(v: Task) {
     return (
@@ -356,7 +427,21 @@ export function PapkaKorinishi() {
       ) : isError ? (
         <XatoHolati qayta={() => refetch()} />
       ) : (
-        <>
+        <PapkaSurish
+          royxatlar={royxatlar}
+          bolimGuruhlari={bolimGuruhlari}
+          bolimNomlari={bolimNomlari}
+          bolimsizgaRuxsat={!loyihalarmi}
+          onVazifaJoyi={vazifaJoyi}
+          onBolimTartib={bolimlarniTartibla}
+        >
+          {/* Papka izohi — Todoist'dagidek nom ostida */}
+          {papka?.izoh?.trim() && (
+            <p className="-mt-3 mb-5 px-1 text-sm leading-relaxed break-words whitespace-pre-line text-text-muted md:text-base">
+              <HavolaliMatn matn={papka.izoh.trim()} />
+            </p>
+          )}
+
           {/*
             Loyihalar papkasi nima uchun boshqacha ekanini bir marta
             tushuntiramiz. U hammada sukut bo'yicha turadi, lekin
@@ -397,13 +482,14 @@ export function PapkaKorinishi() {
               {yangiBolimBlok}
 
               {/* 2. Mavjud loyihalar — holati bo'yicha guruhlangan */}
-              <LoyihalarRoyxati
-                bolimlar={bolimlar ?? []}
-                papkaId={papkaId}
-                bolimVazifalari={bolimBoyicha}
-                qator={qator}
-                tartibla={bolimlarniTartibla}
-              />
+              {loyihaGuruhlari && (
+                <LoyihalarRoyxati
+                  guruhlar={loyihaGuruhlari}
+                  papkaId={papkaId}
+                  bolimVazifalari={bolimBoyicha}
+                  qator={qator}
+                />
+              )}
 
               {/*
                 3. Eski, loyihasiz qolib ketgan vazifalar — faqat
@@ -415,7 +501,7 @@ export function PapkaKorinishi() {
                   <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
                     {t('papka.loyihasiz')}
                   </h2>
-                  <TartibliVazifalar vazifalar={bolimsiz} qator={qator} tur="papka" />
+                  <PapkaVazifaRoyxati konteyner={BOLIMSIZ} qator={qator} />
                 </section>
               )}
 
@@ -429,13 +515,10 @@ export function PapkaKorinishi() {
             </>
           ) : (
             <>
-              {/* Bo'limga tegishli bo'lmagan vazifalar */}
-              <section className="mb-7">
-                {bolimsiz.length > 0 ? (
-                  <div className="mb-2">
-                    <TartibliVazifalar vazifalar={bolimsiz} qator={qator} tur="papka" />
-                  </div>
-                ) : (
+              {/* Bo'limga tegishli bo'lmagan vazifalar — bo'limdan bu yerga ham sudrasa bo'ladi */}
+              <RoyxatQobigi konteyner={BOLIMSIZ} className="mb-7">
+                <PapkaVazifaRoyxati konteyner={BOLIMSIZ} qator={qator} />
+                {bolimsiz.length === 0 && (
                   bolimlar?.length === 0 &&
                   /*
                     Papkada vazifa bor, lekin hammasi bajarilgan --
@@ -464,32 +547,28 @@ export function PapkaKorinishi() {
                   ))
                 )}
                 <InlineQoshish papkaId={papkaId} />
-              </section>
+              </RoyxatQobigi>
 
               {bolimlar && bolimlar.length > 0 && (
-                <SurilmaRoyxat
-                  elementlar={bolimlar}
-                  onTartib={bolimlarniTartibla}
-                  nomi={(b) => b.name}
-                >
+                <BolimlarGuruhi idlar={bolimlar.map((b) => b.id)}>
                   {bolimlar.map((bolim) => (
-                    <SurilmaElement key={bolim.id} id={bolim.id}>
+                    <BolimElementi key={bolim.id} id={bolim.id}>
                       <BolimBloki
                         bolim={bolim}
                         papkaId={papkaId}
                         vazifalar={bolimBoyicha(bolim)}
                         qator={qator}
                       />
-                    </SurilmaElement>
+                    </BolimElementi>
                   ))}
-                </SurilmaRoyxat>
+                </BolimlarGuruhi>
               )}
 
               {/* Yangi bo'lim — oddiy papkada ro'yxat oxirida */}
               {yangiBolimBlok}
             </>
           )}
-        </>
+        </PapkaSurish>
       )}
 
       {tahrirOchiq && papka && (
@@ -530,29 +609,19 @@ const GURUH_KALITI: Record<LoyihaHolati, MatnKaliti> = {
  * arzon, bog'liqliklar ro'yxati esa xato manbai bo'lardi.
  */
 function LoyihalarRoyxati({
-  bolimlar,
+  guruhlar,
   papkaId,
   bolimVazifalari,
   qator,
-  tartibla,
 }: {
-  bolimlar: Section[]
+  guruhlar: Guruhlar<Section>
   papkaId: string
   bolimVazifalari: (bolim: Section) => Task[]
   qator: (v: Task) => React.ReactNode
-  tartibla: (yangiTartib: Section[]) => void
 }) {
   const t = useT()
   // Tugagan loyihalar sukut bo'yicha yig'ilgan — ular faqat tarix
   const [bajarilganOchiq, setBajarilganOchiq] = useState(false)
-
-  const guruhlar = loyihalarniGuruhla(bolimlar, (bolim) => {
-    const vazifalar = bolimVazifalari(bolim)
-    return {
-      jami: vazifalar.length,
-      bajarilgan: vazifalar.filter((v) => v.status === 'done').length,
-    }
-  })
 
   return (
     <>
@@ -605,13 +674,9 @@ function LoyihalarRoyxati({
               o'z o'rnida qoladi (`guruhIchidaKochir`).
             */}
             {ochiq && (
-              <SurilmaRoyxat
-                elementlar={royxat}
-                onTartib={(yangi) => tartibla(guruhIchidaKochir(bolimlar, yangi))}
-                nomi={(b) => b.name}
-              >
+              <BolimlarGuruhi idlar={royxat.map((b) => b.id)}>
                 {royxat.map((bolim) => (
-                  <SurilmaElement key={bolim.id} id={bolim.id}>
+                  <BolimElementi key={bolim.id} id={bolim.id}>
                     <BolimBloki
                       bolim={bolim}
                       papkaId={papkaId}
@@ -619,9 +684,9 @@ function LoyihalarRoyxati({
                       qator={qator}
                       loyihami
                     />
-                  </SurilmaElement>
+                  </BolimElementi>
                 ))}
-              </SurilmaRoyxat>
+              </BolimlarGuruhi>
             )}
           </section>
         )
@@ -661,10 +726,11 @@ function BolimBloki({
   const { korsat } = useToast()
   const surish = useSurilma()
 
+  const joy = useRoyxatJoyi(bolim.id, bolim.is_collapsed)
+
   const [menyuOchiq, setMenyuOchiq] = useState(false)
   useOrqagaYopish(menyuOchiq, () => setMenyuOchiq(false))
-  const [tahrir, setTahrir] = useState(false)
-  const [nom, setNom] = useState(bolim.name)
+  const [oynaOchiq, setOynaOchiq] = useState(false)
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
 
   const yopiq = bolim.is_collapsed
@@ -683,24 +749,7 @@ function BolimBloki({
   const ochiqSoni = vazifalar.filter((v) => v.status !== 'done').length
   const jami = vazifalar.length
   const bajarilgan = jami - ochiqSoni
-  // ...ro'yxatda esa faqat hali qilinmaganlari ko'rinadi
-  const korinadigan = vazifalar.filter((v) => v.status !== 'done')
   const foiz = jami === 0 ? 0 : Math.round((bajarilgan / jami) * 100)
-
-  async function nomniSaqla() {
-    const tozalangan = nom.trim()
-    setTahrir(false)
-    if (!tozalangan || tozalangan === bolim.name) {
-      setNom(bolim.name)
-      return
-    }
-    try {
-      await yangilash.mutateAsync({ id: bolim.id, name: tozalangan })
-    } catch {
-      setNom(bolim.name)
-      korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
-    }
-  }
 
   return (
     /*
@@ -714,7 +763,11 @@ function BolimBloki({
       va karta ortiqcha "shovqin" qo'shardi.
     */
     <section
-      ref={surish?.tugunRef}
+      ref={(el) => {
+        surish?.tugunRef(el)
+        // Butun blok vazifa qabul qiladi — yig'ilgan bo'limga ham tashlasa bo'ladi
+        joy.ref(el)
+      }}
       style={surish?.uslub}
       className={`${
         loyihami
@@ -725,7 +778,9 @@ function BolimBloki({
             // asosiy ajratuvchi vazifani soya bajaradi.
             'mb-5 rounded-2xl border border-border-subtle bg-surface p-3 shadow-raised md:p-4'
           : 'mb-7 rounded-2xl'
-      } ${surish?.surilmoqda ? 'bg-surface shadow-float ring-2 ring-brand-primary/40' : ''}`}
+      } ${surish?.surilmoqda ? 'bg-surface shadow-float ring-2 ring-brand-primary/40' : ''} ${
+        joy.ustida ? 'ring-2 ring-brand-primary/60' : ''
+      } transition-shadow`}
     >
       {/*
         Sarlavha qatori — bo'lim/loyihani shu yerdan ushlab suriladi.
@@ -758,23 +813,7 @@ function BolimBloki({
           />
         </button>
 
-        {tahrir ? (
-          <input
-            value={nom}
-            onChange={(e) => setNom(e.target.value)}
-            onBlur={nomniSaqla}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') nomniSaqla()
-              if (e.key === 'Escape') {
-                setNom(bolim.name)
-                setTahrir(false)
-              }
-            }}
-            autoFocus
-            maxLength={120}
-            className="flex-1 rounded-lg bg-surface px-2 py-1 text-sm font-semibold text-text-strong outline-none"
-          />
-        ) : statistikaLoyihasimi ? (
+        {statistikaLoyihasimi ? (
           <h2 className="min-w-0 flex-1 text-sm font-semibold text-text-strong">
             <Link
               href="/admin/stats"
@@ -798,6 +837,24 @@ function BolimBloki({
               {ochiqSoni}
             </span>
           </h2>
+        )}
+
+        {/*
+          Loyihaga ulangan havola — nomi emas, alohida "o'tish" tugmasi:
+          nomni bosish (yoki ushlab surish) bilan adashib ochilmasin.
+        */}
+        {loyihami && bolim.havola && (
+          <a
+            href={bolim.havola}
+            target="_blank"
+            rel="noopener noreferrer"
+            draggable={false}
+            aria-label={`${t('loyiha.otish')}: ${bolim.havola}`}
+            title={`${t('loyiha.otish')}: ${bolim.havola}`}
+            className="flex size-8 min-h-0 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-onsoft transition hover:bg-brand-primary hover:text-white"
+          >
+            <ArrowUpRight className="size-4" aria-hidden />
+          </a>
         )}
 
         {/* Loyiha bajarilish darajasi — sarlavha yonida */}
@@ -833,12 +890,12 @@ function BolimBloki({
                   type="button"
                   onClick={() => {
                     setMenyuOchiq(false)
-                    setTahrir(true)
+                    setOynaOchiq(true)
                   }}
                   className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
                 >
                   <Pencil className="size-4" aria-hidden />
-                  {t('papka.nominiOzgartirish')}
+                  {t('bolim.tahrirlash')}
                 </button>
                 <button
                   type="button"
@@ -856,6 +913,13 @@ function BolimBloki({
           )}
         </div>
       </div>
+
+      {/* Izoh — bo'lim/loyiha nima haqida (Todoist'dagidek sarlavha ostida) */}
+      {bolim.izoh?.trim() && (
+        <p className="-mt-1 mb-3 pr-1 pl-10 text-sm leading-relaxed break-words whitespace-pre-line text-text-muted">
+          <HavolaliMatn matn={bolim.izoh.trim()} />
+        </p>
+      )}
 
       {/* Loyiha progressi — Zeygarnik: qolgan ishlar soni ta'kidlanadi */}
       {loyihami && jami > 0 && (
@@ -876,13 +940,18 @@ function BolimBloki({
 
       {!yopiq && (
         <>
-          {korinadigan.length > 0 && (
-            <div className="mb-2">
-              <TartibliVazifalar vazifalar={korinadigan} qator={qator} tur="papka" />
-            </div>
-          )}
+          <PapkaVazifaRoyxati konteyner={bolim.id} qator={qator} />
           <InlineQoshish papkaId={papkaId} bolimId={bolim.id} />
         </>
+      )}
+
+      {oynaOchiq && (
+        <BolimOynasi
+          bolim={bolim}
+          papkaId={papkaId}
+          loyihami={loyihami}
+          yop={() => setOynaOchiq(false)}
+        />
       )}
 
       {ochirishOchiq && (
@@ -904,6 +973,27 @@ function BolimBloki({
           bajarilmoqda={ochirish.isPending}
         />
       )}
+    </section>
+  )
+}
+
+/** "Bo'limsiz" bloki — boshqa bo'limdan vazifa shu yerga ham tashlanadi */
+function RoyxatQobigi({
+  konteyner,
+  className = '',
+  children,
+}: {
+  konteyner: string
+  className?: string
+  children: React.ReactNode
+}) {
+  const joy = useRoyxatJoyi(konteyner)
+  return (
+    <section
+      ref={joy.ref}
+      className={`${className} rounded-2xl transition-shadow ${joy.ustida ? 'ring-2 ring-brand-primary/60' : ''}`}
+    >
+      {children}
     </section>
   )
 }

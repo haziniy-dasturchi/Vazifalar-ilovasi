@@ -30,6 +30,17 @@ export type Xayriya = {
 
   click_trans_id: number | null
   click_paydoc_id: number | null
+
+  /**
+   * Jamg'armali hisob: bitta hisobga (birinchi xayriya qatori) kelgan
+   * ikkinchi va keyingi to'lovlar alohida qator bo'lib, shu maydon
+   * orqali birinchisiga bog'lanadi. Birinchi qatorda — null.
+   */
+  hisob_id: string | null
+  /** "Nima uchun qo'llab-quvvatlayapsiz" — ixtiyoriy */
+  izoh: string | null
+  /** Ismi Samara kanalida minnatdorchilik bilan tilga olinishiga rozi */
+  etirof: boolean
 }
 
 export type XayriyaOmbori = {
@@ -48,6 +59,12 @@ export type XayriyaOmbori = {
     ozgarish: Partial<Xayriya>,
     shart?: Partial<Xayriya>
   ): Promise<Xayriya | null>
+  /**
+   * Jamg'armali hisobga yangi to'lov: `hisob` qatoridan egasi, izohi va
+   * roziligi ko'chiriladi, `maydonlar` qo'shiladi. Shu Payme tranzaksiyasi
+   * allaqachon yozilgan bo'lsa (parallel so'rov) — `null`.
+   */
+  tranzaksiyaQatori(hisob: Xayriya, maydonlar: Partial<Xayriya>): Promise<Xayriya | null>
   /** Payme `GetStatement`: shu oraliqda (Payme vaqti, ms) yaratilganlar */
   paymeDavrda(dan: number, gacha: number): Promise<Xayriya[]>
 }

@@ -141,21 +141,26 @@ export type YangiPapka = {
   name: string
   color: string
   icon: string | null
+  /** Papka nima haqida (ixtiyoriy) */
+  izoh?: string | null
   sort_order?: number
 }
 
 export type PapkaOzgarishi = { id: string } & Partial<
-  Pick<Folder, 'name' | 'color' | 'icon' | 'is_archived' | 'sort_order'>
+  Pick<Folder, 'name' | 'color' | 'icon' | 'izoh' | 'is_archived' | 'sort_order'>
 >
 
 export type YangiBolim = {
   folder_id: string
   name: string
+  izoh?: string | null
+  /** Faqat loyiha uchun: ulangan manzil (https) */
+  havola?: string | null
   sort_order?: number
 }
 
 export type BolimOzgarishi = { id: string } & Partial<
-  Pick<Section, 'name' | 'is_collapsed' | 'sort_order'>
+  Pick<Section, 'name' | 'izoh' | 'havola' | 'is_collapsed' | 'sort_order'>
 >
 
 /**
@@ -511,6 +516,8 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
           user_id: await foydalanuvchiId(),
           folder_id: yangi.folder_id,
           name: yangi.name.trim(),
+          izoh: yangi.izoh ?? null,
+          havola: yangi.havola ?? null,
           sort_order: yangi.sort_order ?? 999,
         })
         .select()

@@ -12,7 +12,11 @@ import { useVazifaHolati } from '@/lib/queries/vazifalar'
 import { HavolaliMatn } from '@/components/ui/havolali-matn'
 import { useToast } from '@/components/ui/toast'
 import { VazifaOynasi } from '@/components/vazifa/vazifa-oynasi'
-import { KichikVazifalar, useKichikVazifalar } from '@/components/vazifa/kichik-vazifalar'
+import {
+  KichikVazifalar,
+  useKichikVazifalar,
+  useOchiqAvlodBormi,
+} from '@/components/vazifa/kichik-vazifalar'
 import { SurishTutqichi, useSurilma } from '@/components/ui/surilma'
 import { SuvDoira } from '@/components/vazifa/foiz-tanlagich'
 import { MUHIMLIK_NOMI, MUHIMLIK_RANGI } from '@/lib/papka-stillari'
@@ -41,8 +45,15 @@ export function VazifaQatori({
   papkaNomi,
   papkaRangi,
   bolimNomi,
+  chuqurlik = 0,
 }: {
   vazifa: Task
+  /**
+   * Kichik vazifalar ro'yxatidagi daraja (0 — oddiy ro'yxat). 0 dan
+   * katta bo'lsa qator IXCHAM chiziladi: karta va soyasiz, kichikroq
+   * doira — ichma-ich bo'lganda ham tor joyga sig'adi (Todoist kabi).
+   */
+  chuqurlik?: number
   /**
    * Sahifa o'z ro'yxatidan topgan kichik vazifalar — faqat zaxira.
    * Asosiy manba umumiy kesh (`useKichikVazifalar`): "Bugun" kabi
@@ -61,10 +72,11 @@ export function VazifaQatori({
   const [tahrirOchiq, setTahrirOchiq] = useState(false)
   const surish = useSurilma()
 
-  // Iyerarxiya bir darajali: kichik vazifaning o'z kichik vazifasi bo'lmaydi
-  const kichikmi = vazifa.parent_id !== null
-  const bolalar = useKichikVazifalar(vazifa.id, sahifaBergan)
-  const subtasklar = kichikmi ? [] : bolalar
+  const ixcham = chuqurlik > 0
+  // Kichik vazifaning ham kichik vazifalari bo'lishi mumkin (4 darajagacha)
+  const subtasklar = useKichikVazifalar(vazifa.id, sahifaBergan)
+  // Bajarilganda barcha darajadagi ochiq avlod ham yopiladi
+  const ochiqAvlodBor = useOchiqAvlodBormi(vazifa.id)
 
   const bajarilgan = vazifa.status === 'done'
   const foiz = vazifa.progress ?? 0
@@ -73,6 +85,10 @@ export function VazifaQatori({
   const ochiqSubtask = subtasklar.filter((s) => s.status !== 'done').length
   // Eski yozuvlarda `rrule` hali bo'sh bo'lishi mumkin
   const takrorQoidasi = vazifa.rrule ?? eskidanRrule(vazifa.recurrence)
+  // Ixcham qatorda bo'sh meta-qator joy olmasin
+  const metaBor = Boolean(
+    vazifa.due_date || takrorQoidasi || papkaNomi || subtasklar.length > 0
+  )
 
   async function harakat(
     tur: 'boshlash' | 'rejaga' | 'bajarish' | 'qaytarish'
@@ -81,7 +97,7 @@ export function VazifaQatori({
       await holat.mutateAsync({
         id: vazifa.id,
         harakat: tur,
-        subtasklarBilan: tur === 'bajarish' && ochiqSubtask > 0,
+        subtasklarBilan: tur === 'bajarish' && (ochiqSubtask > 0 || ochiqAvlodBor),
         /*
           Keyingi sana AYNAN SHU PAYTDA hisoblanadi, serverga
           yuborilayotganda emas. Internet yo'q bo'lsa yozuv navbatda
@@ -105,15 +121,25 @@ export function VazifaQatori({
       */}
       <div
         {...surish?.tinglovchilar}
-        className={`group relative flex items-start gap-2 rounded-2xl p-2.5 transition sm:gap-3 sm:p-3 ${
-          jarayonda
-            ? 'border-l-4 border-status-progress-line bg-status-progress'
-            : 'bg-surface shadow-card'
+        className={`group relative flex items-start transition ${
+          ixcham
+            ? `gap-1.5 rounded-lg py-0.5 pr-0.5 ${
+                jarayonda ? 'bg-status-progress pl-1' : 'hover:bg-surface-muted/70'
+              }`
+            : `gap-2 rounded-2xl p-2.5 sm:gap-3 sm:p-3 ${
+                jarayonda
+                  ? 'border-l-4 border-status-progress-line bg-status-progress'
+                  : 'bg-surface shadow-card'
+              }`
         } ${bajarilgan && !surish?.surilmoqda ? 'opacity-55' : ''} ${
           surish ? 'surilma' : ''
-        } ${surish?.surilmoqda ? 'shadow-float ring-2 ring-brand-primary/40' : ''}`}
+        } ${surish?.surilmoqda ? 'bg-surface shadow-float ring-2 ring-brand-primary/40' : ''}`}
       >
-        <SurishTutqichi className="absolute top-1/2 -left-6 size-6 -translate-y-1/2 group-hover:opacity-100" />
+        <SurishTutqichi
+          className={`absolute top-1/2 -translate-y-1/2 group-hover:opacity-100 ${
+            ixcham ? '-left-5 size-5' : '-left-6 size-6'
+          }`}
+        />
 
         {/* Belgilash doirasi — chegarasi muhimlik rangida, ichi esa
             bajarilgan foizga qarab "suv" bilan to'ladi */}
@@ -128,7 +154,9 @@ export function VazifaQatori({
                 : t('vazifa.bajarildiTugma')
           }
           title={t(MUHIMLIK_NOMI[vazifa.priority])}
-          className="flex size-10 min-h-0 shrink-0 items-center justify-center rounded-full sm:mt-0.5 sm:size-11"
+          className={`flex min-h-0 shrink-0 items-center justify-center rounded-full ${
+            ixcham ? 'size-9' : 'size-10 sm:mt-0.5 sm:size-11'
+          }`}
         >
           <SuvDoira
             foiz={foiz}
@@ -148,14 +176,16 @@ export function VazifaQatori({
               setTahrirOchiq(true)
             }
           }}
-          className="min-w-0 flex-1 cursor-pointer py-1 sm:py-1.5"
+          className={`min-w-0 flex-1 cursor-pointer ${ixcham ? 'py-1.5' : 'py-1 sm:py-1.5'}`}
         >
           {/* Uzun matn butun ekranni egallab ketmasin: telefonda
               3 qatordan keyin kesiladi (oldin 4 edi va bitta vazifa
               ekranning katta qismini egallardi). To‘lig‘ini ko‘rish
               uchun qatorni bosish kifoya — vazifa oynasi ochiladi. */}
           <p
-            className={`line-clamp-3 text-[0.9375rem] leading-snug break-words sm:line-clamp-4 sm:text-base ${
+            className={`text-[0.9375rem] leading-snug break-words ${
+              ixcham ? 'line-clamp-2' : 'line-clamp-3 sm:line-clamp-4 sm:text-base'
+            } ${
               bajarilgan
                 ? 'text-text-muted line-through'
                 : 'text-text-strong'
@@ -182,6 +212,7 @@ export function VazifaQatori({
             oshirib yuborardi (telefonda ayniqsa yomon ko'rinardi).
             Endi sig'magani uch nuqta bilan qisqaradi.
           */}
+          {(!ixcham || metaBor) && (
           <div className="mt-1 flex items-center gap-x-2 overflow-hidden text-xs whitespace-nowrap sm:gap-x-3">
             {vazifa.due_date && (
               <span
@@ -271,6 +302,7 @@ export function VazifaQatori({
               </button>
             )}
           </div>
+          )}
         </div>
 
         {/* Holat tugmasi */}
@@ -279,25 +311,42 @@ export function VazifaQatori({
             type="button"
             onClick={() => harakat(jarayonda ? 'rejaga' : 'boshlash')}
             aria-label={jarayonda ? t('vazifa.rejagaQaytarish') : t('vazifa.boshlash')}
-            className={`flex size-10 min-h-0 shrink-0 items-center justify-center rounded-xl transition sm:size-11 ${
+            className={`flex min-h-0 shrink-0 items-center justify-center rounded-xl transition ${
+              ixcham ? 'size-9' : 'size-10 sm:size-11'
+            } ${
               jarayonda
                 ? 'text-status-progress-text hover:bg-amber-200/60'
                 : 'text-text-faint hover:bg-surface-muted hover:text-brand-onsoft'
             }`}
           >
             {jarayonda ? (
-              <CornerUpLeft className="size-5" aria-hidden />
+              <CornerUpLeft className={ixcham ? 'size-4' : 'size-5'} aria-hidden />
             ) : (
-              <Play className="size-5" aria-hidden />
+              <Play className={ixcham ? 'size-4' : 'size-5'} aria-hidden />
             )}
           </button>
         )}
       </div>
 
       {/* Kichik vazifalar — o'z ichida surib tartiblanadi */}
+      {/*
+        Kichik vazifalar — ixcham, chap chiziq bilan ichma-ich. Har daraja
+        atigi ~1.25rem suriladi: 4 darajada ham telefonda o'qiladi.
+        "Qo'shish" faqat birinchi darajada; chuqurroq qo'shish — vazifa oynasidan.
+      */}
       {ochiq && subtasklar.length > 0 && (
-        <div className="mt-2 ml-5 border-l-2 border-border-subtle pl-3 sm:ml-7">
-          <KichikVazifalar ota={vazifa} royxat={subtasklar} Qator={VazifaQatori} />
+        <div
+          className={`border-l border-border-subtle ${
+            ixcham ? 'ml-4 pl-1.5' : 'mt-1 ml-5 pl-2 sm:ml-6'
+          }`}
+        >
+          <KichikVazifalar
+            ota={vazifa}
+            royxat={subtasklar}
+            Qator={VazifaQatori}
+            chuqurlik={chuqurlik + 1}
+            qoshish={!ixcham}
+          />
         </div>
       )}
 

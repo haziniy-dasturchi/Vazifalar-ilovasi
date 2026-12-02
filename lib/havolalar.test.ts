@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { havolalarniAjrat } from './havolalar'
+import { havolaniTozala, havolalarniAjrat } from './havolalar'
 
 describe('havolalarniAjrat', () => {
   it('havolasiz matnni bitta bo‘lak qilib qaytaradi', () => {
@@ -66,6 +66,25 @@ describe('havolalarniAjrat', () => {
   it('havola bo‘lmagan nuqtali matnlarga tegmaydi', () => {
     for (const m of ['hisobot.pdf ni yubor', 'v1.2 versiya', '5.3 soat', 'ali@mail.ru ga yoz', 'uz.samaralikun.samara']) {
       expect(havolalarniAjrat(m).every((x) => x.tur === 'matn')).toBe(true)
+    }
+  })
+})
+
+describe('havolaniTozala (loyiha havolasi)', () => {
+  it('Telegram @nom, domen va to‘liq manzil', () => {
+    expect(havolaniTozala('@haziniyilmmaskani')).toBe('https://t.me/haziniyilmmaskani')
+    expect(havolaniTozala('  t.me/samara_uz ')).toBe('https://t.me/samara_uz')
+    expect(havolaniTozala('didox.uz/hujjatlar?x=1')).toBe('https://didox.uz/hujjatlar?x=1')
+    expect(havolaniTozala('https://samarali-kun.uz')).toBe('https://samarali-kun.uz')
+    expect(havolaniTozala('http://misol.com/a')).toBe('http://misol.com/a')
+  })
+  it('bo‘sh — havola yo‘q (null)', () => {
+    expect(havolaniTozala('')).toBeNull()
+    expect(havolaniTozala('   ')).toBeNull()
+  })
+  it('xavfli yoki tushunarsiz — rad (undefined)', () => {
+    for (const m of ['javascript:alert(1)', 'tg://resolve?domain=x', 'salom dunyo', 'kanal', '@ab', 'data:text/html,x']) {
+      expect(havolaniTozala(m)).toBeUndefined()
     }
   })
 })
