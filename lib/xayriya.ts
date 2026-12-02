@@ -21,7 +21,7 @@ export const ENG_KAM_SUMMA = 1_000
 export const ENG_KOP_SUMMA = 10_000_000
 
 /** Kassa sozlamalarida ham shu nom — `supabase/functions/_shared/payme.ts` */
-const PAYME_HISOB_MAYDONI = 'xayriya_id'
+const PAYME_HISOB_MAYDONI = 'order_id'
 
 export type TolovSozlamasi = {
   payme?: { merchantId: string; test: boolean }
@@ -54,7 +54,7 @@ export function summaTogrimi(som: number): boolean {
 
 /**
  * Payme checkout: `https://checkout.paycom.uz/<base64(parametrlar)>`.
- * Summa tiyinda (`a`), hisob maydoni `ac.xayriya_id`.
+ * Summa tiyinda (`a`), hisob maydoni `ac.order_id`.
  */
 export function paymeHavolasi(
   sozlama: NonNullable<TolovSozlamasi['payme']>,

@@ -16,7 +16,7 @@
  * Qoidalar: javob HAR DOIM HTTP 200, xato `error` ichida qaytadi;
  * summa tiyinda.
  *
- * Hisob turi — JAMG'ARMALI (Payme talabi): bitta hisobga (`xayriya_id`)
+ * Hisob turi — JAMG'ARMALI (Payme talabi): bitta hisobga (`order_id`)
  * istalgan summada, istalgancha to'lov kelishi mumkin. Birinchi to'lov
  * hisob qatorining o'ziga yoziladi, keyingilari — alohida qator bo'lib,
  * `hisob_id` orqali birinchisiga bog'lanadi. Har bir Payme tranzaksiyasi
@@ -25,8 +25,14 @@
 
 import { uuidmi, type Xayriya, type XayriyaOmbori } from './xayriya-ombori.ts'
 
-/** Hisob maydoni — kassa sozlamalarida ham aynan shu nom bo'lishi SHART */
-export const PAYME_HISOB_MAYDONI = 'xayriya_id'
+/** Hisob maydoni — Payme kassa sozlamalaridagi nom (kabinetda `order_id`) */
+export const PAYME_HISOB_MAYDONI = 'order_id'
+/** Eski nom — oldin ochilgan havolalar uchun ham qabul qilinadi */
+const ESKI_HISOB_MAYDONI = 'xayriya_id'
+
+/** Bitta to'lov chegaralari (tiyin): 1 000 — 10 000 000 so'm */
+export const PAYME_ENG_KAM_TIYIN = 1_000 * 100
+export const PAYME_ENG_KOP_TIYIN = 10_000_000 * 100
 
 /** Ochilgan, lekin yakunlanmagan tranzaksiya 12 soatdan keyin eskiradi */
 export const PAYME_MUDDAT_MS = 12 * 60 * 60 * 1000
@@ -110,7 +116,7 @@ function sonMi(q: unknown): q is number {
 
 function hisobdanXayriyaId(p: Parametrlar): string {
   const hisob = p.account as Record<string, unknown> | undefined
-  const id = hisob?.[PAYME_HISOB_MAYDONI]
+  const id = hisob?.[PAYME_HISOB_MAYDONI] ?? hisob?.[ESKI_HISOB_MAYDONI]
   if (!uuidmi(id)) throw new PaymeXato('xayriyaYoq', PAYME_HISOB_MAYDONI)
   return id
 }
@@ -120,11 +126,17 @@ function hisobdanXayriyaId(p: Parametrlar): string {
  *
  * Summa hisobdagi bilan SOLISHTIRILMAYDI va hisob holati tekshirilmaydi:
  * jamg'armali hisobga summa va to'lovlar soni bo'yicha cheklov
- * qo'yilmasligi kerak (Payme talabi). Faqat musbat butun son bo'lsin.
+ * qo'yilmasligi kerak (Payme talabi). Faqat bitta to'lov 1 000 — 10 000 000
+ * so'm oralig'ida bo'lsin (sandbox "Неверная сумма" testi -31001 kutadi).
  */
 async function xayriyaniTekshir(ombor: XayriyaOmbori, p: Parametrlar): Promise<Xayriya> {
   const id = hisobdanXayriyaId(p)
-  if (!sonMi(p.amount) || !Number.isInteger(p.amount) || p.amount <= 0) {
+  if (
+    !sonMi(p.amount) ||
+    !Number.isInteger(p.amount) ||
+    p.amount < PAYME_ENG_KAM_TIYIN ||
+    p.amount > PAYME_ENG_KOP_TIYIN
+  ) {
     throw new PaymeXato('summa')
   }
 

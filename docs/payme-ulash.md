@@ -13,7 +13,7 @@ Sayt: https://samarali-kun.uz
 Endpoint URL (Merchant API):
 https://eypmgzfccyesfbcsqahw.supabase.co/functions/v1/payme
 
-Hisob (rekvizit) maydoni: xayriya_id
+Hisob (rekvizit) maydoni: order_id
 Hisob turi: jamg'armali (summa va to'lovlar soniga cheklov yo'q)
 Qaytish manzili (to'lovdan keyin):
 https://samarali-kun.uz/qollab-quvvatlash?rahmat=1
@@ -27,7 +27,7 @@ Bizga kerak: kassa ID (merchant ID), test kaliti, ishchi kalit va
 sandbox (test.paycom.uz) kirish.
 ```
 
-**Nega `xayriya_id`:** odam summani tanlab tugmani bossa, bizda yozuv
+**Nega `order_id`:** odam summani tanlab tugmani bossa, bizda yozuv
 ochiladi va uning ID'si Payme'ga hisob sifatida boradi. Shu ID orqali
 to'lov kim tomonidan, qanday izoh bilan qilingani bilinadi.
 

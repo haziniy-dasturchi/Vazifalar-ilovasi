@@ -8,8 +8,8 @@ describe('paymeHavolasi', () => {
   it('parametrlarni base64 qilib, summani tiyinda yozadi', () => {
     const h = paymeHavolasi({ merchantId: 'M1', test: false }, ID, 25_000, QAYTISH)
     expect(h.startsWith('https://checkout.paycom.uz/')).toBe(true)
-    expect(atob(h.split('/').pop()!)).toBe(
-      `m=M1;ac.xayriya_id=${ID};a=2500000;c=${QAYTISH};l=uz`
+    expect(atob(h.slice('https://checkout.paycom.uz/'.length))).toBe(
+      `m=M1;ac.order_id=${ID};a=2500000;c=${QAYTISH};l=uz`
     )
   })
 

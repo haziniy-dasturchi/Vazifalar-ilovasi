@@ -113,7 +113,7 @@ describe('paymeSorovi', () => {
 
   const chaqir = (method: string, params: object, hozir = T) =>
     paymeSorovi({ jsonrpc: '2.0', id: 1, method, params }, ombor, hozir)
-  const hisob = { xayriya_id: ID }
+  const hisob = { order_id: ID }
   const xatoKodi = (j: Awaited<ReturnType<typeof chaqir>>) =>
     'error' in j ? j.error.code : null
 
@@ -131,10 +131,16 @@ describe('paymeSorovi', () => {
   })
 
   it('jamg‘armali hisob: summa va holat bo‘yicha cheklov yo‘q', async () => {
-    // Boshqa summa (hisobdagidan farqli) — ruxsat
-    expect(await chaqir('CheckPerformTransaction', { amount: 100, account: hisob }))
+    // Boshqa summa (hisobdagidan farqli) — chegaralar ichida ruxsat
+    expect(await chaqir('CheckPerformTransaction', { amount: 100_000, account: hisob }))
       .toMatchObject({ result: { allow: true } })
-    expect(await chaqir('CheckPerformTransaction', { amount: 99_000_000_00, account: hisob }))
+    expect(await chaqir('CheckPerformTransaction', { amount: 1_000_000_000, account: hisob }))
+      .toMatchObject({ result: { allow: true } })
+    // Chegaradan tashqari — -31001 (sandbox "Неверная сумма")
+    expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount: 100, account: hisob }))).toBe(-31001)
+    expect(xatoKodi(await chaqir('CheckPerformTransaction', { amount: 1_000_000_001, account: hisob }))).toBe(-31001)
+    // Eski maydon nomi ham ishlaydi
+    expect(await chaqir('CheckPerformTransaction', { amount: 2_500_000, account: { xayriya_id: ID } }))
       .toMatchObject({ result: { allow: true } })
     // Allaqachon to'langan hisobga ham yana to'lasa bo'ladi
     yozuvlar.get(ID)!.holat = 'tolandi'
