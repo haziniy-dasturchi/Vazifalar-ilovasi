@@ -52,6 +52,7 @@ import {
 } from '@/components/papka/papka-surish'
 import { BolimOynasi } from '@/components/papka/bolim-oynasi'
 import { HavolaliMatn } from '@/components/ui/havolali-matn'
+import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
 import { guruhIchidaKochir, tartibOzgarishlari } from '@/lib/tartib'
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import {
@@ -106,6 +107,7 @@ export function PapkaKorinishi() {
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
   const [yangiBolim, setYangiBolim] = useState(false)
   const [bolimNomi, setBolimNomi] = useState('')
+  const [bolimIzohi, setBolimIzohi] = useState('')
 
   const papka = papkalar?.find((p) => p.id === papkaId)
   const yuklanmoqda =
@@ -255,16 +257,19 @@ export function PapkaKorinishi() {
     }
   }
 
+  function bolimQoshishniYop() {
+    setBolimNomi('')
+    setBolimIzohi('')
+    setYangiBolim(false)
+  }
+
   async function bolimQosh() {
     const nom = bolimNomi.trim()
-    if (!nom) {
-      setYangiBolim(false)
-      return
-    }
-    setBolimNomi('')
-    setYangiBolim(false)
+    const izoh = bolimIzohi.trim() || null
+    bolimQoshishniYop()
+    if (!nom) return
     try {
-      await bolimYaratish.mutateAsync({ folder_id: papkaId, name: nom })
+      await bolimYaratish.mutateAsync({ folder_id: papkaId, name: nom, izoh })
     } catch {
       korsat({ matn: t('papka.bolimQoshilmadi'), tone: 'xato' })
     }
@@ -296,23 +301,30 @@ export function PapkaKorinishi() {
         value={bolimNomi}
         onChange={(e) => setBolimNomi(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            setBolimNomi('')
-            setYangiBolim(false)
-          }
+          if (e.key === 'Escape') bolimQoshishniYop()
         }}
         placeholder={loyihalarmi ? t('papka.loyihaNomi') : t('papka.bolimNomi')}
         maxLength={120}
         autoFocus
         className="min-h-touch w-full bg-transparent px-2 text-base font-semibold text-text-strong outline-none placeholder:font-normal placeholder:text-text-faint"
       />
+      {/*
+        Izoh — vazifa qo'shishdagidek nom ostida, kichik va xira
+        (ixtiyoriy). Bo'lim sarlavhasi ostida ko'rinadi.
+      */}
+      <div className="px-2">
+        <IzohMaydoni
+          qiymat={bolimIzohi}
+          onChange={setBolimIzohi}
+          onEnter={bolimQosh}
+          onEscape={bolimQoshishniYop}
+          maxLength={2000}
+        />
+      </div>
       <div className="flex justify-end gap-2 px-1 pb-1">
         <button
           type="button"
-          onClick={() => {
-            setBolimNomi('')
-            setYangiBolim(false)
-          }}
+          onClick={bolimQoshishniYop}
           className="min-h-0 cursor-pointer rounded-lg px-3 py-2 text-sm text-text-muted transition hover:bg-surface-muted"
         >
           {t('papka.bekor')}

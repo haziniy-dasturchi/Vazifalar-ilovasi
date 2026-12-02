@@ -24,11 +24,14 @@ export function IzohMaydoni({
   onChange,
   onEnter,
   onEscape,
+  maxLength = 5000,
 }: {
   qiymat: string
   onChange: (q: string) => void
   onEnter?: () => void
   onEscape?: () => void
+  /** Bazadagi cheklov bilan bir xil (bo'lim izohi — 2000) */
+  maxLength?: number
 }) {
   const t = useT()
 
@@ -46,7 +49,7 @@ export function IzohMaydoni({
         kopQatorli
         placeholder={t('vazifa.izoh')}
         ariaLabel={t('vazifa.izoh')}
-        maxLength={5000}
+        maxLength={maxLength}
         engKattaBalandlik={180}
         className="bg-transparent px-0 py-1.5 text-sm leading-relaxed text-text-muted outline-none placeholder:text-text-faint"
       />
