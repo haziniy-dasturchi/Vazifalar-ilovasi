@@ -405,6 +405,8 @@ export const en: Record<MatnKaliti, string> = {
   'papka.izohJoy': 'What is this folder about? (optional)',
   'bolim.tahrirlash': 'Edit',
   'bolim.nomi': 'Name',
+  'loyiha.yangiSarlavha': 'New project',
+  'bolim.yangiSarlavha': 'New section',
   'bolim.tahrirSarlavha': 'Edit section',
   'bolim.izohJoy': 'What is this section about? (optional)',
   'loyiha.tahrirSarlavha': 'Edit project',

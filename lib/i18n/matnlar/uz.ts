@@ -420,6 +420,8 @@ export const uz = {
   'papka.izohJoy': 'Bu papka nima haqida? (ixtiyoriy)',
   'bolim.tahrirlash': 'Tahrirlash',
   'bolim.nomi': 'Nomi',
+  'loyiha.yangiSarlavha': 'Yangi loyiha',
+  'bolim.yangiSarlavha': 'Yangi bo‘lim',
   'bolim.tahrirSarlavha': 'Bo‘limni tahrirlash',
   'bolim.izohJoy': 'Bu bo‘lim nima haqida? (ixtiyoriy)',
   'loyiha.tahrirSarlavha': 'Loyihani tahrirlash',

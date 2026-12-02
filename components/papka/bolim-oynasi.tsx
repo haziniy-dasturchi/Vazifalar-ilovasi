@@ -1,17 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link2 } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { useToast } from '@/components/ui/toast'
 import { useT } from '@/components/app/til-provayder'
-import { useBolimYangilash } from '@/lib/queries/bolimlar'
+import { useBolimYangilash, useBolimYaratish } from '@/lib/queries/bolimlar'
 import { havolaniTozala } from '@/lib/havolalar'
 import type { Section } from '@/types/vazifalar'
 
 /**
- * Bo'lim (Loyihalar papkasida — loyiha) ni tahrirlash: nomi, izohi va
- * (faqat loyihada) havolasi.
+ * Bo'lim (Loyihalar papkasida — loyiha) qo'shish yoki tahrirlash: nomi,
+ * izohi va (faqat loyihada) havolasi. `bolim` berilmasa — yangisi.
+ *
+ * Yangi loyiha ham shu oynada qo'shiladi: avval faqat nom so'ralardi,
+ * izoh va havolani keyin alohida tahrirlash kerak edi.
  *
  * Havola ixtiyoriy: masalan "Kanalni 1000 obunachiga yetkazish"
  * loyihasiga @haziniyilmmaskani ulab qo'yiladi va loyiha kartasida
@@ -23,7 +26,7 @@ export function BolimOynasi({
   loyihami,
   yop,
 }: {
-  bolim: Section
+  bolim?: Section
   papkaId: string
   loyihami: boolean
   yop: () => void
@@ -31,11 +34,25 @@ export function BolimOynasi({
   const t = useT()
   const { korsat } = useToast()
   const yangilash = useBolimYangilash(papkaId)
+  const yaratish = useBolimYaratish(papkaId)
+  const yangimi = !bolim
 
-  const [nom, setNom] = useState(bolim.name)
-  const [izoh, setIzoh] = useState(bolim.izoh ?? '')
-  const [havola, setHavola] = useState(bolim.havola ?? '')
+  const [nom, setNom] = useState(bolim?.name ?? '')
+  const [izoh, setIzoh] = useState(bolim?.izoh ?? '')
+  const [havola, setHavola] = useState(bolim?.havola ?? '')
   const [havolaXatosi, setHavolaXatosi] = useState(false)
+  const nomRef = useRef<HTMLInputElement>(null)
+
+  /*
+    Yangi loyihada kursor darhol nom maydonida bo'lsin. `autoFocus` yetmaydi:
+    `Oyna` ochilgach fokusni o'z paneliga oladi (ota effekti bola effektidan
+    keyin ishlaydi), shuning uchun keyingi kadrda qaytaramiz.
+  */
+  useEffect(() => {
+    if (!yangimi) return
+    const k = requestAnimationFrame(() => nomRef.current?.focus())
+    return () => cancelAnimationFrame(k)
+  }, [yangimi])
 
   const nomToliq = nom.trim().length > 0
 
@@ -46,22 +63,43 @@ export function BolimOynasi({
       setHavolaXatosi(true)
       return
     }
+    const xato = () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
     // Natija kutilmaydi: offline'da ham navbatga tushadi (boshqa oynalardagidek)
-    yangilash.mutate(
-      {
-        id: bolim.id,
-        name: nom.trim(),
-        izoh: izoh.trim() || null,
-        ...(loyihami ? { havola: toza } : {}),
-      },
-      { onError: () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' }) }
-    )
+    if (bolim) {
+      yangilash.mutate(
+        {
+          id: bolim.id,
+          name: nom.trim(),
+          izoh: izoh.trim() || null,
+          ...(loyihami ? { havola: toza } : {}),
+        },
+        { onError: xato }
+      )
+    } else {
+      yaratish.mutate(
+        {
+          folder_id: papkaId,
+          name: nom.trim(),
+          izoh: izoh.trim() || null,
+          havola: loyihami ? toza : null,
+        },
+        { onError: xato }
+      )
+    }
     yop()
   }
 
   return (
     <Oyna
-      sarlavha={loyihami ? t('loyiha.tahrirSarlavha') : t('bolim.tahrirSarlavha')}
+      sarlavha={
+        yangimi
+          ? loyihami
+            ? t('loyiha.yangiSarlavha')
+            : t('bolim.yangiSarlavha')
+          : loyihami
+            ? t('loyiha.tahrirSarlavha')
+            : t('bolim.tahrirSarlavha')
+      }
       yop={yop}
     >
       <form
@@ -78,7 +116,7 @@ export function BolimOynasi({
             value={nom}
             onChange={(e) => setNom(e.target.value)}
             maxLength={120}
-            autoFocus
+            ref={nomRef}
             className="min-h-touch w-full rounded-xl border border-border-control bg-surface px-4 py-3 text-base text-text-strong outline-none focus:border-brand-onsoft"
           />
         </label>
@@ -137,7 +175,7 @@ export function BolimOynasi({
           disabled={!nomToliq}
           className="mt-7 w-full rounded-xl bg-brand-primary px-6 py-4 text-base font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-40"
         >
-          {t('umumiy.saqlash')}
+          {yangimi ? t('umumiy.qoshish') : t('umumiy.saqlash')}
         </button>
       </form>
     </Oyna>

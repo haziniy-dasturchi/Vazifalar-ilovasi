@@ -405,6 +405,8 @@ export const ru: Record<MatnKaliti, string> = {
   'papka.izohJoy': 'О чём эта папка? (необязательно)',
   'bolim.tahrirlash': 'Изменить',
   'bolim.nomi': 'Название',
+  'loyiha.yangiSarlavha': 'Новый проект',
+  'bolim.yangiSarlavha': 'Новый раздел',
   'bolim.tahrirSarlavha': 'Изменить раздел',
   'bolim.izohJoy': 'О чём этот раздел? (необязательно)',
   'loyiha.tahrirSarlavha': 'Изменить проект',

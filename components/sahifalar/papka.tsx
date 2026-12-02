@@ -279,7 +279,12 @@ export function PapkaKorinishi() {
     ro'yxat oxirida qo'shiladi, chunki u yerda bo'lim shunchaki mavzu,
     tartib ahamiyatsiz.
   */
-  const yangiBolimBlok = yangiBolim ? (
+  /*
+    Loyihalar papkasida yangi loyiha OYNADA qo'shiladi (tahrirlashdagi
+    kabi: nom, izoh, havola birdaniga). Oddiy papkada bo'lim — avvalgidek
+    joyida, faqat nom bilan: u yerda bo'lim shunchaki mavzu.
+  */
+  const yangiBolimBlok = yangiBolim && !loyihalarmi ? (
     <form
       onSubmit={(e) => {
         e.preventDefault()
@@ -569,6 +574,10 @@ export function PapkaKorinishi() {
             </>
           )}
         </PapkaSurish>
+      )}
+
+      {yangiBolim && loyihalarmi && (
+        <BolimOynasi papkaId={papkaId} loyihami yop={() => setYangiBolim(false)} />
       )}
 
       {tahrirOchiq && papka && (
