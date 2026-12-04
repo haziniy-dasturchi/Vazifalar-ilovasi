@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CornerDownRight, Trash2 } from 'lucide-react'
+import { Check, CornerDownRight, Trash2 } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
 import { KalitMaydon } from '@/components/vazifa/kalit-maydon'
@@ -257,7 +257,23 @@ export function VazifaOynasi({
 
   return (
     <>
-      <Oyna sarlavha={tahrir ? t('vazifa.tahrirlash') : t('vazifa.yangi')} yop={yop}>
+      <Oyna
+        sarlavha={tahrir ? t('vazifa.tahrirlash') : t('vazifa.yangi')}
+        yop={yop}
+        // Uzun oynada pastdagi tugmagacha aylantirmasdan saqlash uchun
+        sarlavhaAmali={
+          <button
+            type="button"
+            onClick={saqla}
+            disabled={!toliq || bajarilmoqda}
+            aria-label={tahrir ? t('umumiy.saqlash') : t('umumiy.qoshish')}
+            title={tahrir ? t('umumiy.saqlash') : t('umumiy.qoshish')}
+            className="flex size-10 min-h-0 items-center justify-center rounded-xl text-brand-onsoft transition hover:bg-brand-soft disabled:opacity-40 disabled:hover:bg-transparent"
+          >
+            <Check className="size-5" strokeWidth={2.5} aria-hidden />
+          </button>
+        }
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault()

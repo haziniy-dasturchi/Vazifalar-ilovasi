@@ -52,3 +52,12 @@ export const KARTA: { raqam: string; egasi: string } = {
  * ko'rinadi, to'lov esa faqat saytda.
  */
 export const ILOVADA_TOLOV_KORSATILSIN = false
+
+/**
+ * VAQTINCHA: Payme/Click orqali onlayn xayriya bo'limi ko'rsatilsinmi.
+ *
+ * Payme merchant hali ishga tushmagan — shu sababli saytda ham
+ * yashirin. Ishlay boshlaganda `true` qilinsin. Karta raqami
+ * bo'limi bunga bog'liq emas.
+ */
+export const ONLAYN_XAYRIYA_YOQILGAN = false

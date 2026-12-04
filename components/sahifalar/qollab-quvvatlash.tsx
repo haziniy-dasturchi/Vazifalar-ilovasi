@@ -8,7 +8,7 @@ import { KartaBolimi } from '@/components/qollab/karta-bolimi'
 import { PulsizYordam } from '@/components/qollab/pulsiz-yordam'
 import { ILOVA_NOMI } from '@/lib/huquqiy'
 import { ilovaNativemi } from '@/lib/platform'
-import { ILOVADA_TOLOV_KORSATILSIN, XARAJATLAR } from '@/lib/qollab'
+import { ILOVADA_TOLOV_KORSATILSIN, ONLAYN_XAYRIYA_YOQILGAN, XARAJATLAR } from '@/lib/qollab'
 
 /**
  * "Loyihani qo'llab-quvvatlash".
@@ -63,7 +63,7 @@ export function QollabQuvvatlashMazmuni() {
       </section>
 
       {/* To'lov — darhol ko'rinadigan joyda, asosiy xabardan keyin */}
-      {tolovKorinadi && <XayriyaBolimi />}
+      {tolovKorinadi && ONLAYN_XAYRIYA_YOQILGAN && <XayriyaBolimi />}
       {tolovKorinadi && <KartaBolimi />}
 
       {/* Xarajatlar — ataylab summasiz: maqsad hisobot emas, odamga

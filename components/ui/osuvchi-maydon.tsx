@@ -19,8 +19,8 @@ import { useLayoutEffect, useRef } from 'react'
  *  2. `<textarea>` da Enter yangi qator qo'shadi va formani
  *     yubormaydi. Vazifa nomi esa bir qatorli, shuning uchun Enter
  *     yuborish uchun ishlatiladi (oldingi `<input>` dagi xatti-harakat
- *     saqlanadi). Shift+Enter ham yangi qator qo'shmaydi — `kopQatorli`
- *     yoqilmagan bo'lsa.
+ *     saqlanadi). `kopQatorli` maydonda (izoh) esa Enter yangi qator
+ *     ochadi, saqlash — Ctrl/Cmd+Enter.
  */
 export function OsuvchiMaydon({
   qiymat,
@@ -32,11 +32,8 @@ export function OsuvchiMaydon({
   autoFocus,
   ariaLabel,
   /**
-   * Shift+Enter yangi qator ochadimi.
-   *
-   * Izoh maydoni uchun: oddiy Enter vazifani saqlaydi (nom maydoni
-   * bilan bir xil, shunda odam qayerda turganini o'ylab o'tirmaydi),
-   * yangi qator kerak bo'lsa — Shift+Enter.
+   * Ko'p qatorli matn (izoh): Enter yangi qator ochadi,
+   * Ctrl/Cmd+Enter esa `onEnter` ni chaqiradi (saqlash).
    */
   kopQatorli = false,
   /**
@@ -102,9 +99,15 @@ export function OsuvchiMaydon({
           return
         }
         if (e.key === 'Enter') {
-          // Shift+Enter — ko'p qatorli maydonda yangi qator ochadi,
-          // shuning uchun brauzerning o'z ishiga tegmaymiz
-          if (kopQatorli && e.shiftKey) return
+          // Ko'p qatorli maydonda (izoh) Enter — yangi qator, brauzerning
+          // o'z ishiga tegmaymiz. Saqlash: Ctrl/Cmd+Enter
+          if (kopQatorli) {
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault()
+              onEnter?.()
+            }
+            return
+          }
           // Yangi qator kerak emas — nom bir qatorli
           e.preventDefault()
           onEnter?.()

@@ -11,9 +11,9 @@ import { useT } from '@/components/app/til-provayder'
  * tezkor qo'shish va kelajakda subtask), ko'rinishi va klaviatura
  * qoidalari esa hamma joyda bir xil bo'lishi kerak.
  *
- * Klaviatura: Enter — vazifani saqlaydi (nom maydoni bilan bir xil),
- * Shift+Enter — yangi qator. Shunda odam kursor qayerdaligini
- * o'ylab o'tirmaydi.
+ * Klaviatura: Enter — yangi qator (izoh — matn, uni qatorlarga
+ * bo'lib yozish tabiiy), Ctrl/Cmd+Enter — saqlash. Nom maydonida
+ * esa Enter saqlaydi.
  *
  * MUHIM: kalit so'z parseri (tezkor kiritish) bu maydonga
  * TEGMAYDI — izohdagi "ertaga soat 9 da uchrashuv" matni vazifa

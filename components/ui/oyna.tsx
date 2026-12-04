@@ -23,6 +23,7 @@ export function Oyna({
   children,
   kenglik = 'oddiy',
   sarlavhaOsti,
+  sarlavhaAmali,
 }: {
   sarlavha: string
   tavsif?: string
@@ -32,6 +33,8 @@ export function Oyna({
    * birga joyida qoladi.
    */
   sarlavhaOsti?: React.ReactNode
+  /** Yopish (X) tugmasi yonidagi qo'shimcha tugma — masalan "Saqlash" */
+  sarlavhaAmali?: React.ReactNode
   yop: () => void
   children: React.ReactNode
   kenglik?: 'oddiy' | 'keng'
@@ -123,14 +126,17 @@ export function Oyna({
               <p className="mt-1 text-sm text-text-muted">{tavsif}</p>
             )}
           </div>
+          <div className="-mt-1 -mr-2 flex shrink-0 items-center gap-1">
+          {sarlavhaAmali}
           <button
             type="button"
             onClick={yop}
             aria-label={t('umumiy.yopish')}
-            className="-mt-1 -mr-2 flex size-10 min-h-0 shrink-0 items-center justify-center rounded-xl text-text-faint transition hover:bg-surface-muted hover:text-text-strong"
+            className="flex size-10 min-h-0 shrink-0 items-center justify-center rounded-xl text-text-faint transition hover:bg-surface-muted hover:text-text-strong"
           >
             <X className="size-5" aria-hidden />
           </button>
+          </div>
         </div>
 
         {sarlavhaOsti && <div className="px-6 pt-3">{sarlavhaOsti}</div>}

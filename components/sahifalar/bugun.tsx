@@ -20,6 +20,7 @@ import {
   vaqtBoyichaSaralash,
 } from '@/lib/vazifa-yordam'
 import { TartibliVazifalar } from '@/components/vazifa/tartibli-vazifalar'
+import { BugunProgress } from '@/components/vazifa/bugun-progress'
 import { useT } from '@/components/app/til-provayder'
 
 export function BugunKorinishi() {
@@ -71,6 +72,13 @@ export function BugunKorinishi() {
 
   return (
     <Sahifa sarlavha={t('nav.bugun')} tavsif={sarlavhaSana()}>
+      {/* Zeigarnik: tugallanmagan qism ko'rinib tursin */}
+      {!isPending && !isError && (
+        <BugunProgress
+          bajarilgan={bajarilgan.length}
+          ochiqlar={[...kechikkan, ...bugungi]}
+        />
+      )}
       {/* Topshiriqlardan mendan harakat kutayotganlari (bo'lmasa — ko'rinmaydi) */}
       <BugunTopshiriqXulosasi />
       {isPending ? (
