@@ -71,6 +71,8 @@
   /* Logodagi barg rangi — bajarilish foizini ko'rsatuvchi "suv" */
   --brand-leaf: #6ee7b7;
   --brand-soft: #ecfdf5;
+  /* Progress chizig'ining to'lmagan qismi — fondan ajralib tursin */
+  --brand-track: #c9f2dd;
   /*
     `--brand-soft` fonida yoki oddiy yuzada turadigan brend matni va
     ikonkasi. Yorug' mavzuda u `--brand-primary` bilan AYNAN bir xil,
@@ -138,6 +140,7 @@
     --brand-accent-hover: #6ee7b7;
     --brand-leaf: #34d399;
     --brand-soft: #122e25;
+    --brand-track: #1d4a3a;
     /* Logodagi barg rangi — qorong'i fonda 9:1 dan yuqori kontrast */
     --brand-onsoft: #6ee7b7;
     --brand-ink: #000000;
@@ -181,6 +184,7 @@
   --brand-accent-hover: #6ee7b7;
   --brand-leaf: #34d399;
   --brand-soft: #122e25;
+  --brand-track: #1d4a3a;
   --brand-onsoft: #6ee7b7;
   --brand-ink: #000000;
 
@@ -217,6 +221,7 @@
   --color-brand-accent-hover: var(--brand-accent-hover);
   --color-brand-leaf: var(--brand-leaf);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-track: var(--brand-track);
   --color-brand-onsoft: var(--brand-onsoft);
   --color-brand-ink: var(--brand-ink);
 

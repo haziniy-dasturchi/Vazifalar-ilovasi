@@ -56,7 +56,7 @@ export function BugunProgress({
         aria-valuemax={100}
         aria-valuenow={ulush}
         aria-label={t('sahifa.bugun.progressSoni', { bajarildi: bajarilgan, jami })}
-        className="h-2 overflow-hidden rounded-full bg-surface-sunken"
+        className="h-2 overflow-hidden rounded-full bg-brand-track"
       >
         <div
           className="h-full rounded-full bg-brand-primary transition-[width] duration-500 ease-out"
