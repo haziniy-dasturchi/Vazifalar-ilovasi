@@ -54,10 +54,10 @@ export const KARTA: { raqam: string; egasi: string } = {
 export const ILOVADA_TOLOV_KORSATILSIN = false
 
 /**
- * VAQTINCHA: Payme/Click orqali onlayn xayriya bo'limi ko'rsatilsinmi.
+ * Payme/Click orqali onlayn xayriya bo'limi ko'rsatilsinmi.
  *
- * Payme merchant hali ishga tushmagan — shu sababli saytda ham
- * yashirin. Ishlay boshlaganda `true` qilinsin. Karta raqami
- * bo'limi bunga bog'liq emas.
+ * Payme kassasi 2026-yil 5-dekabrda ishga tushdi. Tizim tugmasi faqat
+ * muhit o'zgaruvchisi (`NEXT_PUBLIC_PAYME_MERCHANT_ID`) sozlangan
+ * bo'lsa ko'rinadi. Karta raqami bo'limi bunga bog'liq emas.
  */
-export const ONLAYN_XAYRIYA_YOQILGAN = false
+export const ONLAYN_XAYRIYA_YOQILGAN = true
