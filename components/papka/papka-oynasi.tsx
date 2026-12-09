@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { onlineManager } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { Check } from 'lucide-react'
+import { Check, ImagePlus, Link2, Plus, Upload } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { useToast } from '@/components/ui/toast'
 import { usePapkaYangilash, usePapkaYaratish } from '@/lib/queries/papkalar'
@@ -13,7 +13,9 @@ import {
   PAPKA_RANGLARI,
   SHABLON_PAPKALAR,
   papkaIkonkasi,
+  rasmliBelgimi,
 } from '@/lib/papka-stillari'
+import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
 import type { Folder } from '@/types/vazifalar'
 import { papkaYoli } from '@/lib/yollar'
 import { useT } from '@/components/app/til-provayder'
@@ -36,6 +38,30 @@ export function PapkaOynasi({
   const [rang, setRang] = useState(papka?.color ?? PAPKA_RANGLARI[2].hex)
   const [ikonka, setIkonka] = useState(papka?.icon ?? 'papka')
   const [izoh, setIzoh] = useState(papka?.izoh ?? '')
+
+  const [yuklashOchiq, setYuklashOchiq] = useState(false)
+  const [havola, setHavola] = useState('')
+  const faylRef = useRef<HTMLInputElement>(null)
+  const ozRang = !PAPKA_RANGLARI.some((r) => r.hex.toLowerCase() === rang.toLowerCase())
+
+  /** Rasm 64×64 ga kichraytirilib, matn (data URL) sifatida saqlanadi */
+  async function rasmniYukla(fayl: File) {
+    try {
+      const url = await kichikRasm(fayl, 64)
+      setIkonka(url)
+      setYuklashOchiq(false)
+    } catch {
+      korsat({ matn: t('papka.rasmXato'), tone: 'xato' })
+    }
+  }
+
+  function havolaniQoy() {
+    const h = havola.trim()
+    if (!h.startsWith('https://') || h.length > 2000) return
+    setIkonka(h)
+    setHavola('')
+    setYuklashOchiq(false)
+  }
 
   const bajarilmoqda = yaratish.isPending || yangilash.isPending
   const nomToliq = nom.trim().length > 0
@@ -114,41 +140,24 @@ export function PapkaOynasi({
           </div>
         )}
 
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-text-muted">
-            {t('papka.nomi')}
-          </span>
-          <div className="flex items-center gap-3 rounded-xl border border-border-control bg-surface px-4 focus-within:border-brand-onsoft">
-            <Oldindan
-              className="size-5 shrink-0"
-              style={{ color: rang }}
-              aria-hidden
-            />
+        {/* Nom va izoh — "Yangi vazifa" oynasidagidek: izoh nom ostidagi
+            kichik, xira maydon (Todoist'dagidek papka sahifasida ko'rinadi) */}
+        <div className="rounded-xl border border-border-control bg-surface px-4 py-1.5 focus-within:border-brand-onsoft">
+          <div className="flex items-center gap-3">
+            <Oldindan className="size-5 shrink-0" style={{ color: rang }} aria-hidden />
             <input
               value={nom}
               onChange={(e) => setNom(e.target.value)}
               placeholder={t('papka.misol')}
+              aria-label={t('papka.nomi')}
               maxLength={120}
               autoFocus
-              className="min-h-touch flex-1 bg-transparent py-3 text-base text-text-strong outline-none placeholder:text-text-faint"
+              autoComplete="off"
+              className="min-h-touch flex-1 bg-transparent py-2 text-base text-text-strong outline-none placeholder:text-text-faint"
             />
           </div>
-        </label>
-
-        {/* Izoh — Todoist'dagidek: papka sahifasida nom ostida ko'rinadi */}
-        <label className="mt-5 block">
-          <span className="mb-2 block text-sm font-medium text-text-muted">
-            {t('papka.izoh')}
-          </span>
-          <textarea
-            value={izoh}
-            onChange={(e) => setIzoh(e.target.value)}
-            placeholder={t('papka.izohJoy')}
-            maxLength={2000}
-            rows={2}
-            className="block w-full resize-y rounded-xl border border-border-control bg-surface px-4 py-3 text-base leading-relaxed text-text-strong outline-none placeholder:text-text-faint focus:border-brand-onsoft"
-          />
-        </label>
+          <IzohMaydoni qiymat={izoh} onChange={setIzoh} maxLength={2000} />
+        </div>
 
         <fieldset className="mt-5">
           <legend className="mb-2 text-sm font-medium text-text-muted">
@@ -170,6 +179,31 @@ export function PapkaOynasi({
                 )}
               </button>
             ))}
+            {/* O'zi xohlagan rang — tizimning rang tanlagichi */}
+            <label
+              title={t('papka.boshqaRang')}
+              className="relative flex size-11 cursor-pointer items-center justify-center rounded-full transition"
+              style={{
+                background: ozRang
+                  ? rang
+                  : 'conic-gradient(#ef4444, #f59e0b, #10b981, #0ea5e9, #6366f1, #ec4899, #ef4444)',
+              }}
+            >
+              <input
+                type="color"
+                value={rang}
+                onChange={(e) => setRang(e.target.value)}
+                aria-label={t('papka.boshqaRang')}
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
+              />
+              {ozRang ? (
+                <Check className="size-5 text-white" aria-hidden />
+              ) : (
+                <span className="flex size-6 items-center justify-center rounded-full bg-surface/90">
+                  <Plus className="size-4 text-text-strong" aria-hidden />
+                </span>
+              )}
+            </label>
           </div>
         </fieldset>
 
@@ -177,7 +211,27 @@ export function PapkaOynasi({
           <legend className="mb-2 text-sm font-medium text-text-muted">
             {t('papka.belgi')}
           </legend>
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid max-h-52 grid-cols-7 gap-2 overflow-y-auto p-0.5">
+            {/* O'z belgisi bor bo'lsa — u ham tanlangan holda ko'rinadi */}
+            {rasmliBelgimi(ikonka) && (
+              <button
+                type="button"
+                aria-pressed
+                className="flex size-11 min-h-0 items-center justify-center rounded-xl border border-brand-onsoft bg-brand-soft"
+              >
+                <Oldindan className="size-6" aria-hidden />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setYuklashOchiq((v) => !v)}
+              aria-expanded={yuklashOchiq}
+              aria-label={t('papka.ozBelgi')}
+              title={t('papka.ozBelgi')}
+              className="flex size-11 min-h-0 items-center justify-center rounded-xl border border-dashed border-border-control text-text-muted transition hover:bg-surface-muted hover:text-brand-onsoft"
+            >
+              <Plus className="size-5" aria-hidden />
+            </button>
             {IKONKA_RUYXATI.filter((n) => n !== 'inbox').map((nomi) => {
               const Ikonka = PAPKA_IKONKALARI[nomi]
               const tanlangan = ikonka === nomi
@@ -202,6 +256,59 @@ export function PapkaOynasi({
               )
             })}
           </div>
+
+          {yuklashOchiq && (
+            <div className="mt-3 space-y-2 rounded-xl bg-surface-muted p-3">
+              <p className="flex items-center gap-1.5 text-sm font-medium text-text-strong">
+                <ImagePlus className="size-4" aria-hidden />
+                {t('papka.ozBelgi')}
+              </p>
+              <input
+                ref={faylRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (f) void rasmniYukla(f)
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => faylRef.current?.click()}
+                className="flex min-h-touch w-full items-center justify-center gap-2 rounded-xl border border-border-control bg-surface px-3 text-sm font-medium text-text-strong transition hover:border-brand-onsoft"
+              >
+                <Upload className="size-4" aria-hidden />
+                {t('papka.rasmYuklash')}
+              </button>
+              <div className="flex items-center gap-2 rounded-xl border border-border-control bg-surface px-3 focus-within:border-brand-onsoft">
+                <Link2 className="size-4 shrink-0 text-text-faint" aria-hidden />
+                <input
+                  value={havola}
+                  onChange={(e) => setHavola(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      havolaniQoy()
+                    }
+                  }}
+                  inputMode="url"
+                  placeholder={t('papka.rasmHavolasi')}
+                  className="min-h-10 min-w-0 flex-1 bg-transparent text-sm text-text-strong outline-none placeholder:text-text-faint"
+                />
+                <button
+                  type="button"
+                  onClick={havolaniQoy}
+                  disabled={!havola.trim().startsWith('https://')}
+                  className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-brand-onsoft disabled:opacity-40"
+                >
+                  {t('umumiy.tayyor')}
+                </button>
+              </div>
+              <p className="text-xs text-text-faint">{t('papka.ozBelgiIzoh')}</p>
+            </div>
+          )}
         </fieldset>
 
         <button
@@ -214,4 +321,38 @@ export function PapkaOynasi({
       </form>
     </Oyna>
   )
+}
+
+/** Rasmni kvadratga sig'dirib, kichik PNG data URL'ga aylantiradi */
+function kichikRasm(fayl: File, olcham: number): Promise<string> {
+  return new Promise((hal, rad) => {
+    if (!fayl.type.startsWith('image/') || fayl.size > 10 * 1024 * 1024) {
+      rad(new Error('rasm emas'))
+      return
+    }
+    const url = URL.createObjectURL(fayl)
+    const img = new Image()
+    img.onload = () => {
+      const kanvas = document.createElement('canvas')
+      kanvas.width = olcham
+      kanvas.height = olcham
+      const ctx = kanvas.getContext('2d')
+      if (!ctx) {
+        URL.revokeObjectURL(url)
+        rad(new Error('kanvas'))
+        return
+      }
+      const k = Math.min(olcham / img.width, olcham / img.height)
+      const w = img.width * k
+      const h = img.height * k
+      ctx.drawImage(img, (olcham - w) / 2, (olcham - h) / 2, w, h)
+      URL.revokeObjectURL(url)
+      hal(kanvas.toDataURL('image/png'))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      rad(new Error('yuklanmadi'))
+    }
+    img.src = url
+  })
 }

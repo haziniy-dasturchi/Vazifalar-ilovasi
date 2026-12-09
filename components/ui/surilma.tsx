@@ -33,6 +33,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import { useT } from '@/components/app/til-provayder'
 import { kochir } from '@/lib/tartib'
+import { ichigaBoshla, ichigaTugat, muzlatilganTartib, useIchigaSurish } from '@/lib/ichiga-surish'
 
 /**
  * Surib tartiblash — vazifalar, kichik vazifalar, bo'limlar (loyihalar)
@@ -116,19 +117,26 @@ export function SurilmaRoyxat<T extends { id: string }>({
   /** Element ota-blokdan chiqmasin (masalan `overflow-hidden` ro'yxat) */
   chegarada?: boolean
   elementlar: readonly T[]
-  /** Yangi tartib — faqat haqiqatan o'zgarganda chaqiriladi */
-  onTartib: (yangiTartib: T[]) => void
+  /** Yangi tartib — faqat haqiqatan o'zgarganda chaqiriladi (va surilgan element ID'si) */
+  onTartib: (yangiTartib: T[], surilganId: string) => void
   /** Ekran o'quvchi uchun element nomi */
   nomi: (element: T) => string
   children: ReactNode
 }) {
   const t = useT()
   const sensorlar = useSurishSensorlari()
+  const { rejim } = useIchigaSurish()
 
   const idlar = useMemo(() => elementlar.map((e) => e.id), [elementlar])
 
   // Surish paytida ro'yxat yo'qolsa (sahifa almashdi) — kursor "musht"da qolib ketmasin
-  useEffect(() => () => document.documentElement.classList.remove('surish-davom'), [])
+  useEffect(
+    () => () => {
+      document.documentElement.classList.remove('surish-davom')
+      ichigaTugat(false)
+    },
+    []
+  )
 
   function topNomi(id: UniqueIdentifier) {
     const el = elementlar.find((e) => e.id === id)
@@ -151,11 +159,13 @@ export function SurilmaRoyxat<T extends { id: string }>({
 
   function tugadi({ active, over }: DragEndEvent) {
     surishTugadi()
+    // Boshqa vazifa ichiga/tashqariga ko'chirildi — tartib o'zgarmaydi
+    if (ichigaTugat(true)) return
     if (!over || active.id === over.id) return
     const eski = idlar.indexOf(String(active.id))
     const yangi = idlar.indexOf(String(over.id))
     if (eski === -1 || yangi === -1) return
-    onTartib(kochir(elementlar, eski, yangi))
+    onTartib(kochir(elementlar, eski, yangi), String(active.id))
   }
 
   return (
@@ -165,15 +175,24 @@ export function SurilmaRoyxat<T extends { id: string }>({
       modifiers={
         chegarada ? [restrictToVerticalAxis, restrictToParentElement] : [restrictToVerticalAxis]
       }
-      onDragStart={surishBoshlandi}
+      onDragStart={(e) => {
+        surishBoshlandi()
+        ichigaBoshla(String(e.active.id), e.activatorEvent)
+      }}
       onDragEnd={tugadi}
-      onDragCancel={surishTugadi}
+      onDragCancel={() => {
+        surishTugadi()
+        ichigaTugat(false)
+      }}
       accessibility={{
         announcements: elonlar,
         screenReaderInstructions: { draggable: t('surish.yoriqnoma') },
       }}
     >
-      <SortableContext items={idlar} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={idlar}
+        strategy={rejim ? muzlatilganTartib : verticalListSortingStrategy}
+      >
         {children}
       </SortableContext>
     </DndContext>

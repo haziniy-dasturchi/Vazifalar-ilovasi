@@ -8,6 +8,7 @@ import type { Topshiriq } from '@/types/vazifalar'
  */
 export type KorinishHolati =
   | 'yangi'
+  | 'rejalashtirildi'
   | 'jarayonda'
   | 'tekshiruvda'
   | 'qaytarildi'
@@ -20,6 +21,7 @@ export const HOLAT_USLUBI: Record<
   { kalit: MatnKaliti; rang: string; fon: string }
 > = {
   yangi: { kalit: 'tk.holat.yangi', rang: '#2563eb', fon: 'rgba(37,99,235,0.12)' },
+  rejalashtirildi: { kalit: 'tk.holat.rejalashtirildi', rang: '#0891b2', fon: 'rgba(8,145,178,0.13)' },
   jarayonda: { kalit: 'tk.holat.jarayonda', rang: '#d97706', fon: 'rgba(245,158,11,0.16)' },
   tekshiruvda: { kalit: 'tk.holat.tekshiruvda', rang: '#7c3aed', fon: 'rgba(124,58,237,0.13)' },
   qaytarildi: { kalit: 'tk.holat.qaytarildi', rang: '#ea580c', fon: 'rgba(234,88,12,0.13)' },
@@ -39,6 +41,7 @@ export function korinishHolati(
   if (kechikkan) return 'kechikkan'
   if (t.holat === 'qabul' && t.qaytarish_sababi) return 'qaytarildi'
   if (t.holat === 'qabul' && vazifaHolati === 'in_progress') return 'jarayonda'
+  if (t.holat === 'qabul' && t.rejalashtirildi_at) return 'rejalashtirildi'
   return 'yangi'
 }
 

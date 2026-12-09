@@ -13,6 +13,7 @@ import { BildirishnomaEslatmasi } from './bildirishnoma-eslatmasi'
 import { YangiVersiya } from './yangi-versiya'
 import { IlovaYangilanishi } from './ilova-yangilanishi'
 import { VazifaOynasi } from '@/components/vazifa/vazifa-oynasi'
+import { IchigaSurish } from '@/components/vazifa/ichiga-surish'
 import { TanishuvProvayder } from '@/components/tanishuv/tanishuv-provayder'
 import { useFoydalanuvchiSorovi, useProfil } from '@/lib/queries/profil'
 import { useAsosiyRoyxatlarniOldindanYuklash } from '@/lib/queries/vazifalar'
@@ -147,6 +148,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {/* Ikkalasi ham kirishni talab qiladi — izoh `providers.tsx` da */}
         <PwaOrnatish />
         <BildirishnomaEslatmasi />
+        <IchigaSurish />
         <YangiVersiya />
         <IlovaYangilanishi />
 

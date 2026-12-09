@@ -1,10 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Heart } from 'lucide-react'
+import { Cloud, Globe, Heart, Server, Store } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
 import { XayriyaBolimi } from '@/components/qollab/xayriya-bolimi'
-import { KartaBolimi } from '@/components/qollab/karta-bolimi'
 import { PulsizYordam } from '@/components/qollab/pulsiz-yordam'
 import { ILOVA_NOMI } from '@/lib/huquqiy'
 import { ilovaNativemi } from '@/lib/platform'
@@ -26,7 +25,7 @@ export function QollabQuvvatlashKorinishi() {
   return (
     <Sahifa
       sarlavha="Loyihani qo‘llab-quvvatlash"
-      tavsif={`${ILOVA_NOMI} hamma uchun bepul. Shunday qolishi sizga ham bog‘liq.`}
+      tavsif={`${ILOVA_NOMI}ni rivojlantirishga oz bo‘lsa ham hissa qo‘shing`}
     >
       <QollabQuvvatlashMazmuni />
     </Sahifa>
@@ -42,59 +41,36 @@ export function QollabQuvvatlashMazmuni() {
   const tolovKorinadi = !native || ILOVADA_TOLOV_KORSATILSIN
 
   return (
-    <div className="space-y-5">
-      {/* Asosiy xabar */}
-      <section className="rounded-2xl bg-brand-soft p-5 md:p-6">
-        <div className="flex items-start gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-primary text-white">
-            <Heart className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-brand-onsoft">
-              {ILOVA_NOMI} mutlaqo bepul
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-text-strong">
-              Reklama yo‘q, pulli tarif yo‘q, ma’lumotlaringiz sotilmaydi.
-              Ilovani ishlatib turish xarajatlarini hozircha muallifning
-              o‘zi ko‘tarib kelmoqda.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* To'lov — darhol ko'rinadigan joyda, asosiy xabardan keyin */}
+    <div className="space-y-4">
+      {/* To'lov — eng yuqorida, kam matn bilan */}
       {tolovKorinadi && ONLAYN_XAYRIYA_YOQILGAN && <XayriyaBolimi />}
-      {tolovKorinadi && <KartaBolimi />}
 
-      {/* Xarajatlar — ataylab summasiz: maqsad hisobot emas, odamga
-          ilova bepul emasligini qisqa tushuntirish */}
+      {/* Pul nimaga ketadi — matn emas, belgilar */}
       <section className="rounded-2xl bg-surface p-4 shadow-card md:p-5">
-        <h2 className="font-semibold text-text-strong">
-          Ilova nimaga xarajat qiladi
-        </h2>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {XARAJATLAR.map((x) => (
-            <li
-              key={x.nom}
-              className="rounded-xl bg-surface-muted px-3.5 py-2.5"
-            >
-              <p className="text-sm font-medium text-text-strong">{x.nom}</p>
-              <p className="text-xs text-text-muted">{x.izoh}</p>
-            </li>
-          ))}
+        <h2 className="text-sm font-semibold text-text-strong">Hissangiz nimaga ketadi</h2>
+        <ul className="mt-3 grid grid-cols-4 gap-2">
+          {XARAJATLAR.map((x) => {
+            const Belgi = BELGILAR[x.belgi]
+            return (
+              <li key={x.nom} className="flex flex-col items-center gap-1.5 text-center">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand-onsoft">
+                  <Belgi className="size-5" aria-hidden />
+                </span>
+                <span className="text-xs font-medium text-text-muted">{x.nom}</span>
+              </li>
+            )
+          })}
         </ul>
-        <p className="mt-3 text-sm leading-relaxed text-text-muted">
-          Bu xarajatlar har oy va har yili takrorlanadi. Sizning
-          qo‘llab-quvvatlashingiz {ILOVA_NOMI} bepul va bardavom qolishiga
-          yordam beradi.
-        </p>
       </section>
 
       <PulsizYordam />
 
-      <p className="px-1 text-center text-sm text-text-muted">
+      <p className="flex items-center justify-center gap-1.5 px-1 text-sm text-text-muted">
+        <Heart className="size-4 text-brand-onsoft" aria-hidden />
         {ILOVA_NOMI}dan foydalanayotganingiz uchun rahmat!
       </p>
     </div>
   )
 }
+
+const BELGILAR = { server: Server, globe: Globe, cloud: Cloud, store: Store } as const

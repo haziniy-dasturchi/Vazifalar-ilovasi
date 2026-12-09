@@ -121,6 +121,7 @@ export type VazifaOzgarishi = Partial<
     | 'folder_id'
     | 'section_id'
     | 'sort_order'
+    | 'parent_id'
   >
 >
 

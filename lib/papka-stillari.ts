@@ -1,23 +1,56 @@
+import { createElement, type CSSProperties } from 'react'
 import type { MatnKaliti } from '@/lib/i18n'
 import {
+  Baby,
   BookOpen,
+  Brain,
   Briefcase,
+  Calendar,
+  Camera,
+  Car,
+  ChefHat,
   CircleDollarSign,
+  Code,
+  Coffee,
+  Dog,
   Dumbbell,
+  FileText,
+  Flag,
   FolderKanban,
+  Gamepad2,
+  Gift,
+  Globe,
   GraduationCap,
+  Hammer,
   Heart,
   House,
   Inbox,
+  Languages,
+  Leaf,
+  Lightbulb,
+  Megaphone,
+  MessageCircle,
+  Music,
+  Palette,
+  PenTool,
+  Pill,
   Plane,
+  Rocket,
+  School,
   ShoppingCart,
   Sparkles,
   Star,
+  Stethoscope,
+  Store,
+  Target,
+  Trophy,
   Users,
+  Wallet,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react'
 
-/** Papka uchun tanlanadigan ranglar */
+/** Papka uchun tayyor ranglar (o'zi xohlagan rangni ham tanlash mumkin) */
 export const PAPKA_RANGLARI = [
   { hex: '#0b3d2e', nom: 'To‘q yashil' },
   { hex: '#10b981', nom: 'Yashil' },
@@ -46,12 +79,76 @@ export const PAPKA_IKONKALARI: Record<string, LucideIcon> = {
   sayohat: Plane,
   yulduz: Star,
   goya: Sparkles,
+  maqsad: Target,
+  gul: Leaf,
+  fikr: Lightbulb,
+  miya: Brain,
+  raketa: Rocket,
+  kubok: Trophy,
+  bayroq: Flag,
+  kalendar: Calendar,
+  hujjat: FileText,
+  qalam: PenTool,
+  rassom: Palette,
+  musiqa: Music,
+  kamera: Camera,
+  oyin: Gamepad2,
+  kod: Code,
+  til: Languages,
+  maktab: School,
+  dunyo: Globe,
+  dokon: Store,
+  hamyon: Wallet,
+  sovga: Gift,
+  qahva: Coffee,
+  oshxona: ChefHat,
+  dori: Pill,
+  shifokor: Stethoscope,
+  bola: Baby,
+  uy_hayvon: Dog,
+  mashina: Car,
+  tamir: Wrench,
+  qurilish: Hammer,
+  elon: Megaphone,
+  suhbat: MessageCircle,
+}
+
+/**
+ * Papka belgisi o'zi yuklagan rasm bo'lishi ham mumkin: `icon` ustunida
+ * kichik rasm (`data:image/...`, ~64 px) yoki internetdagi manzil
+ * (`https://...`). Boshqa hollarda — yuqoridagi tayyor belgi nomi.
+ */
+export function rasmliBelgimi(icon: string | null | undefined): icon is string {
+  return Boolean(icon && (icon.startsWith('data:image/') || icon.startsWith('https://')))
+}
+
+type BelgiProps = { className?: string; style?: CSSProperties; 'aria-hidden'?: boolean | 'true' }
+const rasmBelgilari = new Map<string, LucideIcon>()
+
+/** Rasmni lucide belgisi bilan bir xil ishlatiladigan komponentga o'raydi */
+function rasmBelgisi(src: string): LucideIcon {
+  let k = rasmBelgilari.get(src)
+  if (!k) {
+    const Belgi = ({ className }: BelgiProps) =>
+      createElement('img', {
+        src,
+        alt: '',
+        'aria-hidden': true,
+        draggable: false,
+        referrerPolicy: 'no-referrer',
+        className: `${className ?? ''} rounded object-contain`,
+      })
+    k = Belgi as unknown as LucideIcon
+    rasmBelgilari.set(src, k)
+  }
+  return k
 }
 
 export const IKONKA_RUYXATI = Object.keys(PAPKA_IKONKALARI)
 
 export function papkaIkonkasi(nom: string | null, isInbox = false): LucideIcon {
   if (isInbox) return Inbox
+  if (rasmliBelgimi(nom)) return rasmBelgisi(nom)
   return PAPKA_IKONKALARI[nom ?? 'papka'] ?? FolderKanban
 }
 

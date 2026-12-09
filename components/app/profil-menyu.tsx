@@ -9,7 +9,7 @@ import { useT } from './til-provayder'
 import { useProfil } from '@/lib/queries/profil'
 import { useOrqagaYopish } from '@/lib/orqaga'
 
-export function ProfilMenyu() {
+export function ProfilMenyu({ qisqa = false }: { qisqa?: boolean }) {
   const foydalanuvchi = useFoydalanuvchi()
   const { data: profil } = useProfil()
   const chiqish = useChiqish()
@@ -23,7 +23,7 @@ export function ProfilMenyu() {
   const bosh = ism.trim().charAt(0).toUpperCase() || 'S'
 
   return (
-    <div className="relative border-t border-border-subtle p-3">
+    <div className={`relative border-t border-border-subtle ${qisqa ? 'px-2 py-3' : 'p-3'}`}>
       {ochiq && (
         <>
           <button
@@ -32,7 +32,7 @@ export function ProfilMenyu() {
             onClick={() => setOchiq(false)}
             className="fixed inset-0 z-10 min-h-0 cursor-default"
           />
-          <div className="absolute bottom-full left-3 z-20 mb-2 w-60 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-float">
+          <div className="absolute bottom-full left-2 z-20 mb-2 w-60 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-float">
             <Link
               href="/sozlamalar"
               onClick={() => setOchiq(false)}
@@ -65,7 +65,11 @@ export function ProfilMenyu() {
         type="button"
         onClick={() => setOchiq((v) => !v)}
         aria-expanded={ochiq}
-        className="flex w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-surface-muted"
+        aria-label={qisqa ? ism : undefined}
+        title={qisqa ? ism : undefined}
+        className={`flex w-full items-center gap-3 rounded-xl text-left transition hover:bg-surface-muted ${
+          qisqa ? 'justify-center px-0' : 'px-2'
+        }`}
       >
         {rasm ? (
           // Avatar Google'dan yoki Supabase storage'dan keladi
@@ -83,7 +87,7 @@ export function ProfilMenyu() {
             {bosh}
           </span>
         )}
-        <span className="min-w-0 flex-1">
+        <span className={qisqa ? 'sr-only' : 'min-w-0 flex-1'}>
           <span className="block truncate text-sm font-medium text-text-strong">
             {ism}
           </span>

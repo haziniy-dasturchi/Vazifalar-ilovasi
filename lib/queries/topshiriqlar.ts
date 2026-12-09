@@ -291,6 +291,26 @@ export function useTopshiriqQabul() {
   })
 }
 
+/**
+ * "Kunlik ishlarimga qo'shish": vazifa (sana, papka) oddiy vazifa
+ * yangilanishi bilan o'zgaradi, bu esa faqat topshiriqni
+ * "Rejalashtirildi" deb belgilaydi.
+ */
+export function useTopshiriqRejalashtirish() {
+  const supabase = useSupabase()
+  const qc = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (topshiriqId: string) => {
+      const { error } = await rpcChaqir(supabase, 'topshiriqni_rejalashtir', {
+        p_id: topshiriqId,
+      })
+      if (error) throw new Error(error.message)
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: kalit.topshiriqlarPrefiks }),
+  })
+}
+
 export function useTopshiriqRad() {
   const supabase = useSupabase()
   const qc = useQueryClient()

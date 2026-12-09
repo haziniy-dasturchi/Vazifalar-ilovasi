@@ -146,13 +146,19 @@ describe('kun tartibi (Bugun, Kelgusi...)', () => {
     ])
   })
 
-  it('surilganlar oldinda o‘z tartibida, yangi (NULL) — oxirida', () => {
+  it('qadalganlar o‘z o‘rnida, qolganlari vaqt tartibida atrofida', () => {
     const r = kunTartibi([
-      v('yangi-09:00'),
-      v('b', { kun_tartibi: 1 }),
-      v('a', { kun_tartibi: 0 }),
+      v('09:00'),
+      v('10:00'),
+      v('12:00'),
+      v('qadalgan', { kun_tartibi: 0 }),
     ])
-    expect(r.map((x) => x.id)).toEqual(['a', 'b', 'yangi-09:00'])
+    expect(r.map((x) => x.id)).toEqual(['qadalgan', '09:00', '10:00', '12:00'])
+  })
+
+  it('qadalgan o‘rni ro‘yxatdan katta bo‘lsa — oxirida', () => {
+    const r = kunTartibi([v('09:00'), v('q', { kun_tartibi: 7 })])
+    expect(r.map((x) => x.id)).toEqual(['09:00', 'q'])
   })
 
   it('bajarilganlar oxirida', () => {
@@ -160,13 +166,17 @@ describe('kun tartibi (Bugun, Kelgusi...)', () => {
     expect(r.map((x) => x.id)).toEqual(['ochiq', 'done'])
   })
 
-  it('o‘zgarishlar: NULL ham yoziladi, joyidagisi yo‘q', () => {
+  it('o‘zgarishlar: faqat surilgan va avval qadalganlar yoziladi', () => {
     expect(
-      kunTartibOzgarishlari([
-        { id: 'a', kun_tartibi: 0 },
-        { id: 'b', kun_tartibi: null },
-        { id: 'c', kun_tartibi: 5 },
-      ])
+      kunTartibOzgarishlari(
+        [
+          { id: 'a', kun_tartibi: null },
+          { id: 'b', kun_tartibi: null },
+          { id: 'c', kun_tartibi: 5 },
+          { id: 'd', kun_tartibi: null },
+        ],
+        'b'
+      )
     ).toEqual([
       { id: 'b', kun_tartibi: 1 },
       { id: 'c', kun_tartibi: 2 },

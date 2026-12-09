@@ -671,6 +671,16 @@ export function useVazifaYangilash() {
       const eskiVazifa = joriyVazifa(qc, id)
       keshdaYangila(qc, id, ozgarish as Partial<Task>)
       if (eskiVazifa) royxatlarniKochir(qc, eskiVazifa, { ...eskiVazifa, ...ozgarish })
+      // Boshqa vazifa ichiga (yoki undan tashqariga) surildi — umumiy
+      // kichik vazifalar keshi faqat ota-vazifasi borlarni saqlaydi
+      if ('parent_id' in ozgarish && eskiVazifa) {
+        const yangi = { ...eskiVazifa, ...ozgarish } as Task
+        qc.setQueryData<Task[]>(kalit.subtasklar(), (eski) => {
+          if (!eski) return eski
+          const qolgan = eski.filter((v) => v.id !== id)
+          return yangi.parent_id ? [...qolgan, yangi] : qolgan
+        })
+      }
       return { nusxa }
     },
 

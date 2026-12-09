@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import {
   CalendarDays,
+  CalendarPlus,
   ChevronRight,
   Check,
   MessageCircle,
@@ -30,6 +31,7 @@ import {
   type KorinishHolati,
 } from './holat'
 import { QarorOynasi, type Qaror } from './qaror-oynasi'
+import { KunlikkaQoshish } from './kunlikka-qoshish'
 
 export function topshiriqYoli(id: string) {
   return `/topshiriq?id=${id}`
@@ -129,6 +131,10 @@ export function TopshiriqKartasi({
   const bekor = useTopshiriqBekor()
   const [qaror, setQaror] = useState<Qaror | null>(null)
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
+  const [kunlikkaOchiq, setKunlikkaOchiq] = useState(false)
+  // Menga kelgan va hali ishdagi topshiriq — kunlik ishlarga qo'shsa bo'ladi
+  const kunlikkaMumkin =
+    !menYuborganman && topshiriq.holat === 'qabul' && Boolean(topshiriq.vazifa_id)
 
   const kim = qarshiIsm ?? (menYuborganman ? topshiriq.qabul_qiluvchi_email : '…')
   const sana = sanaOraligi(topshiriq)
@@ -234,6 +240,21 @@ export function TopshiriqKartasi({
                 <MessageCircle className="size-4" aria-hidden />
                 {yangiXabar > 0 && yangiXabar}
               </span>
+              {kunlikkaMumkin && (
+                <button
+                  type="button"
+                  onClick={() => setKunlikkaOchiq(true)}
+                  aria-label={t('tk.kunlikka')}
+                  title={t('tk.kunlikka')}
+                  className={`relative z-10 flex size-8 min-h-0 items-center justify-center rounded-lg transition ${
+                    topshiriq.rejalashtirildi_at
+                      ? 'text-text-muted hover:bg-surface-muted'
+                      : 'bg-brand-soft text-brand-onsoft hover:bg-brand-soft/70'
+                  }`}
+                >
+                  <CalendarPlus className="size-4" aria-hidden />
+                </button>
+              )}
               {menYuborganman && !yopiq && (
                 <button
                   type="button"
@@ -261,6 +282,10 @@ export function TopshiriqKartasi({
           </div>
         </div>
       </div>
+
+      {kunlikkaOchiq && (
+        <KunlikkaQoshish topshiriq={topshiriq} yop={() => setKunlikkaOchiq(false)} />
+      )}
 
       {qaror && (
         <QarorOynasi topshiriqId={topshiriq.id} qaror={qaror} yop={() => setQaror(null)} />

@@ -166,6 +166,8 @@ export type Topshiriq = {
   topshirilgan_at?: string | null
   qaytarish_sababi?: string | null
   tasdiqlangan_at?: string | null
+  /** Ijrochi kunlik ishlariga qo'shgan payt ("Rejalashtirildi") */
+  rejalashtirildi_at?: string | null
   /** Bir yuborishda bir nechta odamga ketgan nusxalar umumiy belgisi */
   guruh_id?: string | null
   takror?: TopshiriqTakrori | null

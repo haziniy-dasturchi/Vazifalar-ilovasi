@@ -1,18 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CircleCheck, Gift, Heart, Loader2, ShieldCheck } from 'lucide-react'
+import { CircleCheck, Coffee, Loader2, ShieldCheck, Smile } from 'lucide-react'
 import { ClickBelgisi, PaymeBelgisi } from '@/components/qollab/tolov-belgilari'
 import { useToast } from '@/components/ui/toast'
 import { useSupabase } from '@/lib/supabase/use-supabase'
+import { OYLIK_HISSA } from '@/lib/qollab'
 import {
-  IZOH_ENG_KOP,
-  ENG_KAM_SUMMA,
-  ENG_KOP_SUMMA,
-  TAYYOR_SUMMALAR,
   clickHavolasi,
   paymeHavolasi,
-  summaTogrimi,
   tolovSozlamasi,
   type TolovTizimi,
 } from '@/lib/xayriya'
@@ -44,29 +40,38 @@ const sonFormat = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 /** Payme/Click'dan qaytgach shu belgi bilan keladi */
 const QAYTISH_BELGISI = 'rahmat'
 
+/** "Bu oy bepul" tanlovi — shu qurilmada, oy bo'yicha (masalan, `2026-12`) */
+const BEPUL_OY_KALITI = 'samara:bepul-oy'
+const joriyOy = () => new Date().toISOString().slice(0, 7)
+
+function bepulOyMi(): boolean {
+  try {
+    return localStorage.getItem(BEPUL_OY_KALITI) === joriyOy()
+  } catch {
+    return false
+  }
+}
+
 /**
- * Bir teginishda xayriya: summa -> Payme yoki Click -> to'lov.
+ * Oylik hissa — bitta kichik summa (4 900 so'm) va ikki yo'l:
+ *  - to'lash (Payme yoki Click — qaysi biri sozlangan bo'lsa);
+ *  - "Bu oy imkonim yo'q" — to'lamasdan, bemalol foydalanaverish.
  *
- * Tugma bosilganda bazada "kutilmoqda" holatidagi xayriya ochiladi va
- * odam to'lov sahifasiga o'tadi. Telefonda Payme/Click ilovasi bo'lsa,
- * u o'zi ochiladi. To'lovdan keyin shu sahifaga `?rahmat=1` bilan
- * qaytadi — u yerda xayriya holati tekshiriladi.
+ * Ehson so'rash ohangi ataylab yo'q: bu ilovaning oddiy oylik narxi,
+ * faqat majburiy emas. To'lov tugmasi bosilganda bazada "kutilmoqda"
+ * xayriyasi ochiladi va odam to'lov sahifasiga o'tadi; qaytganda
+ * (`?rahmat=1`) holat tekshiriladi.
  */
 export function XayriyaBolimi() {
   const supabase = useSupabase()
   const { korsat } = useToast()
   const sozlama = tolovSozlamasi()
 
-  const [summa, setSumma] = useState<number>(TAYYOR_SUMMALAR[1])
-  const [boshqa, setBoshqa] = useState('')
-  const [izoh, setIzoh] = useState('')
-  const [etirof, setEtirof] = useState(false)
-  const [tizim, setTizim] = useState<TolovTizimi>('payme')
   const [yuborilmoqda, setYuborilmoqda] = useState<TolovTizimi | null>(null)
   const [natija, setNatija] = useState<'tekshirilmoqda' | 'tolandi' | 'kutilmoqda' | null>(null)
+  const [bepul, setBepul] = useState(false)
 
-  const tanlangan = boshqa ? Number(boshqa.replace(/\D/g, '')) : summa
-  const togri = summaTogrimi(tanlangan)
+  useEffect(() => setBepul(bepulOyMi()), [])
 
   // To'lovdan qaytdikmi? Payme/Click tasdig'i serverga biroz kechikib
   // kelishi mumkin — bir necha marta qayta so'raymiz
@@ -99,212 +104,142 @@ export function XayriyaBolimi() {
   }, [supabase])
 
   async function tola(tizim: TolovTizimi) {
-    if (!togri || yuborilmoqda) return
+    if (yuborilmoqda) return
     setYuborilmoqda(tizim)
     try {
       const { data: id, error } = await xom(supabase).rpc('xayriya_yarat', {
-        p_summa_som: tanlangan,
+        p_summa_som: OYLIK_HISSA,
         p_tizim: tizim,
-        p_izoh: izoh.trim() || null,
-        p_etirof: etirof,
+        p_izoh: null,
+        p_etirof: false,
       })
       if (error || typeof id !== 'string') throw error ?? new Error('ID qaytmadi')
 
       const qaytish = `${window.location.origin}${window.location.pathname}?${QAYTISH_BELGISI}=1`
-      const manzil =
+      window.location.href =
         tizim === 'payme'
-          ? paymeHavolasi(sozlama.payme!, id, tanlangan, qaytish)
-          : clickHavolasi(sozlama.click!, id, tanlangan, qaytish)
-      window.location.href = manzil
+          ? paymeHavolasi(sozlama.payme!, id, OYLIK_HISSA, qaytish)
+          : clickHavolasi(sozlama.click!, id, OYLIK_HISSA, qaytish)
     } catch {
       korsat({ matn: 'To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urining.', tone: 'xato' })
       setYuborilmoqda(null)
     }
   }
 
-  // Bitta tizim sozlangan bo'lsa — u tanlangan; ikkalasi bo'lsa Payme birinchi
+  function bepulTanla() {
+    try {
+      localStorage.setItem(BEPUL_OY_KALITI, joriyOy())
+    } catch {
+      // saqlab bo'lmadi — baribir shu safar ko'rsatamiz
+    }
+    setBepul(true)
+  }
+
+  function bepulniBekorQil() {
+    try {
+      localStorage.removeItem(BEPUL_OY_KALITI)
+    } catch {
+      // e'tiborsiz
+    }
+    setBepul(false)
+  }
+
   const tizimlar: TolovTizimi[] = [
     ...(sozlama.payme ? (['payme'] as const) : []),
     ...(sozlama.click ? (['click'] as const) : []),
   ]
-  const faolTizim: TolovTizimi | undefined = tizimlar.includes(tizim) ? tizim : tizimlar[0]
-
-  if (!faolTizim) return null
+  if (tizimlar.length === 0) return null
 
   return (
     <section className="overflow-hidden rounded-2xl bg-surface shadow-card">
-      {/* Sarlavha va tanlangan summa — sahifaning eng ko'zga tashlanadigan joyi */}
-      <div className="bg-brand-soft px-4 pt-4 pb-5 md:px-5">
-        <h2 className="flex items-center gap-2 font-semibold text-brand-onsoft">
-          <Gift className="size-4" aria-hidden />
-          Onlayn qo‘llab-quvvatlash
-        </h2>
-        <p className="mt-1 text-sm text-text-muted">
-          Summani tanlang va bir teginishda to‘lang.
+      <div className="flex flex-col items-center bg-brand-soft px-4 pt-6 pb-5 text-center">
+        <span className="flex size-12 items-center justify-center rounded-full bg-surface text-brand-onsoft shadow-card">
+          <Coffee className="size-6" aria-hidden />
+        </span>
+        <p className="mt-3 text-sm font-medium text-text-muted">Oylik hissa</p>
+        <p className="mt-0.5 text-4xl font-bold tracking-tight text-text-strong tabular-nums">
+          {sonFormat(OYLIK_HISSA)}
+          <span className="ml-1.5 text-lg font-semibold text-text-muted">so‘m</span>
         </p>
-        <p
-          className="mt-4 text-center text-4xl font-bold tracking-tight text-text-strong tabular-nums"
-          aria-live="polite"
-        >
-          {togri || !boshqa ? sonFormat(tanlangan) : '—'}
-          <span className="ml-2 text-lg font-semibold text-text-muted">so‘m</span>
-        </p>
+        <p className="mt-1 text-sm text-text-muted">bir piyola choy narxi</p>
       </div>
 
-      <div className="p-4 md:p-5">
+      <div className="space-y-3 p-4 md:p-5">
         {natija === 'tolandi' ? (
-          <div className="mb-4 flex items-start gap-3 rounded-xl bg-brand-soft p-4">
-            <CircleCheck className="mt-0.5 size-5 shrink-0 text-brand-onsoft" aria-hidden />
-            <p className="text-sm text-text-strong">
-              <span className="font-semibold">Katta rahmat!</span> To‘lovingiz
-              qabul qilindi. Siz loyihaning davom etishiga hissa qo‘shdingiz.
-            </p>
-          </div>
+          <Xabar belgi={<CircleCheck className="size-5" aria-hidden />}>
+            <span className="font-semibold">Katta rahmat!</span> To‘lovingiz qabul qilindi.
+          </Xabar>
         ) : natija === 'tekshirilmoqda' ? (
-          <p className="mb-4 flex items-center gap-2 rounded-xl bg-surface-muted p-3 text-sm text-text-muted">
+          <p className="flex items-center justify-center gap-2 rounded-xl bg-surface-muted p-3 text-sm text-text-muted">
             <Loader2 className="size-4 animate-spin" aria-hidden />
             To‘lov tekshirilmoqda…
           </p>
         ) : natija === 'kutilmoqda' ? (
-          <p className="mb-4 rounded-xl bg-surface-muted p-3 text-sm text-text-muted">
-            To‘lov hali tasdiqlanmadi. Agar pul yechilgan bo‘lsa, bir necha
-            daqiqada tasdiqlanadi.
+          <p className="rounded-xl bg-surface-muted p-3 text-center text-sm text-text-muted">
+            To‘lov hali tasdiqlanmadi. Pul yechilgan bo‘lsa, bir necha daqiqada tasdiqlanadi.
           </p>
         ) : null}
 
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {TAYYOR_SUMMALAR.map((s) => {
-            const faol = !boshqa && summa === s
-            return (
-              <button
-                key={s}
-                type="button"
-                onClick={() => {
-                  setSumma(s)
-                  setBoshqa('')
-                }}
-                aria-pressed={faol}
-                className={`min-h-touch rounded-xl border-2 px-2 text-sm font-semibold tabular-nums transition ${
-                  faol
-                    ? 'border-brand-primary bg-brand-soft text-brand-onsoft'
-                    : 'border-border-subtle text-text-strong hover:bg-surface-muted'
-                }`}
-              >
-                {sonFormat(s)}
-              </button>
-            )
-          })}
-        </div>
+        {bepul && natija !== 'tolandi' ? (
+          <Xabar belgi={<Smile className="size-5" aria-hidden />}>
+            <span className="font-semibold">Bemalol!</span> Bu oy ham bepul foydalanavering.
+            <button
+              type="button"
+              onClick={bepulniBekorQil}
+              className="mt-1 block text-sm font-medium text-brand-onsoft underline underline-offset-2"
+            >
+              Baribir to‘layman
+            </button>
+          </Xabar>
+        ) : (
+          <>
+            <div className={`grid gap-2 ${tizimlar.length > 1 ? 'grid-cols-2' : ''}`}>
+              {tizimlar.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => tola(t)}
+                  disabled={yuborilmoqda !== null}
+                  aria-label={`${t === 'payme' ? 'Payme' : 'Click'} orqali ${sonFormat(OYLIK_HISSA)} so‘m to‘lash`}
+                  className="flex min-h-[3.5rem] items-center justify-center gap-2 rounded-xl border-2 border-border-subtle px-3 transition hover:border-brand-primary hover:bg-brand-soft disabled:opacity-50"
+                >
+                  {yuborilmoqda === t ? (
+                    <Loader2 className="size-5 animate-spin text-text-muted" aria-hidden />
+                  ) : t === 'payme' ? (
+                    <PaymeBelgisi className="h-7" />
+                  ) : (
+                    <ClickBelgisi className="h-7 text-text-strong" />
+                  )}
+                </button>
+              ))}
+            </div>
 
-        <label
-          className={`mt-2 flex min-h-touch items-center gap-2 rounded-xl border-2 px-3 transition ${
-            boshqa ? 'border-brand-primary' : 'border-border-subtle'
-          } focus-within:border-brand-primary`}
-        >
-          <span className="shrink-0 text-sm text-text-muted">Boshqa summa</span>
-          <input
-            inputMode="numeric"
-            value={boshqa ? sonFormat(Number(boshqa)) : ''}
-            onChange={(e) => setBoshqa(e.target.value.replace(/\D/g, '').slice(0, 8))}
-            placeholder="masalan, 15 000"
-            className="min-w-0 flex-1 bg-transparent text-right text-sm font-semibold text-text-strong tabular-nums outline-none placeholder:font-normal placeholder:text-text-faint"
-          />
-          <span className="shrink-0 text-sm text-text-muted">so‘m</span>
-        </label>
-        {boshqa && !togri && (
-          <p className="mt-1 text-xs text-danger">
-            {sonFormat(ENG_KAM_SUMMA)} dan {sonFormat(ENG_KOP_SUMMA)} so‘mgacha
-          </p>
+            {natija !== 'tolandi' && (
+              <button
+                type="button"
+                onClick={bepulTanla}
+                className="flex min-h-touch w-full items-center justify-center rounded-xl px-3 text-sm font-medium text-text-muted transition hover:bg-surface-muted hover:text-text-strong"
+              >
+                Bu oy imkonim yo‘q — bepul foydalanaman
+              </button>
+            )}
+          </>
         )}
 
-        {/* To'lov tizimi — kartalar, tanlangani belgili */}
-        <p className="mt-5 text-sm font-medium text-text-strong">To‘lov tizimi</p>
-        <div role="radiogroup" aria-label="To‘lov tizimi" className={`mt-2 grid gap-2 ${tizimlar.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-          {tizimlar.map((t) => {
-            const faol = faolTizim === t
-            return (
-              <button
-                key={t}
-                type="button"
-                role="radio"
-                aria-checked={faol}
-                onClick={() => setTizim(t)}
-                className={`flex min-h-[3.5rem] items-center justify-between gap-3 rounded-xl border-2 px-4 transition ${
-                  faol
-                    ? 'border-brand-primary bg-brand-soft'
-                    : 'border-border-subtle hover:bg-surface-muted'
-                }`}
-              >
-                {t === 'payme' ? (
-                  <PaymeBelgisi className="h-7" />
-                ) : (
-                  <ClickBelgisi className="h-7 text-text-strong" />
-                )}
-                <span
-                  aria-hidden
-                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                    faol ? 'border-brand-primary' : 'border-border-control'
-                  }`}
-                >
-                  {faol && <span className="size-2.5 rounded-full bg-brand-primary" />}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/*
-          Izoh — ixtiyoriy. To'lov tasdiqlangach Samara jamoasining fikrlar
-          guruhiga boradi. Ism kanalda faqat odam rozi bo'lsa tilga olinadi.
-        */}
-        <label className="mt-5 block">
-          <span className="text-sm font-medium text-text-strong">
-            Nima uchun Samara’ni qo‘llab-quvvatlayapsiz?
-          </span>
-          <span className="ml-1 text-xs text-text-faint">(ixtiyoriy)</span>
-          <textarea
-            value={izoh}
-            onChange={(e) => setIzoh(e.target.value.slice(0, IZOH_ENG_KOP))}
-            rows={2}
-            maxLength={IZOH_ENG_KOP}
-            placeholder="Masalan: ilova kunimni tartibga solishga yordam berdi"
-            className="mt-1.5 block w-full resize-none rounded-xl border-2 border-border-subtle bg-transparent px-3 py-2.5 text-sm text-text-strong outline-none placeholder:text-text-faint focus:border-brand-primary"
-          />
-        </label>
-
-        <label className="mt-2 flex cursor-pointer items-start gap-2.5 text-sm text-text-muted">
-          <input
-            type="checkbox"
-            checked={etirof}
-            onChange={(e) => setEtirof(e.target.checked)}
-            className="mt-0.5 size-4 shrink-0 accent-[var(--brand-primary)]"
-          />
-          <span>
-            Ismimni Samara’ning Telegram kanalida minnatdorchilik bilan tilga
-            olishlariga roziman
-          </span>
-        </label>
-
-        <button
-          type="button"
-          onClick={() => tola(faolTizim)}
-          disabled={!togri || yuborilmoqda !== null}
-          className="mt-5 flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-50"
-        >
-          {yuborilmoqda ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <Heart className="size-4" aria-hidden />
-          )}
-          {togri ? `${sonFormat(tanlangan)} so‘m to‘lash` : 'To‘lash'}
-        </button>
-
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-text-faint">
+        <p className="flex items-center justify-center gap-1.5 text-xs text-text-faint">
           <ShieldCheck className="size-3.5" aria-hidden />
-          Karta ma’lumotlari {faolTizim === 'payme' ? 'Payme' : 'Click'} sahifasida
-          kiritiladi — bizga ko‘rinmaydi
+          Karta ma’lumotlari to‘lov tizimida kiritiladi — bizga ko‘rinmaydi
         </p>
       </div>
     </section>
+  )
+}
+
+function Xabar({ belgi, children }: { belgi: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 rounded-xl bg-brand-soft p-4 text-brand-onsoft">
+      <span className="mt-0.5 shrink-0">{belgi}</span>
+      <div className="text-sm text-text-strong">{children}</div>
+    </div>
   )
 }

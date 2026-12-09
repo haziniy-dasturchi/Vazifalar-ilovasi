@@ -12,9 +12,6 @@
 
 export type TolovTizimi = 'payme' | 'click'
 
-/** Tayyor summalar (so'm) — tugmalar */
-export const TAYYOR_SUMMALAR = [5_000, 10_000, 20_000, 50_000, 100_000] as const
-
 /** "Nima uchun qo'llab-quvvatlayapsiz" izohining eng ko'p uzunligi (bazada ham shunday) */
 export const IZOH_ENG_KOP = 500
 export const ENG_KAM_SUMMA = 1_000

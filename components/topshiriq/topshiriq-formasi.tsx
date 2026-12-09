@@ -5,6 +5,7 @@ import { Send } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { useToast } from '@/components/ui/toast'
 import { MuhimlikTanlagich } from '@/components/vazifa/muhimlik-tanlagich'
+import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
 import { useT } from '@/components/app/til-provayder'
 import {
   useOnlaynmi,
@@ -17,8 +18,6 @@ import { KimgaTanlagich } from './kimga-tanlagich'
 import { MuddatTanlagich, type Muddat } from './muddat-tanlagich'
 import { UlashishOynasi } from './ulashish'
 
-const maydon =
-  'w-full rounded-xl border border-border-control bg-surface px-3.5 text-[0.9375rem] text-text-strong outline-none placeholder:text-text-faint focus:border-brand-onsoft'
 const yorliq = 'mb-1.5 block text-sm font-semibold text-text-strong'
 
 /**
@@ -135,33 +134,20 @@ export function TopshiriqFormasi({
           </section>
         )}
 
-        <section>
-          <label htmlFor="tk-sarlavha" className={yorliq}>
-            {t('topshiriq.sarlavha')}
-          </label>
+        {/* Nom va izoh — "Yangi vazifa" oynasidagidek: yorliqsiz, izoh
+            nom ostidagi kichik, xira maydon */}
+        <section className="rounded-xl border border-border-control px-3.5 py-1.5 focus-within:border-brand-onsoft">
           <input
             id="tk-sarlavha"
+            autoComplete="off"
             value={sarlavha}
             onChange={(e) => setSarlavha(e.target.value)}
-            placeholder={t('tk.sarlavhaJoy')}
+            placeholder={t('topshiriq.sarlavha')}
+            aria-label={t('topshiriq.sarlavha')}
             maxLength={500}
-            className={`min-h-11 ${maydon}`}
+            className="min-h-10 w-full bg-transparent text-[0.9375rem] font-medium text-text-strong outline-none placeholder:font-normal placeholder:text-text-faint"
           />
-        </section>
-
-        <section>
-          <label htmlFor="tk-izoh" className={yorliq}>
-            {t('tk.batafsil')}
-          </label>
-          <textarea
-            id="tk-izoh"
-            value={izoh}
-            onChange={(e) => setIzoh(e.target.value)}
-            placeholder={t('tk.izohJoy')}
-            maxLength={2000}
-            rows={5}
-            className={`min-h-32 resize-y py-2.5 leading-relaxed ${maydon}`}
-          />
+          <IzohMaydoni qiymat={izoh} onChange={setIzoh} maxLength={2000} />
         </section>
 
         <section>

@@ -103,23 +103,28 @@ export function qolTartibi(vazifalar: Task[]): Task[] {
 }
 
 /**
- * "Aqlli" ro'yxatlar (Bugun, Jarayonda, Kelgusi, Kechki reja) uchun:
- * odam surib qo'ygan tartib (`kun_tartibi`) ustun, hali surilmaganlar
- * (NULL) — ulardan keyin, sahifaning o'z tartibida (vaqt, muhimlik).
+ * "Aqlli" ro'yxatlar (Bugun, Jarayonda, Kelgusi, Kechki reja) uchun.
+ *
+ * Asosiy qoida — sahifaning o'z tartibi (Bugun'da: vaqt bo'yicha,
+ * ertarog'i tepada). Faqat odam QO'LDA SURGAN vazifalar istisno: ular
+ * `kun_tartibi` da yozilgan o'rinda "qadalib" turadi, qolganlari esa
+ * ular atrofida vaqt tartibida oqadi. Shunda bitta ishni surish
+ * butun ro'yxatni qo'lda tartiblanganga aylantirib qo'ymaydi.
  * Bajarilganlar baribir oxirida.
  *
- * `asosiy` — sahifa allaqachon o'z qoidasi bilan tartiblagan ro'yxat;
- * hech kim surmagan bo'lsa, natija aynan shu tartibda qoladi.
+ * `asosiy` — sahifa allaqachon o'z qoidasi bilan tartiblagan ro'yxat.
  */
 export function kunTartibi(asosiy: Task[]): Task[] {
-  const orni = new Map(asosiy.map((v, i) => [v.id, i]))
-  const qiymat = (v: Task) => v.kun_tartibi ?? Number.MAX_SAFE_INTEGER
-  return [...asosiy].sort(
-    (a, b) =>
-      Number(a.status === 'done') - Number(b.status === 'done') ||
-      qiymat(a) - qiymat(b) ||
-      orni.get(a.id)! - orni.get(b.id)!
-  )
+  const ochiq = asosiy.filter((v) => v.status !== 'done')
+  const bajarilgan = asosiy.filter((v) => v.status === 'done')
+  const qadalgan = ochiq
+    .filter((v) => v.kun_tartibi !== null)
+    .sort((a, b) => a.kun_tartibi! - b.kun_tartibi!)
+  const natija = ochiq.filter((v) => v.kun_tartibi === null)
+  for (const v of qadalgan) {
+    natija.splice(Math.min(v.kun_tartibi!, natija.length), 0, v)
+  }
+  return [...natija, ...bajarilgan]
 }
 
 /**

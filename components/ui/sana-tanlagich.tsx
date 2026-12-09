@@ -427,6 +427,121 @@ function SanaPaneli({
             <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-surface-sunken" />
           )}
 
+          {/* Takrorlanish — ENG TEPADA (sanadan oldin): pastda turganda
+              ko'pchilik uning borligini sezmay qolardi. Sana tanlanmagan
+              bo'lsa ham ko'rinadi; takrorlanish tanlansa va sana bo'lmasa,
+              boshlanish sanasi avtomatik bugundan qo'yiladi. */}
+          <div className="mb-1 border-b border-border-subtle pb-1">
+            <button
+              type="button"
+              onClick={() => setTakrorOchiq(!takrorOchiq)}
+              aria-expanded={takrorOchiq}
+              className="flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition hover:bg-surface-muted"
+            >
+              <Repeat2 className="size-4 shrink-0 text-text-faint" aria-hidden />
+              <span className="flex-1 font-medium text-text-strong">
+                {takrorlanish ? takrorMatni(takrorlanish, t) : t('sana.takrorlanish')}
+              </span>
+              {takrorlanish && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onTakrorlanishChange(null)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation()
+                      e.preventDefault()
+                      onTakrorlanishChange(null)
+                    }
+                  }}
+                  aria-label={t('sana.takrorniOlib')}
+                  className="flex size-7 min-h-0 shrink-0 items-center justify-center rounded-full text-text-faint transition hover:bg-surface-sunken hover:text-text-strong"
+                >
+                  <X className="size-3.5" aria-hidden />
+                </span>
+              )}
+            </button>
+
+            {takrorOchiq && (
+              <div className="px-2 pb-1">
+                <div className="flex flex-wrap gap-1.5">
+                  {TAKRORLANISH_VARIANTLARI.map((v) => {
+                    const tanlangan = takrorlanish === v.qiymat
+                    return (
+                      <button
+                        key={v.qiymat}
+                        type="button"
+                        onClick={() => {
+                          // Takrorlanish boshlanish sanasisiz ma'nosiz —
+                          // sana tanlanmagan bo'lsa bugundan boshlaymiz
+                          if (!sana) onSanaChange(isoGa(new Date()))
+                          onTakrorlanishChange(v.qiymat)
+                        }}
+                        aria-pressed={tanlangan}
+                        className={`min-h-0 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                          tanlangan
+                            ? 'border-brand-onsoft bg-brand-soft text-brand-onsoft'
+                            : 'border-border-subtle text-text-muted hover:bg-surface-muted'
+                        }`}
+                      >
+                        {t(v.kalit)}
+                      </button>
+                    )
+                  })}
+
+                  {/*
+                    "Boshqa…" — tayyor to'rtta variant yetmaganda.
+                    Oyna ochilishidan oldin shu panel yopiladi.
+                  */}
+                  <button
+                    type="button"
+                    onClick={boshqaniOch}
+                    className="min-h-0 rounded-full border border-dashed border-border-control px-2.5 py-1 text-xs font-medium text-text-strong transition hover:bg-surface-muted"
+                  >
+                    {t('takror.boshqa')}
+                  </button>
+                </div>
+
+                {/*
+                  O'z jadvalini yig'ish: kerakli kunlarni bosib
+                  belgilanadi ("har se, chor, pay").
+
+                  Nega alohida oyna emas: mijoz "sodda ko'rinishda"
+                  so'ragan, va bu yerda bor-yo'g'i yetti tugma kerak —
+                  ularni shu panelning o'ziga sig'dirish mumkin, ya'ni
+                  qo'shimcha modal ochib-yopish shart emas.
+                */}
+                <p className="mt-3 mb-1.5 text-xs font-medium text-text-muted">
+                  {t('sana.kunlarniTanlang')}
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {KUN_RAQAMLARI.map((kun) => {
+                    const belgilangan = tanlanganKunlar.includes(kun)
+                    return (
+                      <button
+                        key={kun}
+                        type="button"
+                        onClick={() => kunniAlmashtir(kun)}
+                        aria-pressed={belgilangan}
+                        aria-label={t(`kun.${kun}.toliq` as MatnKaliti)}
+                        className={`min-h-0 min-w-9 rounded-lg border px-2 py-1.5 text-xs font-medium transition ${
+                          belgilangan
+                            ? 'border-brand-onsoft bg-brand-soft text-brand-onsoft'
+                            : 'border-border-subtle text-text-muted hover:bg-surface-muted'
+                        }`}
+                      >
+                        {t(`kun.${kun}.qisqa` as MatnKaliti)}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/*
             Tezkor sana qatorlari BITTA ustunda.
             Oldin ikki ustun edi va "Keyingi hafta" nomi yonidagi sana
@@ -607,119 +722,6 @@ function SanaPaneli({
             </div>
           )}
 
-          {/* Takrorlanish — sana tanlanmagan bo'lsa ham doim ko'rinadi.
-              Todoist'dagi kabi: takrorlanish tanlansa va sana bo'lmasa,
-              boshlanish sanasi avtomatik bugundan qo'yiladi. */}
-          <div className="border-t border-border-subtle py-1">
-            <button
-              type="button"
-              onClick={() => setTakrorOchiq(!takrorOchiq)}
-              aria-expanded={takrorOchiq}
-              className="flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition hover:bg-surface-muted"
-            >
-              <Repeat2 className="size-4 shrink-0 text-text-faint" aria-hidden />
-              <span className="flex-1 font-medium text-text-strong">
-                {takrorlanish ? takrorMatni(takrorlanish, t) : t('sana.takrorlanish')}
-              </span>
-              {takrorlanish && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onTakrorlanishChange(null)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.stopPropagation()
-                      e.preventDefault()
-                      onTakrorlanishChange(null)
-                    }
-                  }}
-                  aria-label={t('sana.takrorniOlib')}
-                  className="flex size-7 min-h-0 shrink-0 items-center justify-center rounded-full text-text-faint transition hover:bg-surface-sunken hover:text-text-strong"
-                >
-                  <X className="size-3.5" aria-hidden />
-                </span>
-              )}
-            </button>
-
-            {takrorOchiq && (
-              <div className="px-2 pb-1">
-                <div className="flex flex-wrap gap-1.5">
-                  {TAKRORLANISH_VARIANTLARI.map((v) => {
-                    const tanlangan = takrorlanish === v.qiymat
-                    return (
-                      <button
-                        key={v.qiymat}
-                        type="button"
-                        onClick={() => {
-                          // Takrorlanish boshlanish sanasisiz ma'nosiz —
-                          // sana tanlanmagan bo'lsa bugundan boshlaymiz
-                          if (!sana) onSanaChange(isoGa(new Date()))
-                          onTakrorlanishChange(v.qiymat)
-                        }}
-                        aria-pressed={tanlangan}
-                        className={`min-h-0 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                          tanlangan
-                            ? 'border-brand-onsoft bg-brand-soft text-brand-onsoft'
-                            : 'border-border-subtle text-text-muted hover:bg-surface-muted'
-                        }`}
-                      >
-                        {t(v.kalit)}
-                      </button>
-                    )
-                  })}
-
-                  {/*
-                    "Boshqa…" — tayyor to'rtta variant yetmaganda.
-                    Oyna ochilishidan oldin shu panel yopiladi.
-                  */}
-                  <button
-                    type="button"
-                    onClick={boshqaniOch}
-                    className="min-h-0 rounded-full border border-dashed border-border-control px-2.5 py-1 text-xs font-medium text-text-strong transition hover:bg-surface-muted"
-                  >
-                    {t('takror.boshqa')}
-                  </button>
-                </div>
-
-                {/*
-                  O'z jadvalini yig'ish: kerakli kunlarni bosib
-                  belgilanadi ("har se, chor, pay").
-
-                  Nega alohida oyna emas: mijoz "sodda ko'rinishda"
-                  so'ragan, va bu yerda bor-yo'g'i yetti tugma kerak —
-                  ularni shu panelning o'ziga sig'dirish mumkin, ya'ni
-                  qo'shimcha modal ochib-yopish shart emas.
-                */}
-                <p className="mt-3 mb-1.5 text-xs font-medium text-text-muted">
-                  {t('sana.kunlarniTanlang')}
-                </p>
-                <div className="flex flex-wrap gap-1">
-                  {KUN_RAQAMLARI.map((kun) => {
-                    const belgilangan = tanlanganKunlar.includes(kun)
-                    return (
-                      <button
-                        key={kun}
-                        type="button"
-                        onClick={() => kunniAlmashtir(kun)}
-                        aria-pressed={belgilangan}
-                        aria-label={t(`kun.${kun}.toliq` as MatnKaliti)}
-                        className={`min-h-0 min-w-9 rounded-lg border px-2 py-1.5 text-xs font-medium transition ${
-                          belgilangan
-                            ? 'border-brand-onsoft bg-brand-soft text-brand-onsoft'
-                            : 'border-border-subtle text-text-muted hover:bg-surface-muted'
-                        }`}
-                      >
-                        {t(`kun.${kun}.qisqa` as MatnKaliti)}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* ---------- Doim ko'rinadigan pastki qator ----------

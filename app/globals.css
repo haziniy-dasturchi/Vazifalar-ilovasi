@@ -467,6 +467,13 @@
     cursor: pointer;
   }
 }
+/* Vazifa boshqa vazifa ichiga surilmoqda — nishon karta (lib/ichiga-surish.ts) */
+.ichiga-nishon {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  background-color: var(--brand-soft) !important;
+}
+
 /* Surish davomida — sahifaning qayerida bo'lmasin (surilma.tsx qo'yadi) */
 html.surish-davom,
 html.surish-davom * {

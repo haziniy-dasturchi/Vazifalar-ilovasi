@@ -24,6 +24,13 @@ import {
 } from '@/components/ui/surilma'
 import { useT } from '@/components/app/til-provayder'
 import { kochir } from '@/lib/tartib'
+import {
+  ichigaBoshla,
+  ichigaRejimdami,
+  ichigaTugat,
+  muzlatilganTartib,
+  useIchigaSurish,
+} from '@/lib/ichiga-surish'
 import type { Task } from '@/types/vazifalar'
 
 /**
@@ -134,7 +141,13 @@ export function PapkaSurish({
   )
   const joriy = jonli ?? asosiy
 
-  useEffect(() => () => surishTugadi(), [])
+  useEffect(
+    () => () => {
+      surishTugadi()
+      ichigaTugat(false)
+    },
+    []
+  )
 
   const qiymat = useMemo<Kontekst>(
     () => ({
@@ -164,13 +177,18 @@ export function PapkaSurish({
     onDragCancel: () => t('surish.bekor'),
   }
 
-  function boshlandi({ active }: DragStartEvent) {
+  function boshlandi({ active, activatorEvent }: DragStartEvent) {
     surishBoshlandi()
-    if (active.data.current?.tur === 'vazifa') setJonli(asosiy)
+    if (active.data.current?.tur === 'vazifa') {
+      setJonli(asosiy)
+      ichigaBoshla(String(active.id), activatorEvent)
+    }
   }
 
   function ustida({ active, over }: DragOverEvent) {
     if (!over || active.data.current?.tur !== 'vazifa') return
+    // Boshqa vazifa ichiga surilmoqda — bo'limlar orasida ko'chirmaymiz
+    if (ichigaRejimdami()) return
     // Yig'ilgan bo'lim ro'yxati chizilmaydi — vazifani hozir unga ko'chirsak,
     // surilayotgan element yo'qolib, surish bekor bo'lardi. Ko'chirish
     // qo'yib yuborilganda bajariladi (`tugadi`).
@@ -205,6 +223,7 @@ export function PapkaSurish({
     surishTugadi()
     const j = jonli ?? asosiy
     setJonli(null)
+    if (ichigaTugat(true)) return
     if (!over) return
 
     if (active.data.current?.tur === 'bolim') {
@@ -260,6 +279,7 @@ export function PapkaSurish({
       onDragEnd={tugadi}
       onDragCancel={() => {
         surishTugadi()
+        ichigaTugat(false)
         setJonli(null)
       }}
       accessibility={{
@@ -317,11 +337,15 @@ export function PapkaVazifaRoyxati({
   qator: (v: Task) => ReactNode
 }) {
   const { royxat } = usePapkaSurish()
+  const { rejim } = useIchigaSurish()
   const vazifalar = royxat(konteyner)
   if (vazifalar.length === 0) return null
 
   return (
-    <SortableContext items={vazifalar.map((v) => v.id)} strategy={verticalListSortingStrategy}>
+    <SortableContext
+      items={vazifalar.map((v) => v.id)}
+      strategy={rejim ? muzlatilganTartib : verticalListSortingStrategy}
+    >
       <ul className="mb-2 space-y-2">
         {vazifalar.map((v) => (
           <SurilmaElement key={v.id} id={v.id} data={{ tur: 'vazifa', konteyner }}>

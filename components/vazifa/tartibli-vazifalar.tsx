@@ -38,12 +38,12 @@ export function TartibliVazifalar({
 
   const xato = () => korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
 
-  function tartibla(yangi: Task[]) {
+  function tartibla(yangi: Task[], surilganId: string) {
     if (tur === 'papka') {
       const ozgarishlar = tartibOzgarishlari(yangi)
       if (ozgarishlar.length > 0) papkaTartibi.mutate(ozgarishlar, { onError: xato })
     } else {
-      const ozgarishlar = kunTartibOzgarishlari(yangi)
+      const ozgarishlar = kunTartibOzgarishlari(yangi, surilganId)
       if (ozgarishlar.length > 0) kunTartibi.mutate(ozgarishlar, { onError: xato })
     }
   }

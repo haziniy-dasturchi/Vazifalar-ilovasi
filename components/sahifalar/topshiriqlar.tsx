@@ -123,8 +123,9 @@ export function TopshiriqlarKorinishi() {
     const s = Object.fromEntries(KARTA_FILTRLARI.map((f) => [f, 0])) as Record<KartaFiltri, number>
     for (const x of shaxsniki) {
       const h = holatlar.get(x.id)
-      // "Qaytarildi" ham ishdagi topshiriq — "Jarayonda" ga qo'shiladi
-      const k = h === 'qaytarildi' ? 'jarayonda' : h
+      // "Qaytarildi" ham ishdagi topshiriq — "Jarayonda" ga,
+      // "Rejalashtirildi" hali boshlanmagan — "Yangi" ga qo'shiladi
+      const k = h === 'qaytarildi' ? 'jarayonda' : h === 'rejalashtirildi' ? 'yangi' : h
       if (k && k in s) s[k as KartaFiltri] += 1
     }
     return s
@@ -136,7 +137,9 @@ export function TopshiriqlarKorinishi() {
         .filter((x) => {
           if (!filtr) return true
           const h = holatlar.get(x.id)
-          return filtr === 'jarayonda' ? h === 'jarayonda' || h === 'qaytarildi' : h === filtr
+          if (filtr === 'jarayonda') return h === 'jarayonda' || h === 'qaytarildi'
+          if (filtr === 'yangi') return h === 'yangi' || h === 'rejalashtirildi'
+          return h === filtr
         })
         .sort((a, b) => {
           const ya = yangilik.get(a.id)

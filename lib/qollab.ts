@@ -10,36 +10,26 @@
  */
 
 export type Xarajat = {
-  /** Odam tushunadigan nom: "Server", "Domen" */
+  /** Odam tushunadigan bir-ikki so'z: "Server", "Domen" */
   nom: string
-  /** Bir necha so'zda — nima uchun kerak */
-  izoh: string
+  /** `lucide-react` belgisi nomi — sahifada rasm sifatida chiziladi */
+  belgi: 'server' | 'globe' | 'cloud' | 'store'
 }
 
 export const XARAJATLAR: Xarajat[] = [
-  { nom: 'Server', izoh: 'ma’lumotlaringiz saqlanadigan joy' },
-  { nom: 'Domen', izoh: 'samarali-kun.uz manzili' },
-  { nom: 'Xosting', izoh: 'sayt kecha-kunduz ishlashi uchun' },
-  { nom: 'Play Market va App Store', izoh: 'ilovani do‘konlarga joylash' },
+  { nom: 'Server', belgi: 'server' },
+  { nom: 'Domen', belgi: 'globe' },
+  { nom: 'Xosting', belgi: 'cloud' },
+  { nom: 'Do‘konlar', belgi: 'store' },
 ]
 
 /**
- * VAQTINCHA: karta raqami orqali qo'llab-quvvatlash.
- *
- * Payme/Click merchant ulanguncha. Odam raqamni nusxalab, o'z bank
- * ilovasidan o'tkazadi. `raqam` bo'sh bo'lsa bo'lim ko'rinmaydi.
- *
- * TO'LDIRILSIN (o'zingiz, chatga yozmasdan):
- *   raqam: '9860 0000 0000 0000'   — 16 raqam, bo'sh joy ixtiyoriy
- *   egasi: 'AZIZBEK X.'            — kartadagi ism, odam to'g'ri
- *                                    kartaga o'tkazayotganini bilsin
- *
- * DIQQAT: bu raqam saytda hammaga ko'rinadi.
+ * Oylik hissa — ataylab kichik summa: har kim "bu arzimagan pul"
+ * deb ko'rib, bemalol to'lay olsin. Ehson so'ragandek emas, ilovaning
+ * oddiy oylik narxi kabi ko'rinadi. Imkoni yo'qlar esa "bu oy bepul"
+ * tugmasini bosib, to'lamasdan foydalanaveradi.
  */
-export const KARTA: { raqam: string; egasi: string } = {
-  raqam: '9860 1901 1281 9346',
-  egasi: 'XOLDAROV AZIZBEK',
-}
+export const OYLIK_HISSA = 4_900
 
 /**
  * Android/iOS ilovasi ichida to'lov usullari ko'rsatilsinmi.
@@ -58,6 +48,7 @@ export const ILOVADA_TOLOV_KORSATILSIN = false
  *
  * Payme kassasi 2026-yil 5-dekabrda ishga tushdi. Tizim tugmasi faqat
  * muhit o'zgaruvchisi (`NEXT_PUBLIC_PAYME_MERCHANT_ID`) sozlangan
- * bo'lsa ko'rinadi. Karta raqami bo'limi bunga bog'liq emas.
+ * bo'lsa ko'rinadi. Click ham shu yo'l bilan — o'zgaruvchilari
+ * qo'shilishi bilan tugmasi chiqadi.
  */
 export const ONLAYN_XAYRIYA_YOQILGAN = true

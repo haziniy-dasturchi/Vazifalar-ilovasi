@@ -75,13 +75,17 @@ export function keyingiTartib(
 export type KunTartibOzgarishi = { id: string; kun_tartibi: number }
 
 /**
- * "Aqlli" ro'yxatlar (Bugun, Kelgusi...) uchun: `kun_tartibi` 0..n-1,
- * faqat o'zgarganlari. NULL (hali surilmagan) ham o'zgargan hisoblanadi.
+ * "Aqlli" ro'yxatlar (Bugun, Kelgusi...) uchun: faqat SURILGAN vazifa
+ * va avval qadalganlari (`kun_tartibi` bor) yangi o'rnini oladi.
+ * Hali surilmaganlar NULL qoladi — ular vaqt bo'yicha oqishda davom
+ * etadi (`kunTartibi`, `lib/vazifa-yordam.ts`).
  */
 export function kunTartibOzgarishlari(
-  yangiTartib: readonly { id: string; kun_tartibi: number | null }[]
+  yangiTartib: readonly { id: string; kun_tartibi: number | null }[],
+  surilganId?: string
 ): KunTartibOzgarishi[] {
-  return yangiTartib.flatMap((el, i) =>
-    el.kun_tartibi === i ? [] : [{ id: el.id, kun_tartibi: i }]
-  )
+  return yangiTartib.flatMap((el, i) => {
+    const qadalsin = el.id === surilganId || el.kun_tartibi !== null
+    return qadalsin && el.kun_tartibi !== i ? [{ id: el.id, kun_tartibi: i }] : []
+  })
 }

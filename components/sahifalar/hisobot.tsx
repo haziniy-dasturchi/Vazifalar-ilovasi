@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { addDays, endOfMonth, endOfWeek, startOfMonth, startOfWeek } from 'date-fns'
 import {
@@ -9,6 +9,7 @@ import {
   Clock,
   Flame,
   FolderOpen,
+  Pin,
   TriangleAlert,
 } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
@@ -78,6 +79,21 @@ const ORALIQLAR = oraliqlarniHisobla()
 const BOSHLANGICH_ORALIQ =
   ORALIQLAR.find((o) => o.nom === 'hisobot.davr.buHafta') ?? ORALIQLAR[0]
 
+/**
+ * Har kim o'zi uchun standart davrni tanlaydi (kimgadir "Bugun",
+ * kimgadir "Bu oy" qulay). Shu qurilmada eslab qolinadi.
+ */
+const STANDART_KALITI = 'samara:hisobot-standart-davr'
+
+function standartniOqi(): Oraliq | undefined {
+  try {
+    const nom = localStorage.getItem(STANDART_KALITI)
+    return ORALIQLAR.find((o) => o.nom === nom)
+  } catch {
+    return undefined
+  }
+}
+
 type KartaTuri = 'bajarildi' | 'qoldi' | 'kechikkan'
 
 /** Foiz bo'yicha rang — 80%+ yashil, 40-79% sariq, 40% dan past qizil */
@@ -93,6 +109,27 @@ export function HisobotKorinishi() {
   const [tugash, setTugash] = useState(BOSHLANGICH_ORALIQ.tugash)
   const [ochiqKarta, setOchiqKarta] = useState<KartaTuri | null>(null)
   const [ochiqPapka, setOchiqPapka] = useState<string | null>(null)
+  const [standart, setStandart] = useState<MatnKaliti>(BOSHLANGICH_ORALIQ.nom)
+
+  // Sahifa build paytida chiziladi — saqlangan tanlov yuklangandan keyin
+  useEffect(() => {
+    const o = standartniOqi()
+    if (!o) return
+    setStandart(o.nom)
+    setBoshlanish(o.boshlanish)
+    setTugash(o.tugash)
+  }, [])
+
+  function standartniOrnat(nom: MatnKaliti) {
+    setStandart(nom)
+    try {
+      localStorage.setItem(STANDART_KALITI, nom)
+    } catch {
+      // saqlab bo'lmadi — shu safar uchun qoladi
+    }
+    const o = ORALIQLAR.find((x) => x.nom === nom)
+    if (o) oraliqniTanla(o)
+  }
 
   const { data, isPending, isError, refetch } = useHisobotVazifalari(
     boshlanish,
@@ -246,6 +283,23 @@ export function HisobotKorinishi() {
           )
         })}
       </div>
+
+      {/* Standart davr — ko'zga tashlanmaydigan kichik tanlov */}
+      <label className="mt-2 flex w-fit items-center gap-1.5 px-1 text-xs text-text-faint">
+        <Pin className="size-3" aria-hidden />
+        {t('hisobot.standartDavr')}
+        <select
+          value={standart}
+          onChange={(e) => standartniOrnat(e.target.value as MatnKaliti)}
+          className="min-h-0 cursor-pointer rounded bg-transparent py-0.5 font-medium text-text-muted outline-none hover:text-text-strong focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+        >
+          {ORALIQLAR.map((o) => (
+            <option key={o.nom} value={o.nom}>
+              {t(o.nom)}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {/* Erkin sana oralig'i */}
       <div className="mt-3 flex items-center gap-2 rounded-xl border border-border-subtle bg-surface p-2">
@@ -590,8 +644,10 @@ function LoyihalarHolati({
   const tugallanmagan = loyihalar.filter((l) => l.jami > 0 && l.foiz < 100)
   const engYaqin = [...tugallanmagan].sort((a, b) => b.foiz - a.foiz)[0]
 
-  // Tugagan loyihalar sukut bo'yicha yig'ilgan
-  const [bajarilganOchiq, setBajarilganOchiq] = useState(false)
+  // Har guruh yig'iladi: sukut bo'yicha faqat "Jarayonda" ochiq
+  const [ochiqGuruhlar, setOchiqGuruhlar] = useState<Record<string, boolean>>({
+    jarayonda: true,
+  })
   const guruhlar = loyihalarniGuruhla(loyihalar, (l) => l)
 
   return (
@@ -616,41 +672,29 @@ function LoyihalarHolati({
         const royxat = guruhlar[holat]
         if (royxat.length === 0) return null
 
-        const yigiladigan = holat === 'bajarilgan'
-        const ochiq = !yigiladigan || bajarilganOchiq
+        const ochiq = Boolean(ochiqGuruhlar[holat])
 
         return (
           <div key={holat} className="mb-4 last:mb-0">
-            {yigiladigan ? (
-              <button
-                type="button"
-                onClick={() => setBajarilganOchiq((v) => !v)}
-                aria-expanded={ochiq}
-                className="mb-2 flex w-full min-h-0 items-center gap-2 rounded-lg px-1 py-1.5 text-left transition hover:bg-surface-muted"
-              >
-                <ChevronDown
-                  className={`size-4 shrink-0 text-text-faint transition ${
-                    ochiq ? '' : '-rotate-90'
-                  }`}
-                  aria-hidden
-                />
-                <span className="flex-1 text-xs font-semibold text-text-muted">
-                  {t(LOYIHA_GURUH_KALITI[holat])}
-                </span>
-                <span className="shrink-0 text-xs text-text-faint">
-                  {royxat.length}
-                </span>
-              </button>
-            ) : (
-              <div className="mb-2 flex items-center gap-2 px-1 py-1.5">
-                <span className="flex-1 text-xs font-semibold text-text-muted">
-                  {t(LOYIHA_GURUH_KALITI[holat])}
-                </span>
-                <span className="shrink-0 text-xs text-text-faint">
-                  {royxat.length}
-                </span>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => setOchiqGuruhlar((g) => ({ ...g, [holat]: !g[holat] }))}
+              aria-expanded={ochiq}
+              className="mb-2 flex w-full min-h-0 items-center gap-2 rounded-lg px-1 py-1.5 text-left transition hover:bg-surface-muted"
+            >
+              <ChevronDown
+                className={`size-4 shrink-0 text-text-faint transition ${
+                  ochiq ? '' : '-rotate-90'
+                }`}
+                aria-hidden
+              />
+              <span className="flex-1 text-xs font-semibold text-text-muted">
+                {t(LOYIHA_GURUH_KALITI[holat])}
+              </span>
+              <span className="shrink-0 text-xs text-text-faint">
+                {royxat.length}
+              </span>
+            </button>
 
             {ochiq && (
               <ul className="space-y-2">
