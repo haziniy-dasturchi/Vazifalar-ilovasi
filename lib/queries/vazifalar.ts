@@ -669,8 +669,17 @@ export function useVazifaYangilash() {
       await qc.cancelQueries({ queryKey: kalit.vazifalar })
       const nusxa = keshNusxasi(qc)
       const eskiVazifa = joriyVazifa(qc, id)
-      keshdaYangila(qc, id, ozgarish as Partial<Task>)
-      if (eskiVazifa) royxatlarniKochir(qc, eskiVazifa, { ...eskiVazifa, ...ozgarish })
+      // Sana yoki vaqt o'zgarsa — qo'lda qo'yilgan o'rni bekor (bazada
+      // ham trigger shunday qiladi): vazifa yangi vaqtiga mos joyga o'tadi
+      const vaqtOzgardi =
+        eskiVazifa &&
+        (('due_date' in ozgarish && ozgarish.due_date !== eskiVazifa.due_date) ||
+          ('due_time' in ozgarish && ozgarish.due_time !== eskiVazifa.due_time))
+      const keshOzgarishi: Partial<Task> = vaqtOzgardi
+        ? { ...(ozgarish as Partial<Task>), kun_tartibi: null }
+        : (ozgarish as Partial<Task>)
+      keshdaYangila(qc, id, keshOzgarishi)
+      if (eskiVazifa) royxatlarniKochir(qc, eskiVazifa, { ...eskiVazifa, ...keshOzgarishi })
       // Boshqa vazifa ichiga (yoki undan tashqariga) surildi — umumiy
       // kichik vazifalar keshi faqat ota-vazifasi borlarni saqlaydi
       if ('parent_id' in ozgarish && eskiVazifa) {
