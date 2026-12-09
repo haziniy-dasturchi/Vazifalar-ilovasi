@@ -20,6 +20,7 @@ import {
   ArrowRight,
   Ban,
   Calendar,
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -553,24 +554,43 @@ function SanaPaneli({
           <div className="border-b border-border-subtle pb-2">
             {TEZ_QATORLAR.map((q) => {
               const iso = isoGa(q.sana)
+              // Tanlangan sana — brend rangida, belgi bilan: bosilgani
+              // darhol ko'rinib tursin
+              const tanlangan = sana === iso
               return (
                 <button
                   key={q.nom}
                   type="button"
                   onClick={() => onSanaChange(iso)}
-                  className="flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition hover:bg-surface-muted"
+                  aria-pressed={tanlangan}
+                  className={`flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition ${
+                    tanlangan
+                      ? 'bg-brand-soft ring-1 ring-brand-onsoft/40 ring-inset'
+                      : 'hover:bg-surface-muted'
+                  }`}
                 >
                   <q.ikonka
                     className="size-4 shrink-0"
                     style={{ color: q.rang }}
                     aria-hidden
                   />
-                  <span className="flex-1 truncate font-medium text-text-strong">
+                  <span
+                    className={`flex-1 truncate font-medium ${
+                      tanlangan ? 'text-brand-onsoft' : 'text-text-strong'
+                    }`}
+                  >
                     {q.nom}
                   </span>
-                  <span className="shrink-0 text-xs text-text-faint">
+                  <span
+                    className={`shrink-0 text-xs ${
+                      tanlangan ? 'font-medium text-brand-onsoft' : 'text-text-faint'
+                    }`}
+                  >
                     {toliqSana(iso)}
                   </span>
+                  {tanlangan && (
+                    <Check className="size-4 shrink-0 text-brand-onsoft" aria-hidden />
+                  )}
                 </button>
               )
             })}
@@ -581,12 +601,23 @@ function SanaPaneli({
                 onVaqtChange(null)
                 onTakrorlanishChange(null)
               }}
-              className="flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition hover:bg-surface-muted"
+              aria-pressed={!sana}
+              className={`flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition ${
+                !sana
+                  ? 'bg-brand-soft ring-1 ring-brand-onsoft/40 ring-inset'
+                  : 'hover:bg-surface-muted'
+              }`}
             >
-              <Ban className="size-4 shrink-0 text-text-faint" aria-hidden />
-              <span className="flex-1 font-medium text-text-strong">
+              <Ban
+                className={`size-4 shrink-0 ${!sana ? 'text-brand-onsoft' : 'text-text-faint'}`}
+                aria-hidden
+              />
+              <span
+                className={`flex-1 font-medium ${!sana ? 'text-brand-onsoft' : 'text-text-strong'}`}
+              >
                 {t('sana.sanasiz')}
               </span>
+              {!sana && <Check className="size-4 shrink-0 text-brand-onsoft" aria-hidden />}
             </button>
           </div>
 
