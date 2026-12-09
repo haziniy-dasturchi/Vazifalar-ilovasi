@@ -720,6 +720,8 @@ export const en: Record<MatnKaliti, string> = {
   'tk.holat.rad': 'Declined',
   'tk.holat.tekshiruvda': 'In review',
   'tk.holat.yangi': 'New',
+  'tk.holat.ochirilgan': 'Deleted',
+  'tk.ochirilganChat': '{kim} deleted this assignment — you can’t write here anymore, they won’t see it.',
   'tk.holat.rejalashtirildi': 'Planned',
   'tk.kunlikka': 'Add to my daily tasks',
   'tk.kunlikkaQachon': 'When will you start?',

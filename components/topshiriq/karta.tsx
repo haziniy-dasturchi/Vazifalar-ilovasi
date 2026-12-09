@@ -134,11 +134,15 @@ export function TopshiriqKartasi({
   const [kunlikkaOchiq, setKunlikkaOchiq] = useState(false)
   // Menga kelgan va hali ishdagi topshiriq — kunlik ishlarga qo'shsa bo'ladi
   const kunlikkaMumkin =
-    !menYuborganman && topshiriq.holat === 'qabul' && Boolean(topshiriq.vazifa_id)
+    !menYuborganman &&
+    topshiriq.holat === 'qabul' &&
+    holat !== 'ochirilgan' &&
+    Boolean(topshiriq.vazifa_id)
 
   const kim = qarshiIsm ?? (menYuborganman ? topshiriq.qabul_qiluvchi_email : '…')
   const sana = sanaOraligi(topshiriq)
-  const yopiq = topshiriq.holat === 'bajarildi' || topshiriq.holat === 'rad'
+  const yopiq =
+    topshiriq.holat === 'bajarildi' || topshiriq.holat === 'rad' || holat === 'ochirilgan'
   const rang = MUHIMLIK_RANGI[topshiriq.muhimlik] ?? '#9ca3af'
 
   return (
@@ -191,7 +195,7 @@ export function TopshiriqKartasi({
 
       <div className="mt-auto pt-3">
         {/* Ijrochi tugatgan — faqat shu paytda yuboruvchi qaror qiladi */}
-        {menYuborganman && topshiriq.holat === 'tekshiruvda' && (
+        {menYuborganman && topshiriq.holat === 'tekshiruvda' && !yopiq && (
           <div className="mb-2.5 grid grid-cols-2 gap-2">
             <button
               type="button"

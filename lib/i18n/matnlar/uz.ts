@@ -736,6 +736,8 @@ export const uz = {
   'tk.holat.rad': 'Rad etilgan',
   'tk.holat.tekshiruvda': 'Tekshiruvda',
   'tk.holat.yangi': 'Yangi',
+  'tk.holat.ochirilgan': 'O‘chirilgan',
+  'tk.ochirilganChat': '{kim} bu topshiriqni o‘chirib yuborgan — endi yozib bo‘lmaydi, xabaringiz unga ko‘rinmaydi.',
   'tk.holat.rejalashtirildi': 'Rejalashtirildi',
   'tk.kunlikka': 'Kunlik ishlarimga qo‘shish',
   'tk.kunlikkaQachon': 'Qaysi kundan boshlaysiz?',

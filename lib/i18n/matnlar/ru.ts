@@ -720,6 +720,8 @@ export const ru: Record<MatnKaliti, string> = {
   'tk.holat.rad': 'Отклонено',
   'tk.holat.tekshiruvda': 'На проверке',
   'tk.holat.yangi': 'Новое',
+  'tk.holat.ochirilgan': 'Удалено',
+  'tk.ochirilganChat': '{kim} удалил(а) это поручение — писать больше нельзя, он(а) не увидит сообщение.',
   'tk.holat.rejalashtirildi': 'Запланировано',
   'tk.kunlikka': 'Добавить в мои дела',
   'tk.kunlikkaQachon': 'С какого дня начнёте?',

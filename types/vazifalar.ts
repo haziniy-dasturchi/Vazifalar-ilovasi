@@ -166,6 +166,10 @@ export type Topshiriq = {
   topshirilgan_at?: string | null
   qaytarish_sababi?: string | null
   tasdiqlangan_at?: string | null
+  /** Yuboruvchi o'z ro'yxatidan o'chirgan payt (ijrochiga "O'chirilgan" ko'rinadi) */
+  yuboruvchi_ochirgan_at?: string | null
+  /** Ijrochi o'z ro'yxatidan o'chirgan payt (yuboruvchiga "O'chirilgan" ko'rinadi) */
+  qabul_ochirgan_at?: string | null
   /** Ijrochi kunlik ishlariga qo'shgan payt ("Rejalashtirildi") */
   rejalashtirildi_at?: string | null
   /** Bir yuborishda bir nechta odamga ketgan nusxalar umumiy belgisi */

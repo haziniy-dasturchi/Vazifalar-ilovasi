@@ -107,7 +107,10 @@ export function TopshiriqSahifasi({ id }: { id: string | null }) {
   const qarshiKalit = meniki ? topshiriq.qabul_qiluvchi_email : topshiriq.yuboruvchi_id
   const menKalit = menId ?? ''
   const sana = sanaOraligi(topshiriq)
-  const yopiq = topshiriq.holat === 'bajarildi' || topshiriq.holat === 'rad'
+  // Ikkinchi tomon o'chirgan: unga endi hech narsa ko'rinmaydi — yozish,
+  // tahrirlash va qaror ma'nosiz
+  const ochirilgan = holat === 'ochirilgan'
+  const yopiq = topshiriq.holat === 'bajarildi' || topshiriq.holat === 'rad' || ochirilgan
   const fikrSoni = xabarlar.length
   const yaratildi = new Date(topshiriq.created_at)
   const yaratildiMatni = `${toliqSana(isoGa(yaratildi))}, ${String(yaratildi.getHours()).padStart(2, '0')}:${String(yaratildi.getMinutes()).padStart(2, '0')}`
@@ -239,7 +242,7 @@ export function TopshiriqSahifasi({ id }: { id: string | null }) {
             )}
 
             {/* Amallar */}
-            {meniki && topshiriq.holat === 'tekshiruvda' && (
+            {meniki && topshiriq.holat === 'tekshiruvda' && !ochirilgan && (
               <div className="mt-3 rounded-xl border border-border-subtle p-3">
                 <p className="text-[0.9375rem] font-semibold text-text-strong">{t('tk.tekshiringSarlavha')}</p>
                 <p className="mt-0.5 text-sm text-text-muted">{t('tk.qarorIzoh')}</p>
@@ -265,7 +268,7 @@ export function TopshiriqSahifasi({ id }: { id: string | null }) {
                 </div>
               </div>
             )}
-            {!meniki && topshiriq.holat === 'qabul' && (
+            {!meniki && topshiriq.holat === 'qabul' && !ochirilgan && (
               <div className="mt-3">
                 <button
                   type="button"
@@ -332,6 +335,11 @@ export function TopshiriqSahifasi({ id }: { id: string | null }) {
       {/* Yozish maydoni */}
       <div className="shrink-0 px-2 pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-4 md:pb-4">
         <div className="mx-auto max-w-2xl">
+          {ochirilgan ? (
+            <p className="rounded-2xl bg-surface px-4 py-3 text-center text-sm text-text-muted shadow-card">
+              {t('tk.ochirilganChat', { kim: qarshi })}
+            </p>
+          ) : (
           <ChatYozuvchi
             topshiriqId={topshiriq.id}
             // Javob berilayotgan xabar o'chirilsa — iqtibos ham yo'qoladi
@@ -341,6 +349,7 @@ export function TopshiriqSahifasi({ id }: { id: string | null }) {
             javobMeniki={javob?.muallif_id === menId}
             javobBekor={() => setJavob(null)}
           />
+          )}
         </div>
       </div>
 

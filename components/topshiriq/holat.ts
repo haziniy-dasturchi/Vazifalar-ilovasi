@@ -15,6 +15,7 @@ export type KorinishHolati =
   | 'kechikkan'
   | 'bajarildi'
   | 'rad'
+  | 'ochirilgan'
 
 export const HOLAT_USLUBI: Record<
   KorinishHolati,
@@ -28,6 +29,7 @@ export const HOLAT_USLUBI: Record<
   kechikkan: { kalit: 'tk.holat.kechikkan', rang: '#dc2626', fon: 'rgba(220,38,38,0.12)' },
   bajarildi: { kalit: 'tk.holat.bajarildi', rang: '#059669', fon: 'rgba(16,185,129,0.15)' },
   rad: { kalit: 'tk.holat.rad', rang: '#6b7280', fon: 'rgba(107,114,128,0.14)' },
+  ochirilgan: { kalit: 'tk.holat.ochirilgan', rang: '#b91c1c', fon: 'rgba(185,28,28,0.1)' },
 }
 
 export function korinishHolati(
@@ -35,6 +37,9 @@ export function korinishHolati(
   vazifaHolati: string | null | undefined,
   kechikkan: boolean
 ): KorinishHolati {
+  // Menga ko'rinib turibdi-yu, bir tomon o'chirgan — demak IKKINCHI
+  // tomon o'chirgan (o'zim o'chirganim menga umuman ko'rinmaydi)
+  if (ochirilganmi(t)) return 'ochirilgan'
   if (t.holat === 'bajarildi') return 'bajarildi'
   if (t.holat === 'tekshiruvda') return 'tekshiruvda'
   if (t.holat === 'rad') return 'rad'
@@ -43,6 +48,11 @@ export function korinishHolati(
   if (t.holat === 'qabul' && vazifaHolati === 'in_progress') return 'jarayonda'
   if (t.holat === 'qabul' && t.rejalashtirildi_at) return 'rejalashtirildi'
   return 'yangi'
+}
+
+/** Ikkinchi tomon topshiriqni o'z ro'yxatidan o'chirganmi */
+export function ochirilganmi(t: Topshiriq): boolean {
+  return Boolean(t.yuboruvchi_ochirgan_at || t.qabul_ochirgan_at)
 }
 
 /** "Azizbek Xoldarov" -> "AX", "ali@mail.uz" -> "A" */
