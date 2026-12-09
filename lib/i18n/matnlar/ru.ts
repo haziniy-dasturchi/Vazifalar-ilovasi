@@ -101,6 +101,7 @@ export const ru: Record<MatnKaliti, string> = {
   'nav.profilMenyusi': 'Меню профиля',
   'nav.asosiyBolimlar': 'Основные разделы',
   'nav.qollab': 'Поддержать проект',
+  'nav.qollabQisqa': 'Поддержка',
 
   // ---------- Задача ----------
   'vazifa.yangi': 'Новая задача',

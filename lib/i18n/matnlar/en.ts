@@ -101,6 +101,7 @@ export const en: Record<MatnKaliti, string> = {
   'nav.profilMenyusi': 'Profile menu',
   'nav.asosiyBolimlar': 'Main sections',
   'nav.qollab': 'Support the project',
+  'nav.qollabQisqa': 'Support',
 
   // ---------- Task ----------
   'vazifa.yangi': 'New task',

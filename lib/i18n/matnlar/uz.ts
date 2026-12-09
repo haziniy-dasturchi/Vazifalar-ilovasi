@@ -109,6 +109,7 @@ export const uz = {
   'nav.profilMenyusi': 'Profil menyusi',
   'nav.asosiyBolimlar': 'Asosiy bo‘limlar',
   'nav.qollab': 'Loyihani qo‘llab-quvvatlash',
+  'nav.qollabQisqa': 'Qo‘llab',
 
   // ---------- Vazifa ----------
   'vazifa.yangi': 'Yangi vazifa',

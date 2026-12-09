@@ -99,8 +99,8 @@ export function YonPanel() {
           onPointerEnter={() => papkaUstigaTegish(papka.id)}
           onPointerDown={() => papkaUstigaTegish(papka.id)}
           title={qisqa ? papka.name : undefined}
-          className={`flex min-h-touch items-center gap-3 rounded-xl text-base transition ${
-            qisqa ? 'justify-center px-0' : 'px-3'
+          className={`flex min-h-touch items-center rounded-xl text-base transition ${
+            qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
           } ${
             faol
               ? 'bg-brand-soft font-semibold text-brand-onsoft'
@@ -112,7 +112,7 @@ export function YonPanel() {
             style={{ color: papka.color }}
             aria-hidden
           />
-          <span className={qisqa ? 'sr-only' : 'truncate'}>{papka.name}</span>
+          <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'truncate'}>{papka.name}</span>
         </Link>
     )
     if (!surilma) return <li key={papka.id}>{havola}</li>
@@ -125,8 +125,10 @@ export function YonPanel() {
 
   return (
     <aside
-      className={`hidden shrink-0 flex-col border-r border-border-subtle bg-surface transition-[width] duration-200 md:flex ${
-        qisqa ? 'w-[4.5rem]' : 'w-72'
+      // `sticky` + ekran balandligi: sahifa qancha uzun bo'lmasin, panel
+      // ekranda qoladi va cho'zilmaydi (papkalar o'z ichida suriladi)
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r border-border-subtle bg-surface transition-[width] duration-200 md:flex ${
+        qisqa ? 'w-20' : 'w-72'
       }`}
     >
       {/* Logo "Bugun" ga olib boradi. Oldin u umuman bosilmasdi —
@@ -198,8 +200,8 @@ export function YonPanel() {
                   href={manzil}
                   aria-current={faol ? 'page' : undefined}
                   title={qisqa ? t(nom) : undefined}
-                  className={`flex min-h-touch items-center gap-3 rounded-xl text-base font-medium transition ${
-                    qisqa ? 'justify-center px-0' : 'px-3'
+                  className={`flex min-h-touch items-center rounded-xl text-base font-medium transition ${
+                    qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
                   } ${
                     faol
                       ? 'bg-brand-soft text-brand-onsoft'
@@ -207,7 +209,7 @@ export function YonPanel() {
                   }`}
                 >
                   <Ikonka className="size-5 shrink-0" aria-hidden />
-                  <span className={qisqa ? 'sr-only' : ''}>{t(nom)}</span>
+                  <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : ''}>{t(nom)}</span>
                 </Link>
               </li>
             )
@@ -225,8 +227,8 @@ export function YonPanel() {
               href="/topshiriqlar"
               aria-current={yol === '/topshiriqlar' ? 'page' : undefined}
               title={qisqa ? t('topshiriq.bolimi') : undefined}
-              className={`relative flex min-h-touch items-center gap-3 rounded-xl text-base transition ${
-                qisqa ? 'justify-center px-0' : 'px-3'
+              className={`relative flex min-h-touch items-center rounded-xl text-base transition ${
+                qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
               } ${
                 yol === '/topshiriqlar'
                   ? 'bg-brand-soft font-semibold text-brand-onsoft'
@@ -234,7 +236,7 @@ export function YonPanel() {
               }`}
             >
               <Send className="size-5 shrink-0" aria-hidden />
-              <span className={qisqa ? 'sr-only' : 'flex-1 truncate'}>{t('topshiriq.bolimi')}</span>
+              <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'flex-1 truncate'}>{t('topshiriq.bolimi')}</span>
               {kutilayotgan > 0 && (
                 <span
                   className={`shrink-0 rounded-full bg-brand-primary text-xs font-semibold text-white ${
@@ -323,8 +325,8 @@ export function YonPanel() {
           href="/qollab-quvvatlash"
           aria-current={yol === '/qollab-quvvatlash' ? 'page' : undefined}
           title={qisqa ? t('nav.qollab') : undefined}
-          className={`flex min-h-touch items-center gap-3 rounded-xl text-sm transition ${
-            qisqa ? 'justify-center px-0' : 'px-3'
+          className={`flex min-h-touch items-center rounded-xl text-sm transition ${
+            qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
           } ${
             yol === '/qollab-quvvatlash'
               ? 'bg-brand-soft font-semibold text-brand-onsoft'
@@ -332,7 +334,7 @@ export function YonPanel() {
           }`}
         >
           <Heart className="size-5 shrink-0 text-rose-500" aria-hidden />
-          <span className={qisqa ? 'sr-only' : 'truncate'}>{t('nav.qollab')}</span>
+          <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'truncate'}>{qisqa ? t('nav.qollabQisqa') : t('nav.qollab')}</span>
         </Link>
       </div>
 

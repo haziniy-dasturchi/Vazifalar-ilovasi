@@ -68,7 +68,7 @@ export function ProfilMenyu({ qisqa = false }: { qisqa?: boolean }) {
         aria-label={qisqa ? ism : undefined}
         title={qisqa ? ism : undefined}
         className={`flex w-full items-center gap-3 rounded-xl text-left transition hover:bg-surface-muted ${
-          qisqa ? 'justify-center px-0' : 'px-2'
+          qisqa ? 'justify-center px-0 py-1' : 'px-2'
         }`}
       >
         {rasm ? (

@@ -590,6 +590,84 @@ function SanaPaneli({
             </button>
           </div>
 
+          {/* Vaqt — tezkor sanalar ostida, DOIM ko'rinadi (kalendar ostida
+              turganda ko'pchilik uni sezmasdi). Sana tanlanmagan bo'lsa,
+              vaqt qo'yilishi bilan sana bugun bo'ladi. */}
+          {(
+            <div className="border-b border-border-subtle py-1">
+              <button
+                type="button"
+                onClick={() => setVaqtOchiq(!vaqtOchiq)}
+                aria-expanded={vaqtOchiq}
+                className="flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition hover:bg-surface-muted"
+              >
+                <Clock className="size-4 shrink-0 text-text-faint" aria-hidden />
+                <span className="flex-1 font-medium text-text-strong">
+                  {vaqt ?? t('sana.vaqtQoshish')}
+                </span>
+                {vaqt && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onVaqtChange(null)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.stopPropagation()
+                        e.preventDefault()
+                        onVaqtChange(null)
+                      }
+                    }}
+                    aria-label={t('sana.vaqtniOlib')}
+                    className="flex size-7 min-h-0 shrink-0 items-center justify-center rounded-full text-text-faint transition hover:bg-surface-sunken hover:text-text-strong"
+                  >
+                    <X className="size-3.5" aria-hidden />
+                  </span>
+                )}
+              </button>
+
+              {vaqtOchiq && (
+                <div className="px-2 pb-1">
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {TEZ_VAQTLAR.map((v) => {
+                      const tanlangan = vaqt === v
+                      return (
+                        <button
+                          key={v}
+                          type="button"
+                          onClick={() => {
+                            if (!sana) onSanaChange(isoGa(new Date()))
+                            onVaqtChange(v)
+                          }}
+                          aria-pressed={tanlangan}
+                          className={`min-h-0 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                            tanlangan
+                              ? 'border-brand-onsoft bg-brand-soft text-brand-onsoft'
+                              : 'border-border-subtle text-text-muted hover:bg-surface-muted'
+                          }`}
+                        >
+                          {v}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <input
+                    type="time"
+                    value={vaqt ?? ''}
+                    onChange={(e) => {
+                      if (!sana && e.target.value) onSanaChange(isoGa(new Date()))
+                      onVaqtChange(e.target.value || null)
+                    }}
+                    aria-label={t('sana.boshqaVaqt')}
+                    className="min-h-0 w-full rounded-lg border border-border-control bg-surface px-2 py-1.5 text-sm text-text-strong outline-none focus:border-brand-onsoft"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Oy navigatsiyasi */}
           <div className="mt-2 mb-1 flex items-center justify-between px-1">
             <button
@@ -651,76 +729,6 @@ function SanaPaneli({
               )
             })}
           </div>
-
-          {/* Vaqt — Todoist'dagi kabi alohida, bosilganda ochiladigan qator */}
-          {sana && (
-            <div className="border-t border-border-subtle py-1">
-              <button
-                type="button"
-                onClick={() => setVaqtOchiq(!vaqtOchiq)}
-                aria-expanded={vaqtOchiq}
-                className="flex min-h-0 w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition hover:bg-surface-muted"
-              >
-                <Clock className="size-4 shrink-0 text-text-faint" aria-hidden />
-                <span className="flex-1 font-medium text-text-strong">
-                  {vaqt ?? t('sana.vaqtQoshish')}
-                </span>
-                {vaqt && (
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onVaqtChange(null)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.stopPropagation()
-                        e.preventDefault()
-                        onVaqtChange(null)
-                      }
-                    }}
-                    aria-label={t('sana.vaqtniOlib')}
-                    className="flex size-7 min-h-0 shrink-0 items-center justify-center rounded-full text-text-faint transition hover:bg-surface-sunken hover:text-text-strong"
-                  >
-                    <X className="size-3.5" aria-hidden />
-                  </span>
-                )}
-              </button>
-
-              {vaqtOchiq && (
-                <div className="px-2 pb-1">
-                  <div className="mb-2 flex flex-wrap gap-1.5">
-                    {TEZ_VAQTLAR.map((v) => {
-                      const tanlangan = vaqt === v
-                      return (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() => onVaqtChange(v)}
-                          aria-pressed={tanlangan}
-                          className={`min-h-0 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                            tanlangan
-                              ? 'border-brand-onsoft bg-brand-soft text-brand-onsoft'
-                              : 'border-border-subtle text-text-muted hover:bg-surface-muted'
-                          }`}
-                        >
-                          {v}
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <input
-                    type="time"
-                    value={vaqt ?? ''}
-                    onChange={(e) => onVaqtChange(e.target.value || null)}
-                    aria-label={t('sana.boshqaVaqt')}
-                    className="min-h-0 w-full rounded-lg border border-border-control bg-surface px-2 py-1.5 text-sm text-text-strong outline-none focus:border-brand-onsoft"
-                  />
-                </div>
-              )}
-            </div>
-          )}
 
         </div>
 
