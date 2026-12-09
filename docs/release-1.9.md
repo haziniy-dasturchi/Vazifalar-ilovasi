@@ -16,16 +16,31 @@ shu ro'yxatga qo'shib boriladi.
 - Vazifa oynasi: sarlavha yonida saqlash (✓) tugmasi — pastgacha aylantirmasdan saqlash mumkin.
 - Izoh maydonida Enter yangi qator ochadi (saqlash — Ctrl/Cmd+Enter yoki ✓). Vazifa nomida Enter avvalgidek saqlaydi.
 - Bugun sahifasida progress chizig'i ("3/7 bajarildi") va tugatishga undovchi xabar (Zeigarnik effekti).
-- Payme onlayn xayriya bo'limi vaqtincha yashirin (`ONLAYN_XAYRIYA_YOQILGAN = false`, `lib/qollab.ts`). Ilovada to'lov baribir ko'rsatilmaydi.
+- Bugun progress chizig'ining to'lmagan qismi och yashil (fondan ajralib turadi).
+- Vazifani surib Todoist uslubida joylash (papka va Bugun sahifalari): tushadigan joyni
+  chiziq ko'rsatadi; o'ngga — tepadagi vazifa ichiga, chapga — tashqariga (4 darajagacha).
+- Bugun va boshqa aqlli ro'yxatlar sukut bo'yicha vaqt tartibida; faqat qo'lda surilgan
+  vazifa o'z joyida qoladi, vaqti o'zgarsa u ham vaqt tartibiga qaytadi.
+- Topshiriq yuborish oynasi soddalashdi (takror sana oynasi ichida, izoh yangi vazifadagidek).
+- Kelgan topshiriqni "Kunlik ishlarimga qo'shish" (sana + papka/loyiha) va "Rejalashtirildi" holati.
+- Ikkinchi tomon o'chirgan topshiriq "O'chirilgan" bo'lib ko'rinadi, chatiga yozib bo'lmaydi.
+- Sana panelida takrorlanish eng tepada, vaqt "Sanasiz" ostida — doim ko'rinadi.
+- Yangi papka: izoh yangi vazifadagidek, istalgan rang, ~45 belgi va o'z belgisini yuklash.
+- Hisobot: loyiha guruhlari yig'iladi, standart davr tanlovi.
+- Kompyuterda yon panelni yig'ish (belgi ostida nom), panel ekran balandligida.
+- Scrollbar butun ilovada ingichka va brend rangida.
+- Qo'llab-quvvatlash sahifasi qayta ishlandi (karta raqami olib tashlandi, Payme/Click,
+  4 900 so'm oylik hissa yoki "bu oy bepul"). Ilova ichida to'lov baribir ko'rsatilmaydi
+  (`ILOVADA_TOLOV_KORSATILSIN = false`, Play qoidalari) — faqat saytda.
 
 ## Play "Nima yangi" matni (uz)
 
 ```
-• Kichik vazifalar va surib tartiblash
-• Vazifa va bo'limlarga izoh, loyihaga havola
-• Bugun sahifasida kunlik progress
-• Vazifa oynasida tezkor saqlash tugmasi
-• Izohda Enter — yangi qator
+• Vazifani surib boshqa vazifa ichiga joylash
+• Bugun ro'yxati vaqt bo'yicha tartiblanadi
+• Kelgan topshiriqni kunlik ishlarga qo'shish
+• Sodda topshiriq va papka oynalari, o'z belgingiz
+• Kunlik progress, izoh va tezkor saqlash
 ```
 
 ## Build
