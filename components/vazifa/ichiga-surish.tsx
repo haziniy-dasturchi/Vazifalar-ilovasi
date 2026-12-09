@@ -3,11 +3,16 @@
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { CornerDownRight } from 'lucide-react'
-import { useVazifaYangilash, useVazifalarniTartiblash } from '@/lib/queries/vazifalar'
+import {
+  useVazifaYangilash,
+  useVazifalarniKunBoyichaTartiblash,
+  useVazifalarniTartiblash,
+} from '@/lib/queries/vazifalar'
 import { kalit } from '@/lib/queries/keys'
 import { ichigaQollovchiniOrnat, useIchigaSurish, type Joy } from '@/lib/ichiga-surish'
 import { BOLIMSIZ } from '@/components/papka/papka-surish'
-import { tartibOzgarishlari } from '@/lib/tartib'
+import { kunTartibOzgarishlari, tartibOzgarishlari } from '@/lib/tartib'
+import { bugunISO } from '@/lib/sana'
 import { qolTartibi } from '@/lib/vazifa-yordam'
 import { useToast } from '@/components/ui/toast'
 import { useT } from '@/components/app/til-provayder'
@@ -42,12 +47,13 @@ export function IchigaSurish() {
   const qc = useQueryClient()
   const yangilash = useVazifaYangilash()
   const tartiblash = useVazifalarniTartiblash()
+  const kunTartibi = useVazifalarniKunBoyichaTartiblash()
   const { korsat } = useToast()
   const { joy } = useIchigaSurish()
 
   // Mutatsiya obyektlari har chizishda yangilanadi — ref orqali
-  const ref = useRef({ yangilash, tartiblash, korsat, t })
-  ref.current = { yangilash, tartiblash, korsat, t }
+  const ref = useRef({ yangilash, tartiblash, kunTartibi, korsat, t })
+  ref.current = { yangilash, tartiblash, kunTartibi, korsat, t }
 
   useEffect(() => {
     function balandlik(id: string): number {
@@ -58,7 +64,7 @@ export function IchigaSurish() {
     }
 
     function qolla(id: string, j: Joy) {
-      const { yangilash, tartiblash, korsat, t } = ref.current
+      const { yangilash, tartiblash, kunTartibi, korsat, t } = ref.current
       const xarita = vazifalarXaritasi(qc)
       const vazifa = xarita.get(id)
       if (!vazifa) return
@@ -69,6 +75,40 @@ export function IchigaSurish() {
       // Ota zanjirida surilayotgan vazifaning o'zi bo'lmasin (aylana)
       for (let z = ota; z; z = z.parent_id ? xarita.get(z.parent_id) : undefined) {
         if (z.id === id) return
+      }
+
+      // Bugun sahifasida asosiy darajadagi joy — kun tartibi bilan
+      if (j.tur === 'kun' && !ota) {
+        // "Bugun" guruhiga tashlangan kechikkan (yoki sanasiz) vazifa —
+        // bugunga ko'chadi, Todoist'dagidek
+        const bugun = bugunISO()
+        const sana =
+          !vazifa.due_date || (j.konteyner === 'bugun' && vazifa.due_date !== bugun)
+            ? { due_date: bugun }
+            : {}
+        if (vazifa.parent_id || 'due_date' in sana) {
+          yangilash.mutate(
+            {
+              id,
+              mijozVaqti: new Date().toISOString(),
+              ...(vazifa.parent_id ? { parent_id: null } : {}),
+              ...sana,
+            },
+            { onError: xato }
+          )
+          if (vazifa.parent_id) {
+            korsat({ matn: t('surish.tashqarigaQoyildi'), tone: 'muvaffaqiyat' })
+          }
+        }
+        const ildizlar = j.ildizlar
+          .filter((v) => v !== id)
+          .map((v) => xarita.get(v))
+          .filter((v): v is Task => Boolean(v))
+        const orin = j.oldingiId ? ildizlar.findIndex((v) => v.id === j.oldingiId) + 1 : 0
+        const yangi = [...ildizlar.slice(0, orin), vazifa, ...ildizlar.slice(orin)]
+        const ozg = kunTartibOzgarishlari(yangi, id)
+        if (ozg.length > 0) kunTartibi.mutate(ozg, { onError: xato })
+        return
       }
 
       const bolimId = j.konteyner === BOLIMSIZ ? null : j.konteyner

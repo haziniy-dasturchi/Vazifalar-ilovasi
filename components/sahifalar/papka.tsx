@@ -449,7 +449,7 @@ export function PapkaKorinishi() {
       ) : isError ? (
         <XatoHolati qayta={() => refetch()} />
       ) : (
-        <div data-surish-hudud>
+        <div data-surish-hudud="papka">
         <PapkaSurish
           royxatlar={royxatlar}
           bolimGuruhlari={bolimGuruhlari}

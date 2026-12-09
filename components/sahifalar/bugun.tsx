@@ -95,7 +95,8 @@ export function BugunKorinishi() {
           />
         </div>
       ) : (
-        <>
+        // Vazifani boshqa vazifa ichiga surish shu hudud ichida ishlaydi
+        <div data-surish-hudud="kun">
           {/*
             Vaqt belgilash maslahati — faqat vaqtsiz ish bor bo'lsa. Hamma
             ishning vaqti bo'lsa, maslahat ortiqcha joy egallardi.
@@ -117,13 +118,17 @@ export function BugunKorinishi() {
               rang="#dc2626"
               amal={<KechikkanlarniKochirish idlar={kechikkan.map((v) => v.id)} />}
             >
-              <TartibliVazifalar vazifalar={kechikkan} qator={qator} tur="kun" />
+              <div data-konteyner="kechikkan">
+                <TartibliVazifalar vazifalar={kechikkan} qator={qator} tur="kun" />
+              </div>
             </Guruh>
           )}
 
           {bugungi.length > 0 && (
             <Guruh sarlavha={t('nav.bugun')} soni={bugungi.length}>
-              <TartibliVazifalar vazifalar={bugungi} qator={qator} tur="kun" />
+              <div data-konteyner="bugun">
+                <TartibliVazifalar vazifalar={bugungi} qator={qator} tur="kun" />
+              </div>
             </Guruh>
           )}
 
@@ -136,7 +141,7 @@ export function BugunKorinishi() {
               />
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/*

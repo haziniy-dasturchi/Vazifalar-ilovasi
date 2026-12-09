@@ -20,12 +20,17 @@ import { useSyncExternalStore } from 'react'
  * bo'limlar (`data-konteyner`). dnd-kit faqat ushlash va kartani
  * siljitish uchun ishlatiladi.
  *
- * Faqat papka sahifasida (`data-surish-hudud`) ishlaydi. Bugun kabi
- * ro'yxatlarda va oynalarda surish avvalgidek — faqat tartiblash.
+ * `data-surish-hudud` bor sahifalarda ishlaydi: papka (`papka`) va
+ * Bugun (`kun`). Boshqa ro'yxatlarda va oynalarda surish avvalgidek —
+ * faqat tartiblash.
  */
 
 export type Joy = {
+  /** `papka` — papka sahifasi (`sort_order`), `kun` — Bugun (`kun_tartibi`) */
+  tur: 'papka' | 'kun'
   konteyner: string
+  /** Shu guruhdagi asosiy vazifalar, ko'rinib turgan tartibda (o'zisiz) */
+  ildizlar: string[]
   /** Yangi ota-vazifa (null — asosiy vazifa) */
   otaId: string | null
   otaNom: string
@@ -57,6 +62,7 @@ const ENG_CHUQUR = 4
 
 let holat: Holat = { faolId: null, joy: null }
 let hudud: HTMLElement | null = null
+let hududTuri: 'papka' | 'kun' = 'papka'
 let faolLi: HTMLElement | null = null
 let faolChuqurlik = 0
 let faolBalandlik = 0
@@ -198,7 +204,9 @@ function harakat(e: Event) {
   otaniBelgila(ota?.el ?? null)
 
   const joy: Joy = {
+    tur: hududTuri,
     konteyner,
+    ildizlar: kartalar.filter((c) => c.chuqurlik === 0).map((c) => c.id),
     otaId: ota?.id ?? null,
     otaNom: ota?.nom ?? '',
     oldingiId: qardosh?.id ?? null,
@@ -233,6 +241,7 @@ export function ichigaBoshla(faolId: string, boshlovchi: Event | null | undefine
   if (!h) return
 
   hudud = h
+  hududTuri = h.dataset.surishHudud === 'kun' ? 'kun' : 'papka'
   faolLi = karta.closest('li') ?? karta
   faolChuqurlik = Number(karta.dataset.vazifaChuqurlik ?? 0)
   faolBalandlik = qollovchi?.balandlik(faolId) ?? 0
