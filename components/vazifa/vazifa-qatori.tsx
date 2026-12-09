@@ -123,7 +123,7 @@ export function VazifaQatori({
         {...surish?.tinglovchilar}
         data-vazifa-id={vazifa.id}
         data-vazifa-nomi={vazifa.title}
-        data-vazifa-otasi={vazifa.parent_id ? '1' : undefined}
+        data-vazifa-chuqurlik={chuqurlik}
         className={`group relative flex items-start transition ${
           ixcham
             ? `gap-1.5 rounded-lg py-0.5 pr-0.5 ${

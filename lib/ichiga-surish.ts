@@ -3,44 +3,48 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * Vazifani boshqa vazifa ICHIGA (yoki undan tashqariga) surish.
+ * Papka sahifasida vazifani surib joylash — Todoist uslubida.
  *
- * Muammo: har bir kichik vazifalar ro'yxati o'z DndContext'ida —
- * dnd-kit kontekstlari bir-birining elementlarini "ko'rmaydi". Shuning
- * uchun bu qism dnd-kit'dan mustaqil: surish boshlanganda ko'rsatkich
- * (sichqoncha/barmoq) kuzatiladi va DOM'dan uning ostidagi vazifa
- * kartasi (`data-vazifa-id`) topiladi. Bu sahifadagi ISTALGAN
- * darajadagi vazifaga ishlaydi: asosiy vazifa, kichik vazifa, boshqa
- * vazifaning kichik vazifasi...
+ * Surish paytida qatorlar joyidan qimirlamaydi; buning o'rniga vazifa
+ * QAYERGA tushishini ingichka chiziq ko'rsatadi. Chiziq qanchalik
+ * o'ngda bo'lsa, vazifa shunchalik ichkariga (kichik vazifa bo'lib)
+ * tushadi:
+ *  - tepaga/pastga — o'rni (istalgan bo'limga ham);
+ *  - biroz o'ngga — tepadagi vazifaning ichiga;
+ *  - biroz chapga — bir daraja tashqariga (asosiy vazifagacha).
  *
- * Imo-ishora (Todoist'dagi kabi):
- *  - surib, O'NGGA tortish (≥ 48 px) — ostidagi vazifa ichiga;
- *  - surib, CHAPGA tortish — asosiy vazifa qilish (otasidan chiqarish).
- * Oddiy tepaga-pastga surish avvalgidek tartiblaydi.
+ * Nega dnd-kit'dan alohida: har bir kichik vazifalar ro'yxati o'z
+ * DndContext'ida, kontekstlar esa bir-birining elementlarini
+ * "ko'rmaydi". Shuning uchun joy DOM'dan hisoblanadi: sahifadagi
+ * vazifa kartalari (`data-vazifa-id`, `data-vazifa-chuqurlik`) va
+ * bo'limlar (`data-konteyner`). dnd-kit faqat ushlash va kartani
+ * siljitish uchun ishlatiladi.
  *
- * Rejim yoqilganda ro'yxatlar "muzlaydi" (qatorlar o'rin almashmaydi),
- * aks holda ko'rsatkich ostidagi qator qochib ketardi.
+ * Faqat papka sahifasida (`data-surish-hudud`) ishlaydi. Bugun kabi
+ * ro'yxatlarda va oynalarda surish avvalgidek — faqat tartiblash.
  */
 
-export type Nishon =
-  | { tur: 'ichiga'; id: string; nom: string }
-  | { tur: 'tashqariga' }
-  | null
+export type Joy = {
+  konteyner: string
+  /** Yangi ota-vazifa (null — asosiy vazifa) */
+  otaId: string | null
+  otaNom: string
+  /** Shu ota ichida qaysi vazifadan keyin (null — eng boshiga) */
+  oldingiId: string | null
+}
 
-type Holat = { faolId: string | null; nishon: Nishon; otasiBor: boolean }
+type Holat = { faolId: string | null; joy: Joy | null }
 
-const CHEGARA = 48
-const NISHON_KLASSI = 'ichiga-nishon'
+/** Bir daraja ichkariga o'tish uchun suriladigan masofa (px) */
+const QADAM = 28
+const OTA_KLASSI = 'ichiga-nishon'
 
-let holat: Holat = { faolId: null, nishon: null, otasiBor: false }
-let boshX = 0
-let faolLi: HTMLElement | null = null
-let nishonEl: HTMLElement | null = null
-/** Ichiga/tashqariga rejimi yoqilganmi (nishon topilmagan bo'lsa ham) */
-let rejimda = false
-const obunachilar = new Set<() => void>()
-
-type Qollovchi = (faolId: string, nishon: Exclude<Nishon, null>) => void
+type Qollovchi = {
+  /** Qo'yib yuborildi — saqlash */
+  qolla: (faolId: string, joy: Joy) => void
+  /** Vazifaning o'z ichidagi chuqurligi (bolalari bilan; bolasiz — 0) */
+  balandlik: (id: string) => number
+}
 let qollovchi: Qollovchi | null = null
 
 /** Bitta joyda (ilova karkasida) — mutatsiya va tekshiruvlar u yerda */
@@ -48,16 +52,22 @@ export function ichigaQollovchiniOrnat(q: Qollovchi | null) {
   qollovchi = q
 }
 
+/** Vazifalar ichma-ich chegarasi: asosiy vazifa (0) + 4 daraja */
+const ENG_CHUQUR = 4
+
+let holat: Holat = { faolId: null, joy: null }
+let hudud: HTMLElement | null = null
+let faolLi: HTMLElement | null = null
+let faolChuqurlik = 0
+let faolBalandlik = 0
+let boshX = 0
+let chiziq: HTMLDivElement | null = null
+let otaEl: HTMLElement | null = null
+const obunachilar = new Set<() => void>()
+
 function yangila(yangi: Partial<Holat>) {
   holat = { ...holat, ...yangi }
   obunachilar.forEach((f) => f())
-}
-
-function nishonniBelgila(el: HTMLElement | null) {
-  if (nishonEl === el) return
-  nishonEl?.classList.remove(NISHON_KLASSI)
-  nishonEl = el
-  nishonEl?.classList.add(NISHON_KLASSI)
 }
 
 function koordinata(e: Event | null | undefined): { x: number; y: number } | null {
@@ -70,98 +80,190 @@ function koordinata(e: Event | null | undefined): { x: number; y: number } | nul
   return null
 }
 
-function teng(a: Nishon, b: Nishon): boolean {
-  if (a === null || b === null) return a === b
-  if (a.tur === 'ichiga' && b.tur === 'ichiga') return a.id === b.id
-  return a.tur === b.tur
+function chiziqniKorsat(x: number, y: number, kenglik: number) {
+  if (!chiziq) {
+    chiziq = document.createElement('div')
+    chiziq.className = 'joylash-chizigi'
+    chiziq.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(chiziq)
+  }
+  chiziq.style.display = 'block'
+  chiziq.style.left = `${x}px`
+  chiziq.style.top = `${y - 1}px`
+  chiziq.style.width = `${Math.max(40, kenglik)}px`
+}
+
+function chiziqniYashir() {
+  if (chiziq) chiziq.style.display = 'none'
+}
+
+function otaniBelgila(el: HTMLElement | null) {
+  if (otaEl === el) return
+  otaEl?.classList.remove(OTA_KLASSI)
+  otaEl = el
+  otaEl?.classList.add(OTA_KLASSI)
+}
+
+function joySiz() {
+  chiziqniYashir()
+  otaniBelgila(null)
+  if (holat.joy) yangila({ joy: null })
+}
+
+type Karta = { el: HTMLElement; id: string; nom: string; chuqurlik: number; rect: DOMRect }
+
+/** Ko'rsatkichga eng yaqin (ruxsat etilgan) bo'lim bloki */
+function bolimniTop(y: number): HTMLElement | null {
+  if (!hudud) return null
+  let eng: HTMLElement | null = null
+  let masofa = Infinity
+  for (const b of hudud.querySelectorAll<HTMLElement>('[data-konteyner]')) {
+    if (b.dataset.ruxsat === '0') continue
+    const r = b.getBoundingClientRect()
+    if (r.height === 0) continue
+    const m = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0
+    if (m < masofa) {
+      masofa = m
+      eng = b
+    }
+  }
+  return eng
 }
 
 function harakat(e: Event) {
   if (!holat.faolId) return
   const k = koordinata(e)
   if (!k) return
-  const dx = k.x - boshX
 
-  let yangiNishon: Nishon = null
-  let yangiRejim = false
+  const bolim = bolimniTop(k.y)
+  if (!bolim) return joySiz()
+  const konteyner = bolim.dataset.konteyner!
 
-  if (dx >= CHEGARA) {
-    // Ko'rsatkich ostidagi (surilayotgan vazifa va uning avlodidan
-    // boshqa) eng yaqin vazifa kartasi
-    let topildi: HTMLElement | null = null
-    for (const el of document.elementsFromPoint(k.x, k.y)) {
-      if (faolLi?.contains(el)) continue
-      const karta = (el as HTMLElement).closest<HTMLElement>('[data-vazifa-id]')
-      if (karta && !faolLi?.contains(karta)) {
-        topildi = karta
-        break
-      }
-    }
-    nishonniBelgila(topildi)
-    yangiRejim = true
-    const id = topildi?.dataset.vazifaId
-    if (id) yangiNishon = { tur: 'ichiga', id, nom: topildi?.dataset.vazifaNomi ?? '' }
-  } else {
-    nishonniBelgila(null)
-    if (dx <= -CHEGARA && holat.otasiBor) {
-      yangiRejim = true
-      yangiNishon = { tur: 'tashqariga' }
-    }
+  // Shu bo'limdagi kartalar (surilayotgan vazifa va uning avlodidan tashqari)
+  const kartalar: Karta[] = []
+  for (const el of bolim.querySelectorAll<HTMLElement>('[data-vazifa-id]')) {
+    if (faolLi?.contains(el)) continue
+    if (el.closest('[data-konteyner]') !== bolim) continue
+    if (el.closest('[role="dialog"]')) continue
+    kartalar.push({
+      el,
+      id: el.dataset.vazifaId!,
+      nom: el.dataset.vazifaNomi ?? '',
+      chuqurlik: Number(el.dataset.vazifaChuqurlik ?? 0),
+      rect: el.getBoundingClientRect(),
+    })
   }
 
-  if (yangiRejim !== rejimda || !teng(yangiNishon, holat.nishon)) {
-    rejimda = yangiRejim
-    yangila({ nishon: yangiNishon })
+  const r = bolim.getBoundingClientRect()
+  const ildiz = kartalar.find((c) => c.chuqurlik === 0)?.rect
+  const chapAsos = ildiz?.left ?? r.left
+  const ongChet = ildiz?.right ?? r.right
+
+  // Qatorlar orasidagi o'rin
+  let i = kartalar.findIndex((c) => k.y < c.rect.top + c.rect.height / 2)
+  if (i === -1) i = kartalar.length
+  const oldingi = kartalar[i - 1]
+  const keyingi = kartalar[i]
+
+  // Chuqurlik: o'ngga/chapga surilgan masofadan, ruxsat etilgan oraliqda
+  const engKop = Math.min(oldingi ? oldingi.chuqurlik + 1 : 0, ENG_CHUQUR - faolBalandlik)
+  const engKam = keyingi ? keyingi.chuqurlik : 0
+  if (engKam > engKop) return joySiz()
+  const xohlagan = faolChuqurlik + Math.round((k.x - boshX) / QADAM)
+  const d = Math.max(engKam, Math.min(engKop, xohlagan))
+
+  // Ota va shu darajadagi oldingi qardosh
+  let ota: Karta | null = null
+  let qardosh: Karta | null = null
+  for (let j = i - 1; j >= 0; j--) {
+    const c = kartalar[j]
+    if (c.chuqurlik > d) continue
+    if (c.chuqurlik === d) {
+      if (!qardosh) qardosh = c
+      continue
+    }
+    if (c.chuqurlik === d - 1) ota = c
+    break
+  }
+
+  const y = oldingi
+    ? keyingi
+      ? (oldingi.rect.bottom + keyingi.rect.top) / 2
+      : oldingi.rect.bottom + 4
+    : keyingi
+      ? keyingi.rect.top - 4
+      : r.top + Math.min(r.height / 2, 48)
+  const x = chapAsos + d * QADAM
+  chiziqniKorsat(x, y, ongChet - x)
+  otaniBelgila(ota?.el ?? null)
+
+  const joy: Joy = {
+    konteyner,
+    otaId: ota?.id ?? null,
+    otaNom: ota?.nom ?? '',
+    oldingiId: qardosh?.id ?? null,
+  }
+  const eski = holat.joy
+  if (
+    !eski ||
+    eski.konteyner !== joy.konteyner ||
+    eski.otaId !== joy.otaId ||
+    eski.oldingiId !== joy.oldingiId
+  ) {
+    yangila({ joy })
   }
 }
 
 /**
- * Surish boshlandi. Faqat vazifa kartalari uchun ishlaydi — papka
- * yoki bo'lim surilganda hech narsa qilmaydi.
+ * Surish boshlandi. Faqat papka sahifasidagi vazifa kartasi uchun
+ * ishlaydi; boshqa hollarda (papka, bo'lim, Bugun ro'yxati, oyna
+ * ichidagi kichik vazifalar, klaviatura) hech narsa qilmaydi.
  */
 export function ichigaBoshla(faolId: string, boshlovchi: Event | null | undefined) {
-  // Avval ushlangan joydan (vazifa oynasida ham shu vazifa sahifada
-  // ko'rinib turishi mumkin — ikkinchi nusxa emas, aynan ushlangani)
-  const nishonEl0 = boshlovchi?.target instanceof Element ? boshlovchi.target : null
-  const karta =
-    nishonEl0?.closest<HTMLElement>(`[data-vazifa-id="${CSS.escape(faolId)}"]`) ??
-    nishonEl0?.closest('li')?.querySelector<HTMLElement>(`[data-vazifa-id="${CSS.escape(faolId)}"]`) ??
-    document.querySelector<HTMLElement>(`[data-vazifa-id="${CSS.escape(faolId)}"]`)
-  if (!karta) return
   const k = koordinata(boshlovchi)
-  // Klaviatura bilan surishda ko'rsatkich yo'q — faqat tartiblash
   if (!k) return
-  boshX = k.x
+  const tegilgan = boshlovchi?.target instanceof Element ? boshlovchi.target : null
+  const selektor = `[data-vazifa-id="${CSS.escape(faolId)}"]`
+  const karta =
+    tegilgan?.closest<HTMLElement>(selektor) ??
+    tegilgan?.closest('li')?.querySelector<HTMLElement>(selektor) ??
+    null
+  if (!karta || karta.closest('[role="dialog"]')) return
+  const h = karta.closest<HTMLElement>('[data-surish-hudud]')
+  if (!h) return
+
+  hudud = h
   faolLi = karta.closest('li') ?? karta
-  rejimda = false
-  yangila({ faolId, nishon: null, otasiBor: karta.dataset.vazifaOtasi === '1' })
+  faolChuqurlik = Number(karta.dataset.vazifaChuqurlik ?? 0)
+  faolBalandlik = qollovchi?.balandlik(faolId) ?? 0
+  boshX = k.x
+  yangila({ faolId, joy: null })
   window.addEventListener('mousemove', harakat)
   window.addEventListener('touchmove', harakat, { passive: true })
 }
 
 /**
  * Surish tugadi. `qolla` — qo'yib yuborildi (bekor qilinmadi).
- * `true` qaytarsa, vazifa ichiga/tashqariga ko'chirildi — chaqiruvchi
- * oddiy tartiblashni bajarmasligi kerak.
+ * `true` qaytarsa, surishni shu mexanizm boshqargan — chaqiruvchi
+ * o'zining oddiy tartiblashini bajarmasligi kerak.
  */
 export function ichigaTugat(qolla: boolean): boolean {
   if (!holat.faolId) return false
   window.removeEventListener('mousemove', harakat)
   window.removeEventListener('touchmove', harakat)
-  const { faolId, nishon } = holat
-  const edi = rejimda
-  nishonniBelgila(null)
+  const { faolId, joy } = holat
+  chiziqniYashir()
+  otaniBelgila(null)
+  hudud = null
   faolLi = null
-  rejimda = false
-  yangila({ faolId: null, nishon: null, otasiBor: false })
-  if (qolla && nishon && qollovchi) qollovchi(faolId, nishon)
-  // Rejimda qo'yib yuborilsa (nishonsiz ham) — tartib o'zgarmaydi
-  return edi
+  yangila({ faolId: null, joy: null })
+  if (qolla && joy && qollovchi) qollovchi.qolla(faolId, joy)
+  return true
 }
 
-/** Hozir ichiga/tashqariga rejimidami (dnd-kit hodisalari ichida) */
+/** Surish shu mexanizm boshqaruvidami (dnd-kit hodisalari ichida) */
 export function ichigaRejimdami(): boolean {
-  return rejimda
+  return holat.faolId !== null
 }
 
 /** Rejimda ro'yxat qatorlari joyidan qimirlamaydi */
@@ -172,16 +274,13 @@ function obuna(f: () => void) {
   return () => obunachilar.delete(f)
 }
 
-const bosh: { faolId: null; nishon: null; rejim: false } = { faolId: null, nishon: null, rejim: false }
-let oxirgi: { faolId: string | null; nishon: Nishon; rejim: boolean } = bosh
+type Surat = { faolId: string | null; joy: Joy | null; rejim: boolean }
+const bosh: Surat = { faolId: null, joy: null, rejim: false }
+let oxirgi: Surat = bosh
 
-function suratOl() {
-  if (
-    oxirgi.faolId !== holat.faolId ||
-    oxirgi.nishon !== holat.nishon ||
-    oxirgi.rejim !== rejimda
-  ) {
-    oxirgi = { faolId: holat.faolId, nishon: holat.nishon, rejim: rejimda }
+function suratOl(): Surat {
+  if (oxirgi.faolId !== holat.faolId || oxirgi.joy !== holat.joy) {
+    oxirgi = { faolId: holat.faolId, joy: holat.joy, rejim: holat.faolId !== null }
   }
   return oxirgi
 }

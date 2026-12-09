@@ -449,6 +449,7 @@ export function PapkaKorinishi() {
       ) : isError ? (
         <XatoHolati qayta={() => refetch()} />
       ) : (
+        <div data-surish-hudud>
         <PapkaSurish
           royxatlar={royxatlar}
           bolimGuruhlari={bolimGuruhlari}
@@ -519,7 +520,7 @@ export function PapkaKorinishi() {
                 uchun emas: yangisini qo'shish faqat loyiha ichida).
               */}
               {bolimsiz.length > 0 && (
-                <section className="mb-7">
+                <section className="mb-7" data-konteyner={BOLIMSIZ} data-ruxsat="0">
                   <h2 className="mb-2 px-1 text-sm font-semibold text-text-muted">
                     {t('papka.loyihasiz')}
                   </h2>
@@ -591,6 +592,7 @@ export function PapkaKorinishi() {
             </>
           )}
         </PapkaSurish>
+        </div>
       )}
 
       {yangiBolim && loyihalarmi && (
@@ -795,6 +797,7 @@ function BolimBloki({
         joy.ref(el)
       }}
       style={surish?.uslub}
+      data-konteyner={bolim.id}
       className={`${
         loyihami
           ? // `shadow-raised` ataylab kuchliroq: o'lchab ko'rilganda
@@ -1017,6 +1020,7 @@ function RoyxatQobigi({
   return (
     <section
       ref={joy.ref}
+      data-konteyner={konteyner}
       className={`${className} rounded-2xl transition-shadow ${joy.ustida ? 'ring-2 ring-brand-primary/60' : ''}`}
     >
       {children}

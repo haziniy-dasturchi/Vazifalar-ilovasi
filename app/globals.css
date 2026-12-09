@@ -474,6 +474,27 @@
   background-color: var(--brand-soft) !important;
 }
 
+/* Vazifa tushadigan joy chizig'i (Todoist uslubi, lib/ichiga-surish.ts) */
+.joylash-chizigi {
+  position: fixed;
+  z-index: 70;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--brand-accent);
+  pointer-events: none;
+}
+.joylash-chizigi::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--brand-accent);
+  border-radius: 9999px;
+  background: var(--surface, #fff);
+}
+
 /* Surish davomida — sahifaning qayerida bo'lmasin (surilma.tsx qo'yadi) */
 html.surish-davom,
 html.surish-davom * {
