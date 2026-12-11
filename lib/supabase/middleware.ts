@@ -24,6 +24,11 @@ const PUBLIC_PATHS = [
   '/shartlar',
   '/hisobni-ochirish',
   '/.well-known',
+  // MCP server o'zi Bearer token bilan tekshiradi; kuki yo'q, kirish
+  // sahifasiga yo'naltirish Claude'ni buzadi (401 kutadi)
+  '/api/mcp',
+  // Claude ulagichi hujjati — katalog tekshiruvchisi kirishsiz ochadi
+  '/claude',
   // Qidiruv robotlari uchun. Bular ro'yxatda bo'lmasa, middleware
   // ularni ham kirish sahifasiga yo'naltiradi va Google na qoidalarni,
   // na sayt xaritasini o'qiy oladi — butun SEO ishi behuda ketadi.
