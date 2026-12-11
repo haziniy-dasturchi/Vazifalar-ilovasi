@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Check, Loader2, ShieldCheck } from 'lucide-react'
 import type { OAuthAuthorizationDetails } from '@supabase/supabase-js'
-import { createClient } from '@/lib/supabase/client'
+import { del } from 'idb-keyval'
+import { createClient, sessiyaniQurilmadaTozala } from '@/lib/supabase/client'
 
 type Holat =
   | { tur: 'yuklanmoqda' }
@@ -76,6 +77,33 @@ export function RozilikOynasi() {
     window.location.replace(data.redirect_url)
   }
 
+  /*
+    Boshqa hisob bilan ulash: brauzerda bitta hisob bilan kirilgan
+    bo'lsa, rozilik sahifasi avtomatik o'shani oladi va boshqa emailni
+    tanlashning iloji qolmaydi. Chiqib, kirish sahifasiga shu so'rov
+    bilan qaytamiz — kirgach yana shu sahifaga tushadi.
+  */
+  async function hisobniAlmashtir() {
+    if (band) return
+    setBand(true)
+    try {
+      const { error } = await createClient().auth.signOut({ scope: 'local' })
+      if (error) await sessiyaniQurilmadaTozala()
+    } catch {
+      await sessiyaniQurilmadaTozala()
+    }
+    // Ilovaning offline keshi oldingi hisobniki — keyingi hisobga ko'rinmasin
+    // (kalitlar `components/app/use-chiqish.ts` dagi bilan bir xil)
+    try {
+      await del('samara-query-cache')
+      await del('samara-query-cache-egasi')
+    } catch {
+      // Kesh yo'q — muhim emas
+    }
+    const keyin = window.location.pathname + window.location.search
+    window.location.replace(`/kirish?keyin=${encodeURIComponent(keyin)}`)
+  }
+
   if (holat.tur === 'yuklanmoqda' || holat.tur === 'yonaltirilmoqda') {
     return (
       <div className="flex items-center gap-2 text-text-muted" role="status">
@@ -108,6 +136,14 @@ export function RozilikOynasi() {
         <p className="mt-2 text-sm text-text-muted">
           Hisob: <span className="font-medium text-text-strong">{tafsilot.user.email}</span>
         </p>
+        <button
+          type="button"
+          onClick={hisobniAlmashtir}
+          disabled={band}
+          className="mt-1 min-h-10 rounded-lg px-3 text-sm font-medium text-brand-onsoft underline-offset-2 hover:underline disabled:opacity-60"
+        >
+          Boshqa hisob bilan kirish
+        </button>
       </div>
 
       <div className="mt-6 rounded-2xl border border-border-subtle p-4">
