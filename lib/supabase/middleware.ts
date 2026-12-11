@@ -29,6 +29,9 @@ const PUBLIC_PATHS = [
   '/api/mcp',
   // Claude ulagichi hujjati — katalog tekshiruvchisi kirishsiz ochadi
   '/claude',
+  // MCP rozilik sahifasi kirishni o'zi boshqaradi: har safar Google
+  // hisob tanlash oynasini ochadi (components/oauth/rozilik-oynasi.tsx)
+  '/oauth',
   // Qidiruv robotlari uchun. Bular ro'yxatda bo'lmasa, middleware
   // ularni ham kirish sahifasiga yo'naltiradi va Google na qoidalarni,
   // na sayt xaritasini o'qiy oladi — butun SEO ishi behuda ketadi.

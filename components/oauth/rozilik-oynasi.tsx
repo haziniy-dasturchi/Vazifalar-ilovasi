@@ -4,12 +4,11 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Check, Loader2, ShieldCheck } from 'lucide-react'
 import type { OAuthAuthorizationDetails } from '@supabase/supabase-js'
-import { del } from 'idb-keyval'
-import { createClient, sessiyaniQurilmadaTozala } from '@/lib/supabase/client'
+import { createClient } from '@/lib/supabase/client'
 
 type Holat =
   | { tur: 'yuklanmoqda' }
-  | { tur: 'xato'; matn: string }
+  | { tur: 'xato'; matn: string; qaytaKirish?: boolean }
   | { tur: 'soralmoqda'; tafsilot: OAuthAuthorizationDetails }
   | { tur: 'yonaltirilmoqda' }
 
@@ -27,8 +26,36 @@ function xostNomi(manzil: string): string {
   }
 }
 
+/**
+ * Google hisob tanlash oynasini ochadi va kirgandan keyin shu sahifaga
+ * `tanlandi=1` belgisi bilan qaytaradi.
+ *
+ * Nega har safar: odamning bir nechta Google hisobi bo'lishi mumkin,
+ * brauzerda esa Samara'ga ulardan biri bilan kirilgan bo'ladi. Avval
+ * sahifa shu sessiyani jimgina olardi — Claude qaysi hisobga ulanayotgani
+ * odamning o'zi tanlamagan hisob bo'lib qolardi. Ulanish kamdan-kam
+ * qilinadi, bitta qo'shimcha qadam aniqlik uchun arzon.
+ *
+ * Chiqish (signOut) qilinmaydi: yangi kirish sessiyani o'zi almashtiradi,
+ * offline kesh esa egasi o'zgarganini o'zi sezib tozalanadi
+ * (`app/providers.tsx`). Odam Google oynasini yopib qo'ysa, eski
+ * sessiyasi joyida qoladi.
+ */
+async function googleBilanTanlash(id: string): Promise<boolean> {
+  const keyin = `/oauth/rozilik?authorization_id=${encodeURIComponent(id)}&tanlandi=1`
+  const manzil = new URL('/auth/callback', window.location.origin)
+  manzil.searchParams.set('keyin', keyin)
+  const { error } = await createClient().auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: manzil.toString(), queryParams: { prompt: 'select_account' } },
+  })
+  return !error
+}
+
 export function RozilikOynasi() {
-  const id = useSearchParams().get('authorization_id')
+  const parametrlar = useSearchParams()
+  const id = parametrlar.get('authorization_id')
+  const tanlandi = parametrlar.get('tanlandi') === '1'
   const [holat, setHolat] = useState<Holat>({ tur: 'yuklanmoqda' })
   const [band, setBand] = useState(false)
 
@@ -39,12 +66,20 @@ export function RozilikOynasi() {
     }
     let bekor = false
     void (async () => {
+      // Avval hisob tanlanadi — keyin ruxsat so'raladi
+      if (!tanlandi) {
+        if (!(await googleBilanTanlash(id)) && !bekor) {
+          setHolat({ tur: 'xato', matn: "Google oynasini ochib bo'lmadi.", qaytaKirish: true })
+        }
+        return
+      }
       const { data, error } = await createClient().auth.oauth.getAuthorizationDetails(id)
       if (bekor) return
       if (error || !data) {
         setHolat({
           tur: 'xato',
           matn: "So'rov topilmadi yoki muddati o'tgan. Ulanishni Claude'dan qaytadan boshlang.",
+          qaytaKirish: true,
         })
         return
       }
@@ -59,7 +94,7 @@ export function RozilikOynasi() {
     return () => {
       bekor = true
     }
-  }, [id])
+  }, [id, tanlandi])
 
   async function qaror(ruxsat: boolean) {
     if (!id || band) return
@@ -70,38 +105,17 @@ export function RozilikOynasi() {
       : await oauth.denyAuthorization(id, { skipBrowserRedirect: true })
     if (error || !data) {
       setBand(false)
-      setHolat({ tur: 'xato', matn: 'Javobni yuborib bo\'lmadi. Qayta urinib ko\'ring.' })
+      setHolat({ tur: 'xato', matn: "Javobni yuborib bo'lmadi. Qayta urinib ko'ring." })
       return
     }
     setHolat({ tur: 'yonaltirilmoqda' })
     window.location.replace(data.redirect_url)
   }
 
-  /*
-    Boshqa hisob bilan ulash: brauzerda bitta hisob bilan kirilgan
-    bo'lsa, rozilik sahifasi avtomatik o'shani oladi va boshqa emailni
-    tanlashning iloji qolmaydi. Chiqib, kirish sahifasiga shu so'rov
-    bilan qaytamiz — kirgach yana shu sahifaga tushadi.
-  */
   async function hisobniAlmashtir() {
-    if (band) return
+    if (!id || band) return
     setBand(true)
-    try {
-      const { error } = await createClient().auth.signOut({ scope: 'local' })
-      if (error) await sessiyaniQurilmadaTozala()
-    } catch {
-      await sessiyaniQurilmadaTozala()
-    }
-    // Ilovaning offline keshi oldingi hisobniki — keyingi hisobga ko'rinmasin
-    // (kalitlar `components/app/use-chiqish.ts` dagi bilan bir xil)
-    try {
-      await del('samara-query-cache')
-      await del('samara-query-cache-egasi')
-    } catch {
-      // Kesh yo'q — muhim emas
-    }
-    const keyin = window.location.pathname + window.location.search
-    window.location.replace(`/kirish?keyin=${encodeURIComponent(keyin)}`)
+    if (!(await googleBilanTanlash(id))) setBand(false)
   }
 
   if (holat.tur === 'yuklanmoqda' || holat.tur === 'yonaltirilmoqda') {
@@ -117,6 +131,16 @@ export function RozilikOynasi() {
     return (
       <div className="w-full max-w-sm rounded-2xl border border-border-subtle p-6 text-center">
         <p className="text-base text-text-strong">{holat.matn}</p>
+        {holat.qaytaKirish && id && (
+          <button
+            type="button"
+            onClick={hisobniAlmashtir}
+            disabled={band}
+            className="mt-4 min-h-11 rounded-xl bg-brand-primary px-4 font-semibold text-white transition hover:bg-brand-primary-hover disabled:opacity-60"
+          >
+            Google bilan kirish
+          </button>
+        )}
       </div>
     )
   }
