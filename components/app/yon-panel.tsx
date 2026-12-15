@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Heart, PanelLeftClose, PanelLeftOpen, Plus, Send } from 'lucide-react'
+import { Heart, PanelLeftClose, PanelLeftOpen, Plus, Send, Users } from 'lucide-react'
 import { ProfilMenyu } from './profil-menyu'
 import { useT } from './til-provayder'
 import { useBolimTartibi } from '@/lib/queries/bolim-tartibi'
@@ -17,6 +17,7 @@ import { papkaIkonkasi } from '@/lib/papka-stillari'
 import { PapkaOynasi } from '@/components/papka/papka-oynasi'
 import { usePapkaniOldindanYuklash } from '@/lib/queries/vazifalar'
 import { useBolimlarniOldindanYuklash } from '@/lib/queries/bolimlar'
+import { useUlashilganlar } from '@/lib/queries/ulashish'
 import { PAPKA_ZAXIRA_ID, papkaYoli } from '@/lib/yollar'
 
 const QISQA_KALITI = 'samara:yon-panel-qisqa'
@@ -63,6 +64,7 @@ export function YonPanel() {
   const bolimlarniOldindanYukla = useBolimlarniOldindanYuklash()
   const tartiblash = usePapkalarniTartiblash()
   const { korsat } = useToast()
+  const ulashilganlar = useUlashilganlar()
 
   function papkaUstigaTegish(papkaId: string) {
     papkaniOldindanYukla(papkaId)
@@ -112,7 +114,11 @@ export function YonPanel() {
             style={{ color: papka.color }}
             aria-hidden
           />
-          <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'truncate'}>{papka.name}</span>
+          <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'flex-1 truncate'}>{papka.name}</span>
+          {/* Ulashilgan papka — Todoist'dagidek odamlar belgisi */}
+          {!qisqa && ulashilganlar.papkalar.has(papka.id) && (
+            <Users className="size-4 shrink-0 text-text-faint" aria-label={t('ulashish.belgi')} />
+          )}
         </Link>
     )
     if (!surilma) return <li key={papka.id}>{havola}</li>

@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Users,
 } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
 import { BoshHolat, XatoHolati, Yuklanmoqda } from '@/components/ui/holatlar'
@@ -51,6 +52,9 @@ import {
   useRoyxatJoyi,
 } from '@/components/papka/papka-surish'
 import { BolimOynasi } from '@/components/papka/bolim-oynasi'
+import { UlashishOynasi } from '@/components/papka/ulashish-oynasi'
+import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
+import { useMengaUlashilganLoyihalar, useUlashilganlar } from '@/lib/queries/ulashish'
 import { HavolaliMatn } from '@/components/ui/havolali-matn'
 import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
 import { guruhIchidaKochir, tartibOzgarishlari } from '@/lib/tartib'
@@ -86,9 +90,9 @@ export function PapkaKorinishi() {
   const t = useT()
 
   const { data: papkalar, isPending: papkalarYuklanmoqda } = usePapkalar()
-  const { data: bolimlar, isPending: bolimlarYuklanmoqda } = useBolimlar(papkaId)
+  const { data: oziningBolimlari, isPending: bolimlarYuklanmoqda } = useBolimlar(papkaId)
   const {
-    data: vazifalar,
+    data: oziningVazifalari,
     isPending: vazifalarYuklanmoqda,
     isError,
     refetch,
@@ -108,8 +112,28 @@ export function PapkaKorinishi() {
   const [yangiBolim, setYangiBolim] = useState(false)
   const [bolimNomi, setBolimNomi] = useState('')
   const [bolimIzohi, setBolimIzohi] = useState('')
+  const [ulashishOchiq, setUlashishOchiq] = useState(false)
+  const men = useFoydalanuvchi()
+  const ulashilganlar = useUlashilganlar()
+  const mengaUlashilgan = useMengaUlashilganLoyihalar()
 
   const papka = papkalar?.find((p) => p.id === papkaId)
+  /*
+    Loyihalar sahifasida menga ULASHILGAN loyihalar ham ko'rinadi
+    (ular boshqa odamning Loyihalar papkasida turadi). Ular o'zimnikilar
+    bilan bir ro'yxatga qo'shiladi; vazifa qo'shish esa har bir loyiha
+    o'z papkasiga (`bolim.folder_id`) yozadi.
+  */
+  const ulashilganniQosh = Boolean(papka?.is_projects && papka.user_id === men.id)
+  const bolimlar = ulashilganniQosh && oziningBolimlari
+    ? [...oziningBolimlari, ...mengaUlashilgan.bolimlar]
+    : oziningBolimlari
+  const vazifalar = ulashilganniQosh && oziningVazifalari
+    ? [...oziningVazifalari, ...mengaUlashilgan.vazifalar]
+    : oziningVazifalari
+  /** Papka menga ulashilgan (egasi boshqa odam) */
+  const begonaPapka = Boolean(papka && papka.user_id !== men.id)
+  const papkaUlashilganmi = Boolean(papka && ulashilganlar.papkalar.has(papka.id))
   const yuklanmoqda =
     papkalarYuklanmoqda || bolimlarYuklanmoqda || vazifalarYuklanmoqda
 
@@ -378,7 +402,19 @@ export function PapkaKorinishi() {
           menyuda biror amal qolmaydi, shuning uchun tugmaning o'zi ham yo'q.
         */
         papka && !papka.is_projects && (
-          <div className="relative">
+          <div className="relative flex items-center gap-1">
+            {/* Ulashilgan papka belgisi — bosilsa ishtirokchilar oynasi */}
+            {papkaUlashilganmi && (
+              <button
+                type="button"
+                onClick={() => setUlashishOchiq(true)}
+                title={t('ulashish.belgi')}
+                aria-label={t('ulashish.menyu')}
+                className="flex size-11 min-h-0 items-center justify-center rounded-xl text-brand-onsoft transition hover:bg-surface-muted"
+              >
+                <Users className="size-5" aria-hidden />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMenyuOchiq((v) => !v)}
@@ -397,7 +433,7 @@ export function PapkaKorinishi() {
                   onClick={() => setMenyuOchiq(false)}
                   className="fixed inset-0 z-10 min-h-0 cursor-default"
                 />
-                <div className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-float">
+                <div className="absolute top-full right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-float">
                   <button
                     type="button"
                     onClick={() => {
@@ -410,8 +446,27 @@ export function PapkaKorinishi() {
                     {t('papka.tahrirlash')}
                   </button>
 
-                  {/* Kiruvchi papkani arxivlash va o'chirish mumkin emas */}
-                  {!papka.is_inbox && !papka.is_projects && (
+                  {/* Ulashish — Todoist'dagidek: papka menyusida, Kiruvchidan tashqari */}
+                  {!papka.is_inbox && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenyuOchiq(false)
+                        setUlashishOchiq(true)
+                      }}
+                      className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
+                    >
+                      <Users className="size-4" aria-hidden />
+                      {t('ulashish.menyu')}
+                    </button>
+                  )}
+
+                  {/*
+                    Kiruvchi papkani arxivlash va o'chirish mumkin emas.
+                    Menga ulashilgan papkani ham — bu faqat egasining ishi
+                    (chiqib ketish Ulashish oynasida).
+                  */}
+                  {!papka.is_inbox && !papka.is_projects && !begonaPapka && (
                     <>
                       <button
                         type="button"
@@ -599,6 +654,17 @@ export function PapkaKorinishi() {
         <BolimOynasi papkaId={papkaId} loyihami yop={() => setYangiBolim(false)} />
       )}
 
+      {ulashishOchiq && papka && (
+        <UlashishOynasi
+          nom={papka.name}
+          folderId={papka.id}
+          sectionId={null}
+          egasiId={papka.user_id}
+          yop={() => setUlashishOchiq(false)}
+          chiqdi={() => router.push('/bugun')}
+        />
+      )}
+
       {tahrirOchiq && papka && (
         <PapkaOynasi papka={papka} yop={() => setTahrirOchiq(false)} />
       )}
@@ -760,6 +826,12 @@ function BolimBloki({
   useOrqagaYopish(menyuOchiq, () => setMenyuOchiq(false))
   const [oynaOchiq, setOynaOchiq] = useState(false)
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
+  const [ulashishOchiq, setUlashishOchiq] = useState(false)
+  const men = useFoydalanuvchi()
+  const ulashilganlar = useUlashilganlar()
+  /** Loyiha menga ulashilgan — uni faqat egasi o'chiradi */
+  const begonaLoyiha = bolim.user_id !== men.id
+  const loyihaUlashilganmi = loyihami && ulashilganlar.loyihalar.has(bolim.id)
 
   const yopiq = bolim.is_collapsed
   /*
@@ -862,6 +934,12 @@ function BolimBloki({
         ) : (
           <h2 className="flex-1 text-sm font-semibold text-text-strong">
             {bolim.name}
+            {loyihaUlashilganmi && (
+              <Users
+                className="ml-1.5 inline size-3.5 align-[-2px] text-brand-onsoft"
+                aria-label={t('ulashish.belgi')}
+              />
+            )}
             <span className="ml-2 font-normal text-text-faint">
               {ochiqSoni}
             </span>
@@ -926,17 +1004,33 @@ function BolimBloki({
                   <Pencil className="size-4" aria-hidden />
                   {t('bolim.tahrirlash')}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenyuOchiq(false)
-                    setOchirishOchiq(true)
-                  }}
-                  className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-danger transition hover:bg-danger-soft"
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                  {t('umumiy.ochirish')}
-                </button>
+                {/* Loyihani alohida ulashish (oddiy bo'lim — papka bilan birga ulashiladi) */}
+                {loyihami && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenyuOchiq(false)
+                      setUlashishOchiq(true)
+                    }}
+                    className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
+                  >
+                    <Users className="size-4" aria-hidden />
+                    {t('ulashish.menyu')}
+                  </button>
+                )}
+                {!begonaLoyiha && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenyuOchiq(false)
+                      setOchirishOchiq(true)
+                    }}
+                    className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-danger transition hover:bg-danger-soft"
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                    {t('umumiy.ochirish')}
+                  </button>
+                )}
               </div>
             </>
           )}
@@ -970,7 +1064,8 @@ function BolimBloki({
       {!yopiq && (
         <>
           <PapkaVazifaRoyxati konteyner={bolim.id} qator={qator} />
-          <InlineQoshish papkaId={papkaId} bolimId={bolim.id} />
+          {/* bolim.folder_id: ulashilgan loyiha egasining papkasida turadi */}
+          <InlineQoshish papkaId={bolim.folder_id} bolimId={bolim.id} />
         </>
       )}
 
@@ -980,6 +1075,16 @@ function BolimBloki({
           papkaId={papkaId}
           loyihami={loyihami}
           yop={() => setOynaOchiq(false)}
+        />
+      )}
+
+      {ulashishOchiq && (
+        <UlashishOynasi
+          nom={bolim.name}
+          folderId={bolim.folder_id}
+          sectionId={bolim.id}
+          egasiId={bolim.user_id}
+          yop={() => setUlashishOchiq(false)}
         />
       )}
 

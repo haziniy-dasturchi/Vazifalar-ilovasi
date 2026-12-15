@@ -10,6 +10,12 @@ export const kalit = {
   bolimlar: (papkaId: string) => ['bolimlar', 'papka', papkaId] as const,
   /** Barcha papkalardagi bo'limlar — vazifa qatorida loyihani ko'rsatish uchun */
   barchaBolimlar: ['bolimlar', 'barchasi'] as const,
+  /** Papka/loyiha ulashishlari (men egasi yoki a'zosi) */
+  ulashishlar: ['ulashishlar'] as const,
+  /** Menga ulashilgan loyihalar — `bolimlar` prefiksi ostida (birga yangilanadi) */
+  ulashilganBolimlar: ['bolimlar', 'ulashilgan'] as const,
+  /** Menga ulashilgan loyihalardagi vazifalar — `vazifalar` prefiksi ostida */
+  ulashilganVazifalar: ['vazifalar', 'ulashilgan'] as const,
   /** Barcha vazifa ro'yxatlari shu prefiks bilan boshlanadi */
   vazifalar: ['vazifalar'] as const,
   papkaVazifalari: (papkaId: string) => ['vazifalar', 'papka', papkaId] as const,

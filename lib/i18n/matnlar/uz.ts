@@ -1119,6 +1119,32 @@ export const uz = {
   'admin.csvNusxalandi': "CSV nusxalandi — jadvalga joylashtiring",
   'admin.csvXato': "CSV’ni saqlab bo‘lmadi",
 
+  'ulashish.menyu': "Ulashish",
+  'ulashish.sarlavha': "“{nom}”ni ulashish",
+  'ulashish.tavsifPapka': "Taklif qilingan odamlar papkadagi vazifalarni ko‘radi, qo‘shadi va bajaradi.",
+  'ulashish.tavsifLoyiha': "Taklif qilingan odamlar loyihadagi vazifalarni ko‘radi, qo‘shadi va bajaradi.",
+  'ulashish.emailJoy': "Email manzil kiriting",
+  'ulashish.taklif': "Taklif qilish",
+  'ulashish.emailXato': "Email manzil noto‘g‘ri",
+  'ulashish.ozingiz': "Bu sizning emailingiz",
+  'ulashish.allaqachon': "Bu odam allaqachon qo‘shilgan",
+  'ulashish.qoshildi': "{email} taklif qilindi",
+  'ulashish.papkada': "Shu papkada",
+  'ulashish.loyihada': "Shu loyihada",
+  'ulashish.men': "Men",
+  'ulashish.egasi': "Egasi",
+  'ulashish.ishtirokchi': "Ishtirokchi",
+  'ulashish.kutilmoqda': "Kutilmoqda",
+  'ulashish.olibTashlash': "{email} ni olib tashlash",
+  'ulashish.chiqish': "Chiqish",
+  'ulashish.chiqishSarlavha': "Ulashishdan chiqish",
+  'ulashish.chiqishMatn': "“{nom}” endi sizda ko‘rinmaydi. Siz qo‘shgan vazifalar unda qoladi.",
+  'ulashish.hechKim': "Hali hech kim taklif qilinmagan.",
+  'ulashish.izoh': "Email hali Samara’da ro‘yxatdan o‘tmagan bo‘lsa, o‘sha email bilan kirgach kirish o‘zi ochiladi.",
+  'ulashish.havola': "Havolani nusxalash",
+  'ulashish.nusxalandi': "Nusxalandi",
+  'ulashish.belgi': "Ulashilgan",
+
 } as const
 
 export type MatnKaliti = keyof typeof uz

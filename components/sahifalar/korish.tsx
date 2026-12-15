@@ -12,6 +12,7 @@ import {
   Plus,
   Settings,
   TriangleAlert,
+  Users,
 } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
 import { Yuklanmoqda } from '@/components/ui/holatlar'
@@ -29,6 +30,7 @@ import { tartibOzgarishlari } from '@/lib/tartib'
 import type { Folder } from '@/types/vazifalar'
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import { papkaYoli } from '@/lib/yollar'
+import { useUlashilganlar } from '@/lib/queries/ulashish'
 import { bugunISO, sarlavhaSana } from '@/lib/sana'
 import { bugungiBajarilganlar, iyerarxiya } from '@/lib/vazifa-yordam'
 
@@ -52,6 +54,8 @@ export function KorishKorinishi() {
   const kiruvchi = oddiyPapkalar.find((p) => p.is_inbox)
   const surilmalar = oddiyPapkalar.filter((p) => !p.is_inbox)
 
+  const ulashilganlar = useUlashilganlar()
+
   function papkalarniTartibla(yangi: Folder[]) {
     const ozgarishlar = tartibOzgarishlari(yangi)
     if (ozgarishlar.length === 0) return
@@ -62,6 +66,7 @@ export function KorishKorinishi() {
 
   function papkaQatori(papka: (typeof oddiyPapkalar)[number], surilma = false) {
     const Ikonka = papkaIkonkasi(papka.icon, papka.is_inbox)
+    const ulashilgan = ulashilganlar.papkalar.has(papka.id)
     const havola = (
         <Link
           href={papkaYoli(papka.id)}
@@ -77,6 +82,9 @@ export function KorishKorinishi() {
           <span className="flex-1 truncate text-base text-text-strong">
             {papka.name}
           </span>
+          {ulashilgan && (
+            <Users className="size-4 shrink-0 text-text-faint" aria-label={t('ulashish.belgi')} />
+          )}
         </Link>
     )
     const chiziq = 'border-b border-border-subtle last:border-0'
