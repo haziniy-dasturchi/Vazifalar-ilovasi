@@ -16,7 +16,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 import { keyingiSana } from '@/lib/takrorlanish/hisob'
-import { eskidanRrule } from '@/lib/takrorlanish/eski'
+import { eskidanRrule, rruleEskiga } from '@/lib/takrorlanish/eski'
+import { matndanQoida } from '@/lib/takrorlanish/qoida'
 import {
   AsbobXatosi,
   type AsbobBajaruvchi,
@@ -85,6 +86,46 @@ function butunOl(a: Argumentlar, nom: string, min: number, maks: number): number
   if (q === undefined || q === null) return undefined
   if (typeof q !== 'number' || !Number.isInteger(q) || q < min || q > maks) {
     throw new AsbobXatosi(`"${nom}" ${min}..${maks} oralig'idagi butun son bo'lishi kerak`)
+  }
+  return q
+}
+
+const RRULE = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z]+=[^;]+)*$/
+
+/** `undefined` — tegilmaydi, `null` — takrorlanish olib tashlanadi */
+function rruleOl(a: Argumentlar, nom: string): string | null | undefined {
+  if (!(nom in a)) return undefined
+  const q = a[nom]
+  if (q === null || q === '') return null
+  if (typeof q !== 'string') throw new AsbobXatosi(`"${nom}" matn bo'lishi kerak`)
+  const r = q.trim().toUpperCase().replace(/^RRULE:/, '')
+  // Bazadagi cheklov bilan bir xil shakl + ilova oynasi tushunadigan qoida
+  if (r.length > 300 || !RRULE.test(r) || !matndanQoida(r)) {
+    throw new AsbobXatosi(
+      `"${nom}" RFC 5545 RRULE bo'lishi kerak, masalan FREQ=DAILY, ` +
+        'FREQ=WEEKLY;BYDAY=MO,WE,FR, FREQ=MONTHLY;BYMONTHDAY=15, FREQ=WEEKLY;INTERVAL=2;COUNT=10'
+    )
+  }
+  return r
+}
+
+function rangOl(a: Argumentlar, nom: string): string | undefined {
+  const rang = matnOl(a, nom, 7)
+  if (rang !== undefined && !/^#[0-9a-fA-F]{6}$/.test(rang)) {
+    throw new AsbobXatosi(`"${nom}" #RRGGBB bo'lsin`)
+  }
+  return rang
+}
+
+function havolaOl(a: Argumentlar, nom: string): string | null | undefined {
+  if (!(nom in a)) return undefined
+  const q = matnOl(a, nom, 2000)?.trim()
+  if (!q) return null
+  try {
+    const u = new URL(q)
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error()
+  } catch {
+    throw new AsbobXatosi(`"${nom}" http(s) havola bo'lishi kerak`)
   }
   return q
 }
@@ -189,7 +230,33 @@ const VAZIFA_MAYDONLARI = {
     maximum: 4,
     description: '1 — eng muhim, 4 — oddiy (sukut bo\'yicha).',
   },
+  deadline: {
+    type: ['string', 'null'],
+    description: "Qat'iy muddat (kechiktirib bo'lmaydigan chegara), YYYY-MM-DD. null — olib tashlash.",
+  },
+  recurrence: {
+    type: ['string', 'null'],
+    description:
+      'Takrorlanish, RFC 5545 RRULE (DTSTART\'siz): FREQ=DAILY, FREQ=WEEKLY;BYDAY=MO,TH, ' +
+      'FREQ=MONTHLY;BYMONTHDAY=1, FREQ=YEARLY, INTERVAL/COUNT/UNTIL ham mumkin. ' +
+      'null — takrorlanishni olib tashlash. Boshlanish sanasi — due_date (yo\'q bo\'lsa bugun).',
+  },
+  repeat_from_completion: {
+    type: 'boolean',
+    description: 'true — keyingi sana vazifa bajarilgan kundan hisoblanadi (sukut: rejadagi sanadan).',
+  },
 } as const
+
+const ID = { type: 'string', format: 'uuid' } as const
+
+function birId(nom: string) {
+  return {
+    type: 'object',
+    properties: { [nom]: ID },
+    required: [nom],
+    additionalProperties: false,
+  }
+}
 
 export const ASBOBLAR: AsbobTavsifi[] = [
   {
@@ -214,14 +281,15 @@ export const ASBOBLAR: AsbobTavsifi[] = [
       "Vazifalarni ko'rinish bo'yicha qaytaradi. view: " +
       "today — bugungi va kechikkan ochiq vazifalar; overdue — faqat kechikkanlar; " +
       'upcoming — keyingi `days` kun (sukut 7); in_progress — jarayondagilar; ' +
-      "open — barcha ochiq vazifalar; completed — oxirgi `days` kunda bajarilganlar. " +
+      "open — barcha ochiq vazifalar; completed — oxirgi `days` kunda bajarilganlar; " +
+      "deleted — oxirgi `days` kunda o'chirilganlar (restore_task bilan tiklash uchun). " +
       "folder_id, section_id, search bilan toraytirish mumkin.",
     inputSchema: {
       type: 'object',
       properties: {
         view: {
           type: 'string',
-          enum: ['today', 'overdue', 'upcoming', 'in_progress', 'open', 'completed'],
+          enum: ['today', 'overdue', 'upcoming', 'in_progress', 'open', 'completed', 'deleted'],
           description: 'Sukut bo\'yicha: today.',
         },
         days: { type: 'integer', minimum: 1, maximum: 90 },
@@ -270,8 +338,9 @@ export const ASBOBLAR: AsbobTavsifi[] = [
     name: 'update_task',
     title: 'Vazifani tahrirlash',
     description:
-      "Vazifaning sarlavhasi, izohi, sanasi, vaqti, muhimligi yoki papkasini o'zgartiradi. " +
-      'Faqat berilgan maydonlar o\'zgaradi.',
+      "Vazifaning sarlavhasi, izohi, sanasi, vaqti, muddati, muhimligi, takrorlanishi, " +
+      "bajarilish foizi, papkasi yoki bo'limini o'zgartiradi. Faqat berilgan maydonlar o'zgaradi. " +
+      "Holatni o'zgartirish uchun start_task / complete_task / reopen_task ishlating.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -283,6 +352,13 @@ export const ASBOBLAR: AsbobTavsifi[] = [
           type: ['string', 'null'],
           format: 'uuid',
           description: "Bo'limga ko'chirish; null — bo'limdan chiqarish.",
+        },
+        progress: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 100,
+          multipleOf: 10,
+          description: 'Bajarilish foizi, 10 ga karrali (0..100).',
         },
       },
       required: ['task_id'],
@@ -354,11 +430,95 @@ export const ASBOBLAR: AsbobTavsifi[] = [
       properties: {
         name: { type: 'string', minLength: 1, maxLength: 120 },
         color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', description: 'Masalan #6366f1.' },
+        description: { type: 'string', maxLength: 2000 },
       },
       required: ['name'],
       additionalProperties: false,
     },
     annotations: izoh('Papka yaratish', 'yozish'),
+  },
+  {
+    name: 'update_folder',
+    title: 'Papkani tahrirlash',
+    description:
+      "Papka nomi, rangi, izohini o'zgartiradi yoki uni arxivlaydi/arxivdan chiqaradi. " +
+      "Kiruvchi va Loyihalar papkalarini arxivlab bo'lmaydi.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        folder_id: ID,
+        name: { type: 'string', minLength: 1, maxLength: 120 },
+        color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+        description: { type: ['string', 'null'], maxLength: 2000 },
+        archived: { type: 'boolean' },
+      },
+      required: ['folder_id'],
+      additionalProperties: false,
+    },
+    annotations: izoh('Papkani tahrirlash', 'yozish', true),
+  },
+  {
+    name: 'delete_folder',
+    title: "Papkani o'chirish",
+    description:
+      "Papkani UNDAGI BARCHA bo'lim va vazifalar bilan birga butunlay o'chiradi — qaytarib bo'lmaydi. " +
+      "Kiruvchi va Loyihalar papkalarini o'chirib bo'lmaydi. Faqat foydalanuvchi aniq so'raganda va " +
+      "nechta vazifa o'chishini aytib tasdiq olgandan keyin ishlating; ehtiyotkor yo'l — update_folder bilan arxivlash.",
+    inputSchema: birId('folder_id'),
+    annotations: izoh("Papkani o'chirish", 'ochirish', true),
+  },
+  {
+    name: 'create_section',
+    title: "Bo'lim yaratish",
+    description: "Papka ichida yangi bo'lim yaratadi (papka oxiriga qo'shiladi).",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        folder_id: ID,
+        name: { type: 'string', minLength: 1, maxLength: 120 },
+        description: { type: 'string', maxLength: 2000 },
+        link: { type: 'string', maxLength: 2000, description: "Bo'limga tegishli havola (http/https)." },
+      },
+      required: ['folder_id', 'name'],
+      additionalProperties: false,
+    },
+    annotations: izoh("Bo'lim yaratish", 'yozish'),
+  },
+  {
+    name: 'update_section',
+    title: "Bo'limni tahrirlash",
+    description: "Bo'lim nomi, izohi yoki havolasini o'zgartiradi. null — maydonni tozalash.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        section_id: ID,
+        name: { type: 'string', minLength: 1, maxLength: 120 },
+        description: { type: ['string', 'null'], maxLength: 2000 },
+        link: { type: ['string', 'null'], maxLength: 2000 },
+      },
+      required: ['section_id'],
+      additionalProperties: false,
+    },
+    annotations: izoh("Bo'limni tahrirlash", 'yozish', true),
+  },
+  {
+    name: 'delete_section',
+    title: "Bo'limni o'chirish",
+    description:
+      "Bo'limni UNDAGI BARCHA vazifalar bilan birga butunlay o'chiradi — qaytarib bo'lmaydi. " +
+      "Vazifalarni saqlab qolish kerak bo'lsa, avval update_task bilan section_id: null qiling. " +
+      "Faqat foydalanuvchi aniq so'raganda va tasdiq olgandan keyin ishlating.",
+    inputSchema: birId('section_id'),
+    annotations: izoh("Bo'limni o'chirish", 'ochirish', true),
+  },
+  {
+    name: 'restore_task',
+    title: 'Vazifani tiklash',
+    description:
+      "delete_task bilan o'chirilgan vazifani (va u bilan birga o'chgan kichik vazifalarni) qaytaradi. " +
+      "O'chirilganlarni list_tasks view=deleted bilan topish mumkin.",
+    inputSchema: birId('task_id'),
+    annotations: izoh('Vazifani tiklash', 'yozish', true),
   },
 ]
 
@@ -460,7 +620,9 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
     const view = a.view ?? 'today'
     if (
       typeof view !== 'string' ||
-      !['today', 'overdue', 'upcoming', 'in_progress', 'open', 'completed'].includes(view)
+      !['today', 'overdue', 'upcoming', 'in_progress', 'open', 'completed', 'deleted'].includes(
+        view
+      )
     ) {
       throw new AsbobXatosi("Noma'lum view")
     }
@@ -471,9 +633,13 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
     const qidiruv = matnOl(a, 'search', 200)?.trim()
     const b = await bugun()
 
-    let s = sb.from('tasks').select('*').is('deleted_at', null)
+    let s = sb.from('tasks').select('*')
+    s = view === 'deleted' ? s.not('deleted_at', 'is', null) : s.is('deleted_at', null)
 
     switch (view) {
+      case 'deleted':
+        s = s.gte('deleted_at', new Date(`${kunQosh(b, -kun + 1)}T00:00:00Z`).toISOString())
+        break
       case 'today':
         s = s.neq('status', 'done').lte('due_date', b)
         break
@@ -502,7 +668,9 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
     s =
       view === 'completed'
         ? s.order('completed_at', { ascending: false })
-        : s
+        : view === 'deleted'
+          ? s.order('deleted_at', { ascending: false })
+          : s
             .order('due_date', { ascending: true, nullsFirst: false })
             .order('priority', { ascending: true })
             .order('sort_order', { ascending: true })
@@ -544,6 +712,8 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
     const vaqt = vaqtOl(a, 'due_time') ?? null
     if (vaqt && !sana) throw new AsbobXatosi('due_time faqat due_date bilan birga beriladi')
     const muhimlik = butunOl(a, 'priority', 1, 4) ?? 4
+    const muddat = sanaOl(a, 'deadline') ?? null
+    const qoida = rruleOl(a, 'recurrence') ?? null
     const otaId = idOl(a, 'parent_id') ?? null
     let bolimId = idOl(a, 'section_id') ?? null
     let papkaId = idOl(a, 'folder_id') ?? null
@@ -581,7 +751,18 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
         description: izohMatni?.trim() || null,
         due_date: sana,
         due_time: vaqt,
+        deadline: muddat,
         priority: muhimlik,
+        ...(qoida
+          ? {
+              rrule: qoida,
+              rrule_start: sana ?? (await bugun()),
+              rrule_from_completion: a.repeat_from_completion === true,
+              recurrence: rruleEskiga(qoida),
+              // Takrorlanuvchi vazifa sanasiz bo'lmaydi — ilova ham shunday
+              due_date: sana ?? (await bugun()),
+            }
+          : {}),
         status: 'planned',
         sort_order: await keyingiTartib(papkaId, bolimId, otaId),
       })
@@ -614,6 +795,33 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
     }
     const muhimlik = butunOl(a, 'priority', 1, 4)
     if (muhimlik !== undefined) oz.priority = muhimlik
+    const muddat = sanaOl(a, 'deadline')
+    if (muddat !== undefined) oz.deadline = muddat
+    const foiz = butunOl(a, 'progress', 0, 100)
+    if (foiz !== undefined) {
+      if (foiz % 10 !== 0) throw new AsbobXatosi('"progress" 10 ga karrali bo\'lsin')
+      if (joriy.status === 'done' && foiz !== 100) {
+        throw new AsbobXatosi('Bajarilgan vazifa foizi 100 — avval reopen_task')
+      }
+      oz.progress = foiz
+    }
+
+    const qoida = rruleOl(a, 'recurrence')
+    if (qoida !== undefined) {
+      oz.rrule = qoida
+      oz.recurrence = rruleEskiga(qoida)
+      if (qoida) {
+        // Qoida yangilansa hisob yangi boshlanish sanasidan boshlanadi
+        const boshlanish = yakuniySana ?? (await bugun())
+        oz.rrule_start = boshlanish
+        if (!yakuniySana) oz.due_date = boshlanish
+      } else {
+        oz.rrule_start = null
+      }
+    }
+    if (typeof a.repeat_from_completion === 'boolean') {
+      oz.rrule_from_completion = a.repeat_from_completion
+    }
 
     const papkaId = idOl(a, 'folder_id')
     const bolimBerildi = 'section_id' in a
@@ -727,8 +935,8 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
   async function createFolder(a: Argumentlar) {
     const nom = matnOl(a, 'name', 120)?.trim()
     if (!nom) throw new AsbobXatosi('"name" majburiy')
-    const rang = matnOl(a, 'color', 7)
-    if (rang && !/^#[0-9a-fA-F]{6}$/.test(rang)) throw new AsbobXatosi('"color" #RRGGBB bo\'lsin')
+    const rang = rangOl(a, 'color')
+    const izohMatni = matnOl(a, 'description', 2000)?.trim() || null
     const { data: oxirgi } = await sb
       .from('folders')
       .select('sort_order')
@@ -740,6 +948,7 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
         user_id: foydalanuvchiId,
         name: nom,
         ...(rang ? { color: rang } : {}),
+        izoh: izohMatni,
         sort_order: (oxirgi?.[0]?.sort_order ?? -1) + 1,
       })
       .select('id, name, color')
@@ -748,7 +957,194 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
     return natija({ folder: data }, 'Papka yaratildi.')
   }
 
+  async function papkaOl(id: string) {
+    const { data, error } = await sb
+      .from('folders')
+      .select('id, name, color, izoh, is_inbox, is_projects, is_archived')
+      .eq('id', id)
+      .maybeSingle()
+    bazaXatosi(error)
+    if (!data) throw new AsbobXatosi('Papka topilmadi')
+    return data
+  }
+
+  async function bolimOl(id: string) {
+    const { data, error } = await sb
+      .from('sections')
+      .select('id, folder_id, name, izoh, havola')
+      .eq('id', id)
+      .maybeSingle()
+    bazaXatosi(error)
+    if (!data) throw new AsbobXatosi("Bo'lim topilmadi")
+    return data
+  }
+
+  function papkaKorinishi(p: Awaited<ReturnType<typeof papkaOl>>) {
+    return {
+      id: p.id,
+      name: p.name,
+      color: p.color,
+      description: p.izoh || undefined,
+      is_archived: p.is_archived || undefined,
+    }
+  }
+
+  function bolimKorinishi(b: Awaited<ReturnType<typeof bolimOl>>) {
+    return {
+      id: b.id,
+      folder_id: b.folder_id,
+      name: b.name,
+      description: b.izoh || undefined,
+      link: b.havola || undefined,
+    }
+  }
+
+  async function ochiqVazifalarSoni(ustun: 'folder_id' | 'section_id', id: string) {
+    const { count, error } = await sb
+      .from('tasks')
+      .select('id', { count: 'exact', head: true })
+      .eq(ustun, id)
+      .is('deleted_at', null)
+    bazaXatosi(error)
+    return count ?? 0
+  }
+
+  async function updateFolder(a: Argumentlar) {
+    const id = idOl(a, 'folder_id', true)
+    await papkaOl(id)
+    const oz: Database['public']['Tables']['folders']['Update'] = {}
+    if ('name' in a) {
+      const nom = matnOl(a, 'name', 120)?.trim()
+      if (!nom) throw new AsbobXatosi("Nom bo'sh bo'lmasin")
+      oz.name = nom
+    }
+    const rang = rangOl(a, 'color')
+    if (rang) oz.color = rang
+    if ('description' in a) oz.izoh = matnOl(a, 'description', 2000)?.trim() || null
+    if (typeof a.archived === 'boolean') oz.is_archived = a.archived
+    if (Object.keys(oz).length === 0) {
+      throw new AsbobXatosi("O'zgartirish uchun hech qanday maydon berilmadi")
+    }
+    const { error } = await sb.from('folders').update(oz).eq('id', id)
+    bazaXatosi(error)
+    return natija({ folder: papkaKorinishi(await papkaOl(id)) }, 'Papka yangilandi.')
+  }
+
+  async function deleteFolder(a: Argumentlar) {
+    const id = idOl(a, 'folder_id', true)
+    const p = await papkaOl(id)
+    if (p.is_inbox || p.is_projects) {
+      throw new AsbobXatosi(`"${p.name}" papkasini o'chirib bo'lmaydi`)
+    }
+    const soni = await ochiqVazifalarSoni('folder_id', id)
+    const { error } = await sb.from('folders').delete().eq('id', id)
+    bazaXatosi(error)
+    return natija(
+      { deleted_folder_id: id, name: p.name, deleted_tasks: soni },
+      `"${p.name}" papkasi o'chirildi (${soni} ta vazifa bilan).`
+    )
+  }
+
+  async function createSection(a: Argumentlar) {
+    const papkaId = idOl(a, 'folder_id', true)
+    await papkaOl(papkaId)
+    const nom = matnOl(a, 'name', 120)?.trim()
+    if (!nom) throw new AsbobXatosi('"name" majburiy')
+    const izohMatni = matnOl(a, 'description', 2000)?.trim() || null
+    const havola = havolaOl(a, 'link') ?? null
+    const { data: oxirgi } = await sb
+      .from('sections')
+      .select('sort_order')
+      .eq('folder_id', papkaId)
+      .order('sort_order', { ascending: false })
+      .limit(1)
+    const { data, error } = await sb
+      .from('sections')
+      .insert({
+        user_id: foydalanuvchiId,
+        folder_id: papkaId,
+        name: nom,
+        izoh: izohMatni,
+        havola,
+        sort_order: (oxirgi?.[0]?.sort_order ?? -1) + 1,
+      })
+      .select('id, folder_id, name, izoh, havola')
+      .single()
+    bazaXatosi(error)
+    return natija({ section: bolimKorinishi(data!) }, "Bo'lim yaratildi.")
+  }
+
+  async function updateSection(a: Argumentlar) {
+    const id = idOl(a, 'section_id', true)
+    await bolimOl(id)
+    const oz: Database['public']['Tables']['sections']['Update'] = {}
+    if ('name' in a) {
+      const nom = matnOl(a, 'name', 120)?.trim()
+      if (!nom) throw new AsbobXatosi("Nom bo'sh bo'lmasin")
+      oz.name = nom
+    }
+    if ('description' in a) oz.izoh = matnOl(a, 'description', 2000)?.trim() || null
+    const havola = havolaOl(a, 'link')
+    if (havola !== undefined) oz.havola = havola
+    if (Object.keys(oz).length === 0) {
+      throw new AsbobXatosi("O'zgartirish uchun hech qanday maydon berilmadi")
+    }
+    const { data, error } = await sb
+      .from('sections')
+      .update(oz)
+      .eq('id', id)
+      .select('id, folder_id, name, izoh, havola')
+      .single()
+    bazaXatosi(error)
+    return natija({ section: bolimKorinishi(data!) }, "Bo'lim yangilandi.")
+  }
+
+  async function deleteSection(a: Argumentlar) {
+    const id = idOl(a, 'section_id', true)
+    const b = await bolimOl(id)
+    const soni = await ochiqVazifalarSoni('section_id', id)
+    const { error } = await sb.from('sections').delete().eq('id', id)
+    bazaXatosi(error)
+    return natija(
+      { deleted_section_id: id, name: b.name, deleted_tasks: soni },
+      `"${b.name}" bo'limi o'chirildi (${soni} ta vazifa bilan).`
+    )
+  }
+
+  async function restoreTask(a: Argumentlar) {
+    const id = idOl(a, 'task_id', true)
+    const { data: v, error } = await sb.from('tasks').select('*').eq('id', id).maybeSingle()
+    bazaXatosi(error)
+    if (!v) throw new AsbobXatosi('Vazifa topilmadi')
+    if (!v.deleted_at) return natija({ task: vazifaKorinishi(v) }, "Vazifa o'chirilmagan.")
+    if (v.parent_id) {
+      const { data: ota } = await sb
+        .from('tasks')
+        .select('deleted_at')
+        .eq('id', v.parent_id)
+        .maybeSingle()
+      if (ota?.deleted_at) {
+        throw new AsbobXatosi(`Avval ota vazifani tiklang (task_id: ${v.parent_id})`)
+      }
+    }
+    // Faqat shu vazifa bilan BIRGA o'chgan kichik vazifalar qaytadi;
+    // undan oldin alohida o'chirilganlari o'chirilganicha qoladi
+    const { error: e2 } = await sb
+      .from('tasks')
+      .update({ deleted_at: null })
+      .or(`id.eq.${id},parent_id.eq.${id}`)
+      .eq('deleted_at', v.deleted_at)
+    bazaXatosi(e2)
+    return natija({ task: vazifaKorinishi({ ...v, deleted_at: null }) }, 'Vazifa tiklandi.')
+  }
+
   const bajaruvchilar: Record<string, (a: Argumentlar) => Promise<AsbobNatijasi>> = {
+    update_folder: updateFolder,
+    delete_folder: deleteFolder,
+    create_section: createSection,
+    update_section: updateSection,
+    delete_section: deleteSection,
+    restore_task: restoreTask,
     list_folders: listFolders,
     list_tasks: listTasks,
     get_task: getTask,

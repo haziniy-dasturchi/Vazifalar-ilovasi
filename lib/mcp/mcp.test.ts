@@ -5,7 +5,7 @@ import {
   xabarniQaytaIshla,
   type AsbobBajaruvchi,
 } from './protokol'
-import { ASBOBLAR, kunQosh, mintaqadaBugun } from './asboblar'
+import { ASBOBLAR, asboblarniYarat, kunQosh, mintaqadaBugun } from './asboblar'
 import { bearerOl } from './token'
 
 function bajaruvchi(chaqir: AsbobBajaruvchi['chaqir'] = vi.fn()): () => AsbobBajaruvchi {
@@ -54,10 +54,20 @@ describe('MCP protokol', () => {
       expect(typeof t.annotations.destructiveHint).toBe('boolean')
       expect(t.inputSchema.type).toBe('object')
     }
-    // Faqat o'chirish asbobi "destructive"
+    // Faqat o'chirish asboblari "destructive"
     expect(j.result.tools.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual([
       'delete_task',
+      'delete_folder',
+      'delete_section',
     ])
+    // Nomlar takrorlanmaydi, har biri `required` maydonlari schemada bor
+    expect(new Set(j.result.tools.map((t) => t.name)).size).toBe(j.result.tools.length)
+    for (const t of j.result.tools) {
+      const props = Object.keys(t.inputSchema.properties ?? {})
+      for (const r of (t.inputSchema.required as string[] | undefined) ?? []) {
+        expect(props).toContain(r)
+      }
+    }
   })
 
   it('asbob xatosi isError natija bo\'ladi, protokol xatosi emas', async () => {
@@ -77,6 +87,33 @@ describe('MCP protokol', () => {
       bajaruvchi()
     )
     expect(j).toMatchObject({ error: { code: -32602 } })
+  })
+})
+
+describe('asbob kirishini tekshirish (bazaga yetmasdan)', () => {
+  // Bazaga murojaat bo'lsa test yiqiladi — xato undan oldin chiqishi kerak
+  const sb = new Proxy({}, {
+    get() {
+      throw new Error('bazaga murojaat kutilmagan')
+    },
+  }) as Parameters<typeof asboblarniYarat>[0]
+  const { chaqir } = asboblarniYarat(sb, '00000000-0000-0000-0000-000000000000')
+
+  it("noto'g'ri takrorlanish qoidasi rad etiladi", async () => {
+    await expect(
+      chaqir('create_task', { title: 'x', recurrence: 'har kuni' })
+    ).rejects.toBeInstanceOf(AsbobXatosi)
+    await expect(
+      chaqir('create_task', { title: 'x', recurrence: 'FREQ=HOURLY' })
+    ).rejects.toBeInstanceOf(AsbobXatosi)
+  })
+
+  it("noto'g'ri muddat va ID rad etiladi", async () => {
+    await expect(chaqir('create_task', { title: 'x', deadline: '15.12.2026' })).rejects.toBeInstanceOf(
+      AsbobXatosi
+    )
+    await expect(chaqir('delete_folder', { folder_id: 'yoq' })).rejects.toBeInstanceOf(AsbobXatosi)
+    await expect(chaqir('update_section', {})).rejects.toBeInstanceOf(AsbobXatosi)
   })
 })
 

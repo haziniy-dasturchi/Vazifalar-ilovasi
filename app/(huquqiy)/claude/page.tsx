@@ -18,6 +18,7 @@ const MISOLLAR = [
   'Ertaga soat 10:00 ga "Hisobotni topshirish" vazifasini qo‘sh, muhimligi 1.',
   '“Ish” papkasidagi kechikkan vazifalarni keyingi dushanbaga surib qo‘y.',
   'Shu haftada nimalarni bajardim? Qisqacha xulosa qil.',
+  '“Ta’mir” papkasida “Oshxona” bo‘limini och va unga 5 ta vazifa qo‘sh, har dushanba takrorlansin.',
 ]
 
 export default function ClaudeSahifasi() {

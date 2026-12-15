@@ -26,15 +26,20 @@ ruxsat beradi → Claude Supabase access token oladi. Har so'rov foydalanuvchi
 tokeni bilan bajariladi, ya'ni **RLS xuddi ilovadagidek ishlaydi**;
 service_role kaliti ishlatilmaydi.
 
-Asboblar: `list_folders`, `list_tasks`, `get_task`, `create_task`,
-`update_task`, `complete_task`, `start_task`, `reopen_task`, `delete_task`
-(yumshoq o'chirish), `create_folder`. Har birida `readOnlyHint` /
-`destructiveHint` izohlari bor (katalog talabi).
+Asboblar (16 ta):
+
+| Obyekt | O'qish | Yaratish | Tahrirlash | O'chirish |
+|---|---|---|---|---|
+| Papka | `list_folders` | `create_folder` | `update_folder` (nom, rang, izoh, arxiv) | `delete_folder` (ichidagilar bilan, qaytmaydi) |
+| Bo'lim | `list_folders` | `create_section` | `update_section` (nom, izoh, havola) | `delete_section` (ichidagilar bilan, qaytmaydi) |
+| Vazifa | `list_tasks`, `get_task` | `create_task` (kichik vazifa ham) | `update_task` (sana, vaqt, muddat, takrorlanish, foiz, papka/bo'lim) | `delete_task` (yumshoq) → `restore_task` |
+| Holat | — | — | `start_task`, `complete_task`, `reopen_task` | — |
+
+Har birida `readOnlyHint` / `destructiveHint` izohlari bor (katalog talabi);
+destructive — faqat uchta `delete_*`. Inbox va Loyihalar papkalarini o'chirish
+yoki arxivlashni baza triggeri ham taqiqlaydi.
 
 ## 1. Supabase'ni sozlash (bir marta, majburiy)
-
-Hozir Supabase `OAuth server is disabled` qaytaradi — ulagich buni
-yoqmaguncha ishlamaydi.
 
 1. Supabase Dashboard → loyiha → **Authentication → OAuth Server**.
 2. **Enable OAuth server** — yoqing.

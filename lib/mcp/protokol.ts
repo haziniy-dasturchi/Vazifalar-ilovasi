@@ -24,7 +24,9 @@ export const KORSATMA =
   "papka ichida bo'limlar (section) bo'lishi mumkin. Har foydalanuvchida bitta " +
   "Kiruvchi (inbox) papka bor — papka ko'rsatilmasa vazifa o'sha yerga tushadi. " +
   'Muhimlik: 1 eng muhim, 4 oddiy. Sanalar YYYY-MM-DD, vaqt HH:MM, ' +
-  "foydalanuvchining o'z vaqt mintaqasida."
+  "foydalanuvchining o'z vaqt mintaqasida. ID'larni list_folders / list_tasks dan oling. " +
+  "delete_task qaytariladi (restore_task), delete_folder va delete_section esa ichidagi " +
+  "vazifalar bilan butunlay o'chiradi — ulardan oldin foydalanuvchidan tasdiq oling."
 
 export type JsonRpcId = string | number | null
 
