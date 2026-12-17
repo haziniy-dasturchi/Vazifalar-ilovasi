@@ -125,12 +125,24 @@ function jadval(supabase: ReturnType<typeof useSupabase>) {
   }).from('topshiriqlar')
 }
 
-/** Menga kelgan topshiriqlar (email bo'yicha mos keladi) */
-export function useKelganTopshiriqlar() {
-  const supabase = useSupabase()
-  const { email } = useFoydalanuvchi()
+/*
+ * Arxiv: "o'chirilgan" topshiriq ro'yxatdan arxivga o'tadi
+ * (`*_ochirgan_at`), lekin hisobotda qoladi. Baza arxivdagilarni ham
+ * qaytaradi (`20261217090000_topshiriq_arxiv.sql`), ro'yxat esa ularni
+ * shu yerda ajratadi. Butunlay o'chirilganini baza umuman bermaydi.
+ */
 
-  return useQuery({
+/** Men tomondan arxivga olingan (men yuborgan yoki menga kelgan) */
+export function mendaArxivdami(t: Topshiriq, menId: string, menEmail: string): boolean {
+  const email = menEmail.toLowerCase()
+  return Boolean(
+    (t.yuboruvchi_id === menId && t.yuboruvchi_ochirgan_at) ||
+      (t.qabul_qiluvchi_email === email && t.qabul_ochirgan_at)
+  )
+}
+
+function kelganSorovi(supabase: ReturnType<typeof useSupabase>, email: string) {
+  return {
     queryKey: kalit.kelganTopshiriqlar(),
     queryFn: async (): Promise<Topshiriq[]> => {
       const { data, error } = await jadval(supabase)
@@ -140,15 +152,11 @@ export function useKelganTopshiriqlar() {
       if (error) throw new Error(error.message)
       return (data ?? []) as Topshiriq[]
     },
-  })
+  }
 }
 
-/** Men yuborgan topshiriqlar — holatini kuzatish uchun */
-export function useYuborilganTopshiriqlar() {
-  const supabase = useSupabase()
-  const { id } = useFoydalanuvchi()
-
-  return useQuery({
+function yuborilganSorovi(supabase: ReturnType<typeof useSupabase>, id: string) {
+  return {
     queryKey: kalit.yuborilganTopshiriqlar(),
     queryFn: async (): Promise<Topshiriq[]> => {
       const { data, error } = await jadval(supabase)
@@ -158,7 +166,59 @@ export function useYuborilganTopshiriqlar() {
       if (error) throw new Error(error.message)
       return (data ?? []) as Topshiriq[]
     },
+  }
+}
+
+/** Menga kelgan topshiriqlar (email bo'yicha mos keladi) — arxivsiz */
+export function useKelganTopshiriqlar() {
+  const supabase = useSupabase()
+  const { email } = useFoydalanuvchi()
+  return useQuery({
+    ...kelganSorovi(supabase, email),
+    select: (r: Topshiriq[]) => r.filter((t) => !t.qabul_ochirgan_at),
   })
+}
+
+/** Men yuborgan topshiriqlar — holatini kuzatish uchun, arxivsiz */
+export function useYuborilganTopshiriqlar() {
+  const supabase = useSupabase()
+  const { id } = useFoydalanuvchi()
+  return useQuery({
+    ...yuborilganSorovi(supabase, id),
+    select: (r: Topshiriq[]) => r.filter((t) => !t.yuboruvchi_ochirgan_at),
+  })
+}
+
+/** Hisobot uchun: men yuborganlarning HAMMASI, arxivdagilari bilan */
+export function useYuborilganTopshiriqlarHammasi() {
+  const supabase = useSupabase()
+  const { id } = useFoydalanuvchi()
+  return useQuery(yuborilganSorovi(supabase, id))
+}
+
+/** Topshiriq sahifasi uchun: menga kelganlarning HAMMASI, arxivdagilari bilan */
+export function useKelganTopshiriqlarHammasi() {
+  const supabase = useSupabase()
+  const { email } = useFoydalanuvchi()
+  return useQuery(kelganSorovi(supabase, email))
+}
+
+/** Arxiv sahifasi: men tomondan arxivga olinganlar (yangisi tepada) */
+export function useTopshiriqArxivi() {
+  const supabase = useSupabase()
+  const { id, email } = useFoydalanuvchi()
+  const kelgan = useQuery(kelganSorovi(supabase, email))
+  const yuborilgan = useQuery(yuborilganSorovi(supabase, id))
+  const royxat = new Map<string, Topshiriq>()
+  for (const t of [...(yuborilgan.data ?? []), ...(kelgan.data ?? [])]) {
+    if (mendaArxivdami(t, id, email)) royxat.set(t.id, t)
+  }
+  const vaqt = (t: Topshiriq) =>
+    (t.yuboruvchi_id === id ? t.yuboruvchi_ochirgan_at : t.qabul_ochirgan_at) ?? ''
+  return {
+    data: [...royxat.values()].sort((a, b) => vaqt(b).localeCompare(vaqt(a))),
+    isPending: kelgan.isPending || yuborilgan.isPending,
+  }
 }
 
 export type YangiTopshiriq = {
@@ -655,27 +715,55 @@ export function useRuxsatOzgartirish() {
 // =============================================================
 
 /**
- * Belgilangan topshiriqlarni O'Z ro'yxatimdan olib tashlaydi.
+ * O'chirish = ARXIVGA olib o'tish. Hisobotda qoladi, arxivdan
+ * qaytarsa bo'ladi. `ikkalasi` — qarshi tomon uchun ham (u ham
+ * arxivga tushadi, izi yo'qolmaydi).
  *
- * Ikkinchi tomonda qoladi — bu ataylab shunday: xodim o'ziga
- * berilgan ishning izini o'chirib tashlay olmasligi, boshliq esa
- * xodim qabul qilgan ishni uning qo'lidan olib qo'ymasligi kerak.
- * Ikkalasi ham o'chirsa, qator bazadan butunlay ketadi.
+ * `ikkalasi` yo'q bo'lsa faqat `p_idlar` yuboriladi — migratsiya
+ * qo'llanmagan bazadagi eski bir argumentli funksiya bilan ham ishlaydi.
  */
 export function useTopshiriqlarniOchirish() {
   const supabase = useSupabase()
   const qc = useQueryClient()
 
   return useMutation({
-    mutationFn: async (idlar: string[]) => {
+    mutationFn: async ({ idlar, ikkalasi = false }: { idlar: string[]; ikkalasi?: boolean }) => {
       if (idlar.length === 0) return
-      const { error } = await rpcChaqir(supabase, 'topshiriqlarni_ochirish', {
-        p_idlar: idlar,
-      })
+      const { error } = await rpcChaqir(
+        supabase,
+        'topshiriqlarni_ochirish',
+        ikkalasi ? { p_idlar: idlar, p_ikkalasi: true } : { p_idlar: idlar }
+      )
       if (error) throw new Error(error.message)
     },
     onSettled: () =>
       qc.invalidateQueries({ queryKey: kalit.topshiriqlarPrefiks }),
+  })
+}
+
+/** Arxivdan ro'yxatga qaytarish */
+export function useTopshiriqlarniQaytarish() {
+  const supabase = useSupabase()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (idlar: string[]) => {
+      const { error } = await rpcChaqir(supabase, 'topshiriqlarni_qaytarish', { p_idlar: idlar })
+      if (error) throw new Error(error.message)
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: kalit.topshiriqlarPrefiks }),
+  })
+}
+
+/** Arxivdan butunlay o'chirish — menga endi hech qayerda ko'rinmaydi */
+export function useTopshiriqlarniButunlayOchirish() {
+  const supabase = useSupabase()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (idlar: string[]) => {
+      const { error } = await rpcChaqir(supabase, 'topshiriqlarni_butunlay_ochirish', { p_idlar: idlar })
+      if (error) throw new Error(error.message)
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: kalit.topshiriqlarPrefiks }),
   })
 }
 

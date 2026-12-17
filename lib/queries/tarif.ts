@@ -70,3 +70,67 @@ export function tarifXatosi(xato: unknown): Imkoniyat | null {
   const m = /TARIF:(hisobot|loyiha|topshiriq|papka)/.exec(matn)
   return (m?.[1] as Imkoniyat | undefined) ?? null
 }
+
+/** Tasdiqlangan obuna to'lovi va u qoplagan davr */
+export type ObunaTolovi = {
+  id: string
+  raqam: number
+  tizim: 'payme' | 'click'
+  summa_tiyin: number
+  obuna_kun: number | null
+  tolandi_at: string | null
+  created_at: string
+  /** Migratsiyadan oldin bo'lmasligi mumkin (`*_obuna_davrlari.sql`) */
+  obuna_boshi?: string | null
+  obuna_oxiri?: string | null
+}
+
+type XomJadval = {
+  from: (t: 'xayriyalar') => {
+    select: (q: '*') => {
+      eq: (u: 'maqsad', q: 'obuna') => {
+        eq: (u: 'holat', q: 'tolandi') => {
+          order: (u: 'tolandi_at', s: { ascending: boolean }) => Natija
+        }
+      }
+    }
+  }
+}
+
+/**
+ * To'lovlar tarixi — faqat o'z to'lovlari (RLS). `*` ataylab: davr
+ * ustunlari migratsiyadan oldin yo'q, aniq ro'yxat so'ralsa xato berardi.
+ * Kalit `tarif` ostida — to'lovdan keyingi yangilash buni ham yangilaydi.
+ */
+export function useObunaTolovlari() {
+  const supabase = useSupabase()
+  return useQuery({
+    queryKey: [...kalit.tarif, 'tolovlar'] as const,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<ObunaTolovi[]> => {
+      const { data, error } = await (supabase as unknown as XomJadval)
+        .from('xayriyalar')
+        .select('*')
+        .eq('maqsad', 'obuna')
+        .eq('holat', 'tolandi')
+        .order('tolandi_at', { ascending: false })
+      if (error) throw new Error(error.message)
+      return (Array.isArray(data) ? data : []) as ObunaTolovi[]
+    },
+  })
+}
+
+/**
+ * Hozir to'langan obuna amal qilyaptimi (sinov yoki sovg'a kunlari emas).
+ * Davr ustunlari bo'lmasa — oxirgi to'lov sanasi + kunlari bo'yicha.
+ */
+export function tolanganObunaFaolmi(tolovlar: ObunaTolovi[], hozir = Date.now()): boolean {
+  return tolovlar.some((x) => {
+    const oxiri = x.obuna_oxiri
+      ? Date.parse(x.obuna_oxiri)
+      : x.tolandi_at
+        ? Date.parse(x.tolandi_at) + (x.obuna_kun ?? 30) * 86_400_000
+        : 0
+    return oxiri > hozir
+  })
+}

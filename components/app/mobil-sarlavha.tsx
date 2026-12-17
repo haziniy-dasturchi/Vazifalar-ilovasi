@@ -57,7 +57,7 @@ export function MobilSarlavha() {
         <Link
           href="/qollab-quvvatlash"
           aria-label={t('nav.qollab')}
-          className="flex size-11 min-h-0 items-center justify-center rounded-full text-rose-500 transition hover:bg-surface-muted"
+          className="flex size-11 min-h-0 items-center justify-center rounded-full text-brand-accent transition hover:bg-surface-muted"
         >
           <Heart className="size-5" aria-hidden />
         </Link>
@@ -132,7 +132,7 @@ export function MobilSarlavha() {
                 onClick={() => setOchiq(false)}
                 className="flex min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
               >
-                <Heart className="size-4 text-rose-500" aria-hidden />
+                <Heart className="size-4 text-brand-accent" aria-hidden />
                 {t('nav.qollab')}
               </Link>
               <button

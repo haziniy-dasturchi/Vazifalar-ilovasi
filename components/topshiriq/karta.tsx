@@ -31,6 +31,7 @@ import {
   type KorinishHolati,
 } from './holat'
 import { QarorOynasi, type Qaror } from './qaror-oynasi'
+import { TopshiriqOchirishOynasi } from '@/components/topshiriq/ochirish-oynasi'
 import { KunlikkaQoshish } from './kunlikka-qoshish'
 
 export function topshiriqYoli(id: string) {
@@ -295,32 +296,41 @@ export function TopshiriqKartasi({
         <QarorOynasi topshiriqId={topshiriq.id} qaror={qaror} yop={() => setQaror(null)} />
       )}
 
-      {ochirishOchiq && (
-        <Tasdiq
-          sarlavha={t('umumiy.ochirish')}
-          matn={
-            menYuborganman && topshiriq.holat === 'kutilmoqda'
-              ? t('tk.bekorIzoh')
-              : t('tk.ochirishIzoh')
-          }
-          tugmaMatni={t('umumiy.ochirish')}
-          tasdiqla={async () => {
-            try {
-              if (menYuborganman && topshiriq.holat === 'kutilmoqda') {
+      {ochirishOchiq &&
+        (menYuborganman && topshiriq.holat === 'kutilmoqda' ? (
+          // Hali yetib bormagan — bekor qilinadi (butunlay)
+          <Tasdiq
+            sarlavha={t('umumiy.ochirish')}
+            matn={t('tk.bekorIzoh')}
+            tugmaMatni={t('umumiy.ochirish')}
+            tasdiqla={async () => {
+              try {
                 await bekor.mutateAsync(topshiriq.id)
-              } else {
-                await ochirish.mutateAsync([topshiriq.id])
+                setOchirishOchiq(false)
+                korsat({ matn: t('tk.ochirildi'), tone: 'muvaffaqiyat' })
+              } catch {
+                korsat({ matn: t('umumiy.bajarilmadi'), tone: 'xato' })
               }
-              setOchirishOchiq(false)
-              korsat({ matn: t('tk.ochirildi'), tone: 'muvaffaqiyat' })
-            } catch {
-              korsat({ matn: t('umumiy.bajarilmadi'), tone: 'xato' })
-            }
-          }}
-          yop={() => setOchirishOchiq(false)}
-          bajarilmoqda={ochirish.isPending || bekor.isPending}
-        />
-      )}
+            }}
+            yop={() => setOchirishOchiq(false)}
+            bajarilmoqda={bekor.isPending}
+          />
+        ) : (
+          <TopshiriqOchirishOynasi
+            kim={kim}
+            tasdiqla={async (ikkalasi) => {
+              try {
+                await ochirish.mutateAsync({ idlar: [topshiriq.id], ikkalasi })
+                setOchirishOchiq(false)
+                korsat({ matn: t('tk.och.arxivga'), tone: 'muvaffaqiyat' })
+              } catch {
+                korsat({ matn: t('umumiy.bajarilmadi'), tone: 'xato' })
+              }
+            }}
+            yop={() => setOchirishOchiq(false)}
+            bajarilmoqda={ochirish.isPending}
+          />
+        ))}
     </li>
   )
 }

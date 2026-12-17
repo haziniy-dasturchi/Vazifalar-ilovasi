@@ -3,7 +3,8 @@
 import { useTarif } from '@/lib/queries/tarif'
 import { TarifOynasi } from '@/components/tarif/tarif-qulfi'
 import { useEffect, useMemo, useState } from 'react'
-import { BarChart3, Inbox, LayoutGrid, Send, UserPlus, WifiOff, X } from 'lucide-react'
+import Link from 'next/link'
+import { Archive, BarChart3, Inbox, LayoutGrid, Send, UserPlus, WifiOff, X } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
 import { BoshHolat, XatoHolati, Yuklanmoqda } from '@/components/ui/holatlar'
 import { useT } from '@/components/app/til-provayder'
@@ -13,7 +14,9 @@ import {
   useOnlaynmi,
   useTopshiriqTafsilotlari,
   useTopshiriqYangiliklari,
+  useTopshiriqArxivi,
   useYuborilganTopshiriqlar,
+  useYuborilganTopshiriqlarHammasi,
 } from '@/lib/queries/topshiriqlar'
 import { bugunISO } from '@/lib/sana'
 import { kechikkanmi } from '@/lib/topshiriq-yordam'
@@ -90,6 +93,9 @@ export function TopshiriqlarKorinishi() {
 
   const kelgan = useKelganTopshiriqlar()
   const yuborilgan = useYuborilganTopshiriqlar()
+  // Hisobot arxivdagilarni ham sanaydi: o'chirilgan ish ham bajarilgan ish
+  const yuborilganHammasi = useYuborilganTopshiriqlarHammasi()
+  const arxiv = useTopshiriqArxivi()
   const { data: tafsilotRoyxati } = useTopshiriqTafsilotlari()
   const { data: yangiliklar } = useTopshiriqYangiliklari()
 
@@ -157,12 +163,12 @@ export function TopshiriqlarKorinishi() {
 
   const ismlar = useMemo(() => {
     const m = new Map<string, string>()
-    for (const x of yuborilgan.data ?? []) {
+    for (const x of yuborilganHammasi.data ?? []) {
       const ism = tafsilotlar.get(x.id)?.qarshi_ism
       if (ism) m.set(x.qabul_qiluvchi_email, ism)
     }
     return m
-  }, [yuborilgan.data, tafsilotlar])
+  }, [yuborilganHammasi.data, tafsilotlar])
 
   // Bo'lim tugmalaridagi raqam: yangi xabarlar, ochilmaganlar, tekshiruvdagilar
   function belgi(royxat: Topshiriq[] | undefined, tekshiruv: boolean) {
@@ -299,7 +305,7 @@ export function TopshiriqlarKorinishi() {
 
           {tab === 'yuborilgan' && korinish === 'xodimlar' ? (
             <XodimlarHisoboti
-              royxat={yuborilgan.data ?? []}
+              royxat={yuborilganHammasi.data ?? []}
               ismlar={ismlar}
               tanla={(email) => {
                 setShaxs(email)
@@ -346,7 +352,16 @@ export function TopshiriqlarKorinishi() {
         </>
       )}
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-8 flex flex-wrap justify-center gap-2">
+        {arxiv.data.length > 0 && (
+          <Link
+            href="/arxiv"
+            className="flex min-h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-text-muted transition hover:bg-surface-muted hover:text-text-strong"
+          >
+            <Archive className="size-5" aria-hidden />
+            {t('tk.arxiv.havola', { son: arxiv.data.length })}
+          </Link>
+        )}
         <button
           type="button"
           onClick={() => setTaklifOchiq(true)}

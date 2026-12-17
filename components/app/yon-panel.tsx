@@ -355,7 +355,7 @@ export function YonPanel() {
               : 'text-text-muted hover:bg-surface-muted hover:text-text-strong'
           }`}
         >
-          <Heart className="size-5 shrink-0 text-rose-500" aria-hidden />
+          <Heart className="size-5 shrink-0 text-brand-accent" aria-hidden />
           <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'truncate'}>{qisqa ? t('nav.qollabQisqa') : t('nav.qollab')}</span>
         </Link>
       </div>

@@ -18,13 +18,14 @@ import { useToast } from '@/components/ui/toast'
 import { useT } from '@/components/app/til-provayder'
 import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
 import {
-  useKelganTopshiriqlar,
+  useKelganTopshiriqlarHammasi,
   useOnlaynmi,
   useRuxsatOzgartirish,
   useTopshiriqKorildi,
   useTopshiriqTafsilotlari,
   useTopshiriqTopshirish,
-  useYuborilganTopshiriqlar,
+  useYuborilganTopshiriqlarHammasi,
+  mendaArxivdami,
 } from '@/lib/queries/topshiriqlar'
 import {
   useTakrorniToxtatish,
@@ -53,11 +54,12 @@ import { QarorOynasi, type Qaror } from './qaror-oynasi'
  */
 export function TopshiriqSahifasi({ id }: { id: string | null }) {
   const t = useT()
-  const { id: menId, ism: menIsm } = useFoydalanuvchi()
+  const { id: menId, ism: menIsm, email: menEmail } = useFoydalanuvchi()
   const { korsat } = useToast()
   const onlayn = useOnlaynmi()
-  const kelgan = useKelganTopshiriqlar()
-  const yuborilgan = useYuborilganTopshiriqlar()
+  // Arxivdagisi ham ochiladi (faqat o'qish uchun)
+  const kelgan = useKelganTopshiriqlarHammasi()
+  const yuborilgan = useYuborilganTopshiriqlarHammasi()
   const { data: tafsilotlar } = useTopshiriqTafsilotlari()
   const { data: xabarlar = [] } = useTopshiriqIzohlari(id ?? '')
   const { data: tarix = [] } = useTopshiriqTarixi(id ?? '')
@@ -337,7 +339,9 @@ export function TopshiriqSahifasi({ id }: { id: string | null }) {
         <div className="mx-auto max-w-2xl">
           {ochirilgan ? (
             <p className="rounded-2xl bg-surface px-4 py-3 text-center text-sm text-text-muted shadow-card">
-              {t('tk.ochirilganChat', { kim: qarshi })}
+              {mendaArxivdami(topshiriq, menId, menEmail)
+                ? t('tk.arxivdaChat')
+                : t('tk.ochirilganChat', { kim: qarshi })}
             </p>
           ) : (
           <ChatYozuvchi

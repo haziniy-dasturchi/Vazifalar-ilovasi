@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, CircleCheck, Crown, Loader2, ShieldCheck, Sun } from 'lucide-react'
+import { BadgeCheck, CalendarRange, Check, CircleCheck, Crown, Loader2, Receipt, ShieldCheck, Sun } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
-import { useT, useTil } from '@/components/app/til-provayder'
+import { useT } from '@/components/app/til-provayder'
 import { ClickBelgisi, PaymeBelgisi } from '@/components/qollab/tolov-belgilari'
 import { SAMARALI_IMKONIYATLARI, useNative } from '@/components/tarif/tarif-qulfi'
 import { useToast } from '@/components/ui/toast'
@@ -14,8 +14,12 @@ import {
   BEPUL_PAPKA_SONI,
   OYLIK_NARX,
   YILLIK_NARX,
+  tolanganObunaFaolmi,
+  useObunaTolovlari,
   useTarif,
+  type ObunaTolovi,
 } from '@/lib/queries/tarif'
+import { toliqSana } from '@/lib/sana'
 import { ILOVADA_TOLOV_KORSATILSIN } from '@/lib/qollab'
 import {
   clickHavolasi,
@@ -60,46 +64,26 @@ const ODDIY_IMKONIYATLARI: MatnKaliti[] = ['tarif.imk.vazifalar', 'tarif.imk.esl
 
 export function TariflarKorinishi() {
   const t = useT()
-  const { til } = useTil()
   const { data: tarif, samarali } = useTarif()
+  const { data: tolovlar = [] } = useObunaTolovlari()
   const native = useNative()
   const tolovKorinadi = !native || ILOVADA_TOLOV_KORSATILSIN
+  const tolangan = tolanganObunaFaolmi(tolovlar)
 
-  const sana = (iso: string) =>
-    new Date(iso).toLocaleDateString(til === 'uz' ? 'uz-UZ' : til, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
+  const holat: ObunaHolati = !tarif
+    ? 'yuklanmoqda'
+    : !samarali
+      ? 'oddiy'
+      : tolangan
+        ? 'obuna'
+        : tarif.sinov
+          ? 'sinov'
+          : 'sovga'
 
   return (
     <Sahifa sarlavha={t('tarif.sarlavha')} tavsif={t('tarif.tavsif')}>
       <div className="space-y-4">
-        {/* Joriy holat */}
-        {tarif && (
-          <div className="flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-card">
-            <span
-              className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
-                samarali ? 'bg-brand-soft text-brand-onsoft' : 'bg-surface-muted text-text-muted'
-              }`}
-            >
-              {samarali ? <Crown className="size-5" aria-hidden /> : <Sun className="size-5" aria-hidden />}
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-text-muted">{t('tarif.joriy')}</p>
-              <p className="font-semibold text-text-strong">
-                {samarali ? t('tarif.samarali') : t('tarif.oddiy')}
-              </p>
-              {samarali && tarif.tugash && (
-                <p className="text-xs text-text-muted">
-                  {tarif.sinov
-                    ? t('tarif.sinov', { sana: sana(tarif.tugash) })
-                    : t('tarif.gacha', { sana: sana(tarif.tugash) })}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+        {tarif && <HolatKartasi holat={holat} tugash={tarif.tugash} />}
 
         <div className="grid gap-4 md:grid-cols-2">
           <TarifKartasi
@@ -107,7 +91,7 @@ export function TariflarKorinishi() {
             narx={t('tarif.bepul')}
             belgi={<Sun className="size-5" aria-hidden />}
             imkoniyatlar={ODDIY_IMKONIYATLARI.map((k) => t(k, { n: BEPUL_PAPKA_SONI }))}
-            faol={tarif !== undefined && !samarali}
+            belgiMatn={holat === 'oddiy' ? t('tarif.joriy') : null}
           />
           <TarifKartasi
             nom={t('tarif.samarali')}
@@ -122,16 +106,106 @@ export function TariflarKorinishi() {
               ...ODDIY_IMKONIYATLARI.slice(0, 2).map((k) => t(k)),
               ...SAMARALI_IMKONIYATLARI.map((k) => t(k)),
             ]}
-            faol={tarif !== undefined && samarali}
+            belgiMatn={
+              holat === 'obuna'
+                ? t('tarif.obunaQilingan')
+                : holat === 'sinov'
+                  ? t('tarif.sinovDavri')
+                  : holat === 'sovga'
+                    ? t('tarif.joriy')
+                    : null
+            }
+            tasdiqlangan={holat === 'obuna'}
             ajratilgan
           />
         </div>
 
-        {tolovKorinadi && <ObunaTolovi />}
+        {tolovKorinadi && <ObunaTolovi tugash={samarali ? (tarif?.tugash ?? null) : null} />}
+
+        {tolovlar.length > 0 && <TolovlarTarixi tolovlar={tolovlar} />}
 
         <p className="px-1 text-center text-xs text-text-faint">{t('tarif.malumotSaqlanadi')}</p>
       </div>
     </Sahifa>
+  )
+}
+
+type ObunaHolati = 'yuklanmoqda' | 'oddiy' | 'obuna' | 'sinov' | 'sovga'
+
+const KUN_MS = 86_400_000
+
+/** Bugundan qancha kun qoldi (yaxlitlab yuqoriga, kamida 0) */
+function qolganKun(iso: string): number {
+  return Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / KUN_MS))
+}
+
+/**
+ * Tepadagi holat: odam bir qarashda bilsin — obuna qilinganmi,
+ * qachongacha va necha kun qoldi. Obunada muddat chizig'i ham bor.
+ */
+function HolatKartasi({ holat, tugash }: { holat: ObunaHolati; tugash: string | null }) {
+  const t = useT()
+  const qoldi = tugash ? qolganKun(tugash) : 0
+  const faol = holat === 'obuna' || holat === 'sinov' || holat === 'sovga'
+
+  const sarlavha =
+    holat === 'obuna'
+      ? t('tarif.h.obuna')
+      : holat === 'sinov'
+        ? t('tarif.h.sinov')
+        : holat === 'sovga'
+          ? t('tarif.h.sovga')
+          : t('tarif.h.oddiy')
+
+  return (
+    <section
+      className={`overflow-hidden rounded-2xl p-4 shadow-card md:p-5 ${
+        holat === 'obuna' ? 'bg-brand-soft' : 'bg-surface'
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+            faol ? 'bg-brand-primary text-white' : 'bg-surface-muted text-text-muted'
+          }`}
+        >
+          {holat === 'obuna' ? (
+            <BadgeCheck className="size-6" aria-hidden />
+          ) : faol ? (
+            <Crown className="size-5" aria-hidden />
+          ) : (
+            <Sun className="size-5" aria-hidden />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className={`font-semibold ${holat === 'obuna' ? 'text-brand-onsoft' : 'text-text-strong'}`}>
+            {sarlavha}
+          </p>
+          {faol && tugash ? (
+            <p className="text-sm text-text-muted">
+              {t('tarif.h.gacha', { sana: toliqSana(tugash) })}
+            </p>
+          ) : (
+            <p className="text-sm text-text-muted">{t('tarif.h.oddiyIzoh')}</p>
+          )}
+        </div>
+        {faol && tugash && (
+          <div className="shrink-0 text-right">
+            <p className="text-2xl leading-none font-bold text-text-strong tabular-nums">{qoldi}</p>
+            <p className="mt-1 text-xs text-text-muted">{t('tarif.h.kunQoldi')}</p>
+          </div>
+        )}
+      </div>
+      {faol && tugash && (
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
+          <div
+            className="h-full rounded-full bg-brand-primary"
+            // 30 kunlik shkala: ko'p qolgan bo'lsa to'la
+            style={{ width: `${Math.min(100, Math.max(4, (qoldi / 30) * 100))}%` }}
+          />
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -140,17 +214,19 @@ function TarifKartasi({
   narx,
   belgi,
   imkoniyatlar,
-  faol,
+  belgiMatn,
+  tasdiqlangan,
   ajratilgan,
 }: {
   nom: string
   narx: React.ReactNode
   belgi: React.ReactNode
   imkoniyatlar: string[]
-  faol: boolean
+  /** O'ng yuqoridagi belgi: "Joriy ta'rif", "Obuna qilingan"… */
+  belgiMatn: string | null
+  tasdiqlangan?: boolean
   ajratilgan?: boolean
 }) {
-  const t = useT()
   return (
     <section
       className={`rounded-2xl bg-surface p-5 shadow-card ${
@@ -164,9 +240,14 @@ function TarifKartasi({
           </span>
           <h2 className="text-base font-bold text-text-strong">{nom}</h2>
         </div>
-        {faol && (
-          <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-onsoft">
-            {t('tarif.joriy')}
+        {belgiMatn && (
+          <span
+            className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+              tasdiqlangan ? 'bg-brand-primary text-white' : 'bg-brand-soft text-brand-onsoft'
+            }`}
+          >
+            {tasdiqlangan && <Check className="size-3.5" aria-hidden />}
+            {belgiMatn}
           </span>
         )}
       </div>
@@ -184,7 +265,7 @@ function TarifKartasi({
 }
 
 /** Saytda: davr tanlash va Payme/Click orqali to'lash */
-function ObunaTolovi() {
+function ObunaTolovi({ tugash }: { tugash: string | null }) {
   const t = useT()
   const supabase = useSupabase()
   const qc = useQueryClient()
@@ -227,6 +308,10 @@ function ObunaTolovi() {
   }, [supabase, qc])
 
   const summa = oylar === 12 ? YILLIK_NARX : OYLIK_NARX
+  // Obuna faol bo'lsa — yangi to'lov joriy muddat TUGAGACH boshlanadi
+  const uzaytirish = tugash !== null && Date.parse(tugash) > Date.now()
+  const davrBoshi = uzaytirish ? Date.parse(tugash!) : Date.now()
+  const davrOxiri = davrBoshi + (oylar === 12 ? 365 : 30) * KUN_MS
 
   async function tola(tizim: TolovTizimi) {
     if (yuborilmoqda) return
@@ -272,6 +357,15 @@ function ObunaTolovi() {
         </p>
       ) : null}
 
+      <div>
+        <h2 className="font-semibold text-text-strong">
+          {uzaytirish ? t('tarif.uzaytirish') : t('tarif.obunaBolish')}
+        </h2>
+        <p className="mt-0.5 text-sm text-text-muted">
+          {uzaytirish ? t('tarif.uzaytirishIzoh') : t('tarif.obunaBolishIzoh')}
+        </p>
+      </div>
+
       {/* Davr */}
       <div role="radiogroup" aria-label={t('tarif.davr')} className="grid grid-cols-2 gap-2">
         {([1, 12] as const).map((o) => {
@@ -303,6 +397,17 @@ function ObunaTolovi() {
         })}
       </div>
 
+      {/* Shu to'lov qaysi kunlar uchun — "keyingi oylar uchunmi?" degan savolga javob */}
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm">
+        <span className="flex min-w-0 items-center gap-2 text-text-muted">
+          <CalendarRange className="size-4 shrink-0" aria-hidden />
+          {t('tarif.davrUchun')}
+        </span>
+        <span className="text-right font-semibold text-text-strong tabular-nums">
+          {toliqSana(new Date(davrBoshi).toISOString())} — {toliqSana(new Date(davrOxiri).toISOString())}
+        </span>
+      </div>
+
       <p className="pt-1 text-sm font-medium text-text-muted">{t('tarif.tolashSarlavha')}</p>
       <div className={`grid gap-2 ${tizimlar.length > 1 ? 'grid-cols-2' : ''}`}>
         {tizimlar.map((tz) => (
@@ -332,6 +437,78 @@ function ObunaTolovi() {
         <ShieldCheck className="size-3.5" aria-hidden />
         {t('tarif.karta')}
       </p>
+    </section>
+  )
+}
+
+const DAVR_HOLATI = {
+  faol: 'tarif.davrFaol',
+  navbatda: 'tarif.davrNavbatda',
+  tugagan: 'tarif.davrTugagan',
+} as const satisfies Record<string, MatnKaliti>
+
+/** To'lovlar tarixi: qachon, qancha, qaysi tizim, qaysi davr uchun */
+function TolovlarTarixi({ tolovlar }: { tolovlar: ObunaTolovi[] }) {
+  const t = useT()
+  const hozir = Date.now()
+
+  return (
+    <section className="rounded-2xl bg-surface p-4 shadow-card md:p-5">
+      <h2 className="flex items-center gap-2 font-semibold text-text-strong">
+        <Receipt className="size-4 text-brand-onsoft" aria-hidden />
+        {t('tarif.tarix')}
+      </h2>
+      <ul className="mt-3 divide-y divide-border-subtle">
+        {tolovlar.map((x) => {
+          const boshi = x.obuna_boshi ? Date.parse(x.obuna_boshi) : null
+          const oxiri = x.obuna_oxiri ? Date.parse(x.obuna_oxiri) : null
+          const holat =
+            boshi === null || oxiri === null
+              ? null
+              : oxiri <= hozir
+                ? 'tugagan'
+                : boshi > hozir
+                  ? 'navbatda'
+                  : 'faol'
+          const oy = (x.obuna_kun ?? 30) >= 365 ? t('tarif.oy12') : t('tarif.oy1')
+          return (
+            <li key={x.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <span className="flex w-16 shrink-0 justify-center">
+                {x.tizim === 'payme' ? (
+                  <PaymeBelgisi className="h-5" />
+                ) : (
+                  <ClickBelgisi className="h-5 text-text-strong" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-text-strong">
+                  {oy} · {sonFormat(Math.round(x.summa_tiyin / 100))} so‘m
+                </span>
+                <span className="block text-xs text-text-muted">
+                  {boshi !== null && oxiri !== null
+                    ? `${toliqSana(x.obuna_boshi!)} — ${toliqSana(x.obuna_oxiri!)}`
+                    : x.tolandi_at
+                      ? t('tarif.tolanganSana', { sana: toliqSana(x.tolandi_at) })
+                      : ''}
+                </span>
+              </span>
+              {holat && (
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    holat === 'faol'
+                      ? 'bg-brand-soft text-brand-onsoft'
+                      : holat === 'navbatda'
+                        ? 'bg-status-progress text-status-progress-text'
+                        : 'bg-surface-muted text-text-muted'
+                  }`}
+                >
+                  {t(DAVR_HOLATI[holat])}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }

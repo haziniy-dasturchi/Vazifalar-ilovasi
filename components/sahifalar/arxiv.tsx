@@ -10,6 +10,8 @@ import { usePapkaOchirish, usePapkaYangilash, usePapkalar } from '@/lib/queries/
 import { papkaIkonkasi } from '@/lib/papka-stillari'
 import type { Folder } from '@/types/vazifalar'
 import { useT } from '@/components/app/til-provayder'
+import { TopshiriqArxivi } from '@/components/topshiriq/arxiv'
+import { useTopshiriqArxivi } from '@/lib/queries/topshiriqlar'
 
 export function ArxivKorinishi() {
   const t = useT()
@@ -18,6 +20,7 @@ export function ArxivKorinishi() {
   const ochirish = usePapkaOchirish()
   const { korsat } = useToast()
   const [ochiriladigan, setOchiriladigan] = useState<Folder | null>(null)
+  const topshiriqArxivi = useTopshiriqArxivi()
 
   const arxiv = data?.filter((p) => p.is_archived) ?? []
 
@@ -35,15 +38,18 @@ export function ArxivKorinishi() {
       sarlavha={t('sahifa.arxiv.sarlavha')}
       tavsif={t('sahifa.arxiv.tavsif')}
     >
+      {arxiv.length > 0 && topshiriqArxivi.data.length > 0 && (
+        <h2 className="mb-2 px-1 text-sm font-semibold text-text-faint">{t('tk.arxiv.papkalar')}</h2>
+      )}
       {isPending ? (
         <Yuklanmoqda qator={2} />
-      ) : arxiv.length === 0 ? (
+      ) : arxiv.length === 0 && topshiriqArxivi.data.length === 0 ? (
         <BoshHolat
           ikonka={Archive}
           sarlavha={t('sahifa.arxiv.bosh')}
           matn={t('sahifa.arxiv.boshMatn')}
         />
-      ) : (
+      ) : arxiv.length === 0 ? null : (
         <ul className="overflow-hidden rounded-2xl bg-surface shadow-card">
           {arxiv.map((papka) => {
             const Ikonka = papkaIkonkasi(papka.icon)
@@ -82,6 +88,9 @@ export function ArxivKorinishi() {
           })}
         </ul>
       )}
+
+
+      <TopshiriqArxivi />
 
       {ochiriladigan && (
         <Tasdiq
