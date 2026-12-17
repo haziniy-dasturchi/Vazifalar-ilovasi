@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Archive, LogOut, Settings } from 'lucide-react'
+import { Archive, Crown, Heart, LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useFoydalanuvchi } from './foydalanuvchi'
 import { useChiqish } from './use-chiqish'
@@ -40,6 +40,25 @@ export function ProfilMenyu({ qisqa = false }: { qisqa?: boolean }) {
             >
               <Settings className="size-4" aria-hidden />
               {t('nav.sozlamalar')}
+            </Link>
+            {/* Obuna va qo'llab-quvvatlash oldin yon panel pastida doim
+                turardi va papkalar ro'yxatini to'sib qo'yardi — endi shu
+                menyuda */}
+            <Link
+              href="/obuna"
+              onClick={() => setOchiq(false)}
+              className="flex min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
+            >
+              <Crown className="size-4 text-amber-500" aria-hidden />
+              {t('tarif.nav')}
+            </Link>
+            <Link
+              href="/qollab-quvvatlash"
+              onClick={() => setOchiq(false)}
+              className="flex min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
+            >
+              <Heart className="size-4 text-brand-accent" aria-hidden />
+              {t('nav.qollab')}
             </Link>
             <Link
               href="/arxiv"
