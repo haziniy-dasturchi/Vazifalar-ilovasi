@@ -103,6 +103,8 @@ export type YangiVazifa = {
    * qarab o'zi to'ldiradi: tartiblangan ro'yxatda — oxiriga.
    */
   sort_order?: number
+  /** Ulashilgan papkada — kimga biriktirilgan (null/yo'q — hech kimga) */
+  masul_id?: string | null
 }
 
 export type VazifaOzgarishi = Partial<
@@ -122,6 +124,7 @@ export type VazifaOzgarishi = Partial<
     | 'section_id'
     | 'sort_order'
     | 'parent_id'
+    | 'masul_id'
   >
 >
 
@@ -261,6 +264,8 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
           folder_id: yangi.folder_id,
           section_id: yangi.section_id ?? null,
           parent_id: yangi.parent_id ?? null,
+          // Faqat berilganda yuboriladi — ulashilmagan papkada ustun umuman tegilmaydi
+          ...(yangi.masul_id ? { masul_id: yangi.masul_id } : {}),
           title: yangi.title.trim(),
           description: yangi.description ?? null,
           due_date: yangi.due_date ?? null,

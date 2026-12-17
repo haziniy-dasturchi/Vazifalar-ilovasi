@@ -1,5 +1,7 @@
 'use client'
 
+import { useTarif } from '@/lib/queries/tarif'
+import { TarifQulfiKartasi } from '@/components/tarif/tarif-qulfi'
 import { useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -54,7 +56,11 @@ import {
 import { BolimOynasi } from '@/components/papka/bolim-oynasi'
 import { UlashishOynasi } from '@/components/papka/ulashish-oynasi'
 import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
-import { useMengaUlashilganLoyihalar, useUlashilganlar } from '@/lib/queries/ulashish'
+import {
+  useMengaUlashilganLoyihalar,
+  useMeningRolim,
+  useUlashilganlar,
+} from '@/lib/queries/ulashish'
 import { HavolaliMatn } from '@/components/ui/havolali-matn'
 import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
 import { guruhIchidaKochir, tartibOzgarishlari } from '@/lib/tartib'
@@ -88,6 +94,7 @@ export function PapkaKorinishi() {
   // Hook erta `return` dan OLDIN chaqirilishi shart — papka
   // topilmaganda komponent shartli ravishda qaytadi
   const t = useT()
+  const { samarali } = useTarif()
 
   const { data: papkalar, isPending: papkalarYuklanmoqda } = usePapkalar()
   const { data: oziningBolimlari, isPending: bolimlarYuklanmoqda } = useBolimlar(papkaId)
@@ -116,6 +123,7 @@ export function PapkaKorinishi() {
   const men = useFoydalanuvchi()
   const ulashilganlar = useUlashilganlar()
   const mengaUlashilgan = useMengaUlashilganLoyihalar()
+  const meningRolim = useMeningRolim(papkaId)
 
   const papka = papkalar?.find((p) => p.id === papkaId)
   /*
@@ -133,6 +141,8 @@ export function PapkaKorinishi() {
     : oziningVazifalari
   /** Papka menga ulashilgan (egasi boshqa odam) */
   const begonaPapka = Boolean(papka && papka.user_id !== men.id)
+  /** Papka menga faqat KO'RISH uchun ulashilgan — tahrirlash tugmalari yashiriladi */
+  const faqatKorish = meningRolim === 'koruvchi'
   const papkaUlashilganmi = Boolean(papka && ulashilganlar.papkalar.has(papka.id))
   const yuklanmoqda =
     papkalarYuklanmoqda || bolimlarYuklanmoqda || vazifalarYuklanmoqda
@@ -381,7 +391,8 @@ export function PapkaKorinishi() {
     <Sahifa
       sarlavha={papka?.name ?? '…'}
       tavsif={
-        ochiqSoni > 0 ? t('papka.ochiqSoni', { n: ochiqSoni }) : t('papka.ochiqYoq')
+        (ochiqSoni > 0 ? t('papka.ochiqSoni', { n: ochiqSoni }) : t('papka.ochiqYoq')) +
+        (faqatKorish ? ` · ${t('ulashish.faqatKorish')}` : '')
       }
       belgi={
         <span
@@ -434,17 +445,19 @@ export function PapkaKorinishi() {
                   className="fixed inset-0 z-10 min-h-0 cursor-default"
                 />
                 <div className="absolute top-full right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-float">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenyuOchiq(false)
-                      setTahrirOchiq(true)
-                    }}
-                    className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
-                  >
-                    <Pencil className="size-4" aria-hidden />
-                    {t('papka.tahrirlash')}
-                  </button>
+                  {!faqatKorish && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenyuOchiq(false)
+                        setTahrirOchiq(true)
+                      }}
+                      className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
+                    >
+                      <Pencil className="size-4" aria-hidden />
+                      {t('papka.tahrirlash')}
+                    </button>
+                  )}
 
                   {/* Ulashish — Todoist'dagidek: papka menyusida, Kiruvchidan tashqari */}
                   {!papka.is_inbox && (
@@ -557,7 +570,13 @@ export function PapkaKorinishi() {
                 holda qo'shish endi mumkin emas — yolg'iz vazifa
                 loyiha emas.
               */}
-              {yangiBolimBlok}
+              {/* Oddiy kunda yangi loyiha ochilmaydi (bazada ham to'siq bor) —
+                  mavjudlari esa ko'rinib turadi: ma'lumot o'chmaydi, qulflanadi */}
+              {samarali ? yangiBolimBlok : (
+                <div className="mb-7">
+                  <TarifQulfiKartasi imkoniyat="loyiha" />
+                </div>
+              )}
 
               {/* 2. Mavjud loyihalar — holati bo'yicha guruhlangan */}
               {loyihaGuruhlari && (
@@ -624,7 +643,7 @@ export function PapkaKorinishi() {
                     />
                   ))
                 )}
-                <InlineQoshish papkaId={papkaId} />
+                {!faqatKorish && <InlineQoshish papkaId={papkaId} />}
               </RoyxatQobigi>
 
               {bolimlar && bolimlar.length > 0 && (
@@ -642,8 +661,8 @@ export function PapkaKorinishi() {
                 </BolimlarGuruhi>
               )}
 
-              {/* Yangi bo'lim — oddiy papkada ro'yxat oxirida */}
-              {yangiBolimBlok}
+              {/* Yangi bo'lim — oddiy papkada ro'yxat oxirida (ko'ruvchida yo'q) */}
+              {!faqatKorish && yangiBolimBlok}
             </>
           )}
         </PapkaSurish>
@@ -831,6 +850,10 @@ function BolimBloki({
   const ulashilganlar = useUlashilganlar()
   /** Loyiha menga ulashilgan — uni faqat egasi o'chiradi */
   const begonaLoyiha = bolim.user_id !== men.id
+  // Ko'ruvchi: loyiha bo'lsa — loyiha ulashishidagi, oddiy bo'lim bo'lsa — papkaniki
+  const loyihaRoli = useMeningRolim(bolim.folder_id, bolim.id)
+  const papkaRoli = useMeningRolim(bolim.folder_id)
+  const faqatKorish = (loyihami ? loyihaRoli : papkaRoli) === 'koruvchi'
   const loyihaUlashilganmi = loyihami && ulashilganlar.loyihalar.has(bolim.id)
 
   const yopiq = bolim.is_collapsed
@@ -974,6 +997,8 @@ function BolimBloki({
           </span>
         )}
 
+        {/* Ko'ruvchida oddiy bo'lim menyusida biror amal qolmaydi */}
+        {!(faqatKorish && !loyihami) && (
         <div className="relative">
           <button
             type="button"
@@ -993,17 +1018,19 @@ function BolimBloki({
                 className="fixed inset-0 z-10 min-h-0 cursor-default"
               />
               <div className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-float">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenyuOchiq(false)
-                    setOynaOchiq(true)
-                  }}
-                  className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
-                >
-                  <Pencil className="size-4" aria-hidden />
-                  {t('bolim.tahrirlash')}
-                </button>
+                {!faqatKorish && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenyuOchiq(false)
+                      setOynaOchiq(true)
+                    }}
+                    className="flex w-full min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
+                  >
+                    <Pencil className="size-4" aria-hidden />
+                    {t('bolim.tahrirlash')}
+                  </button>
+                )}
                 {/* Loyihani alohida ulashish (oddiy bo'lim — papka bilan birga ulashiladi) */}
                 {loyihami && (
                   <button
@@ -1035,6 +1062,7 @@ function BolimBloki({
             </>
           )}
         </div>
+        )}
       </div>
 
       {/* Izoh — bo'lim/loyiha nima haqida (Todoist'dagidek sarlavha ostida) */}
@@ -1065,7 +1093,7 @@ function BolimBloki({
         <>
           <PapkaVazifaRoyxati konteyner={bolim.id} qator={qator} />
           {/* bolim.folder_id: ulashilgan loyiha egasining papkasida turadi */}
-          <InlineQoshish papkaId={bolim.folder_id} bolimId={bolim.id} />
+          {!faqatKorish && <InlineQoshish papkaId={bolim.folder_id} bolimId={bolim.id} />}
         </>
       )}
 

@@ -1,0 +1,72 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+import { useSupabase } from '@/lib/supabase/use-supabase'
+import { kalit } from './keys'
+
+/**
+ * Ta'riflar: "Oddiy kun" (bepul) va "Samarali kun" (obuna).
+ *
+ * Haqiqiy cheklovlar BAZADA (supabase/migrations/*_tariflar.sql) —
+ * bu yerdagilar faqat ekranda to'g'ri narsani ko'rsatish uchun.
+ * Narx o'zgarsa: bazadagi `tarif_oylik_narx_tiyin()` va shu yerdagi
+ * qiymat birga o'zgartiriladi.
+ */
+export const OYLIK_NARX = 4_900
+/** 12 oy — 10 oy narxida */
+export const YILLIK_NARX = OYLIK_NARX * 10
+export const BEPUL_PAPKA_SONI = 3
+/** Tanishuv mashq papkasi chegaraga sanalmaydi (`lib/tanishuv.ts`) */
+export const SANALMAYDIGAN_BELGI = 'goya'
+
+export type Imkoniyat = 'hisobot' | 'loyiha' | 'topshiriq' | 'papka'
+
+export type Tarif = {
+  samarali: boolean
+  /** Qachongacha (sinov yoki obuna) — null: hech qachon bo'lmagan */
+  tugash: string | null
+  /** Faqat ro'yxatdan o'tish sinovi tufayli */
+  sinov: boolean
+}
+
+type Natija = PromiseLike<{ data: unknown; error: { message: string } | null }>
+
+/**
+ * Joriy ta'rif. Yuklanayotganda `samarali: true` deb turadi — qulf
+ * ekrani bir lahzaga "miltillab" ketmasligi uchun (yozish baribir
+ * bazada tekshiriladi).
+ */
+export function useTarif() {
+  const supabase = useSupabase()
+  const sorov = useQuery({
+    queryKey: kalit.tarif,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<Tarif> => {
+      const { data, error } = await (
+        supabase as unknown as { rpc: (n: 'mening_tarifim') => Natija }
+      ).rpc('mening_tarifim')
+      if (error) throw new Error(error.message)
+      const q = (Array.isArray(data) ? data[0] : data) as Partial<Tarif> | undefined
+      return {
+        samarali: Boolean(q?.samarali),
+        tugash: q?.tugash ?? null,
+        sinov: Boolean(q?.sinov),
+      }
+    },
+  })
+  return {
+    ...sorov,
+    samarali: sorov.data?.samarali ?? true,
+    yuklandi: sorov.data !== undefined,
+  }
+}
+
+/** Bazadan kelgan xato ta'rif cheklovimi (`TARIF:papka` va h.k.) */
+export function tarifXatosi(xato: unknown): Imkoniyat | null {
+  const matn =
+    xato && typeof xato === 'object' && 'message' in xato
+      ? String((xato as { message: unknown }).message)
+      : String(xato ?? '')
+  const m = /TARIF:(hisobot|loyiha|topshiriq|papka)/.exec(matn)
+  return (m?.[1] as Imkoniyat | undefined) ?? null
+}

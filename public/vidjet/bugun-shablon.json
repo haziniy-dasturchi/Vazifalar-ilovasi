@@ -1,0 +1,53 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.6",
+  "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "items": [
+            { "type": "TextBlock", "text": "${sarlavha}", "weight": "Bolder", "size": "Medium", "color": "Good" },
+            { "type": "TextBlock", "text": "${sana}", "isSubtle": true, "size": "Small", "spacing": "None" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "ColumnSet",
+          "$data": "${vazifalar}",
+          "spacing": "Small",
+          "columns": [
+            { "type": "Column", "width": "auto", "items": [{ "type": "TextBlock", "text": "○", "isSubtle": true }] },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                { "type": "TextBlock", "text": "${nom}", "wrap": false, "maxLines": 1, "color": "${if(kechikkan, 'Attention', 'Default')}" }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "$when": "${vaqt != ''}",
+              "items": [{ "type": "TextBlock", "text": "${vaqt}", "isSubtle": true, "size": "Small" }]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "TextBlock", "text": "${bosh}", "$when": "${bosh != ''}", "isSubtle": true, "horizontalAlignment": "Center", "wrap": true, "spacing": "Large" },
+    { "type": "TextBlock", "text": "${yana}", "$when": "${yana != ''}", "color": "Good", "size": "Small", "weight": "Bolder" }
+  ],
+  "actions": [
+    { "type": "Action.Execute", "title": "Ochish", "verb": "ochish" },
+    { "type": "Action.Execute", "title": "+ Yangi", "verb": "yangi" }
+  ]
+}

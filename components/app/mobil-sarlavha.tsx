@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Archive, Heart, LogOut, Settings } from 'lucide-react'
+import { Archive, Crown, Heart, LogOut, Settings } from 'lucide-react'
 import { useFoydalanuvchi } from './foydalanuvchi'
 import { useChiqish } from './use-chiqish'
 import { useT } from './til-provayder'
@@ -118,6 +118,14 @@ export function MobilSarlavha() {
               >
                 <Archive className="size-4" aria-hidden />
                 {t('nav.arxiv')}
+              </Link>
+              <Link
+                href="/obuna"
+                onClick={() => setOchiq(false)}
+                className="flex min-h-touch items-center gap-3 px-4 text-sm text-text-strong transition hover:bg-surface-muted"
+              >
+                <Crown className="size-4 text-amber-500" aria-hidden />
+                {t('tarif.nav')}
               </Link>
               <Link
                 href="/qollab-quvvatlash"

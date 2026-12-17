@@ -6,7 +6,10 @@ import { useRouter } from 'next/navigation'
 import { Check, ImagePlus, Link2, Plus, Upload } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { useToast } from '@/components/ui/toast'
-import { usePapkaYangilash, usePapkaYaratish } from '@/lib/queries/papkalar'
+import { usePapkalar, usePapkaYangilash, usePapkaYaratish } from '@/lib/queries/papkalar'
+import { BEPUL_PAPKA_SONI, SANALMAYDIGAN_BELGI, tarifXatosi, useTarif } from '@/lib/queries/tarif'
+import { TarifOynasi } from '@/components/tarif/tarif-qulfi'
+import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
 import {
   IKONKA_RUYXATI,
   PAPKA_IKONKALARI,
@@ -33,6 +36,26 @@ export function PapkaOynasi({
   const { korsat } = useToast()
   const yaratish = usePapkaYaratish()
   const yangilash = usePapkaYangilash()
+
+  /*
+    Oddiy kunda papkalar soni cheklangan (bazada ham shu qoida:
+    Kiruvchi, Loyihalar, arxivdagilar va tanishuv papkasi sanalmaydi).
+    Chegaraga yetgan bo'lsa forma o'rniga ta'rif oynasi ochiladi —
+    nomni yozib bo'lib, keyin rad javobi olish yoqimsiz.
+  */
+  const { samarali } = useTarif()
+  const { id: men } = useFoydalanuvchi()
+  const { data: barchaPapkalar } = usePapkalar()
+  const [tarifOchiq, setTarifOchiq] = useState(false)
+  const ozPapkalarim = (barchaPapkalar ?? []).filter(
+    (p) =>
+      p.user_id === men &&
+      !p.is_inbox &&
+      !p.is_projects &&
+      !p.is_archived &&
+      p.icon !== SANALMAYDIGAN_BELGI
+  ).length
+  const chegarada = !samarali && ozPapkalarim >= BEPUL_PAPKA_SONI
 
   const [nom, setNom] = useState(papka?.name ?? '')
   const [rang, setRang] = useState(papka?.color ?? PAPKA_RANGLARI[2].hex)
@@ -94,8 +117,9 @@ export function PapkaOynasi({
         korsat({ matn: t('papka.yaratildi'), tone: 'muvaffaqiyat' })
         yop()
         router.push(papkaYoli(yangi.id))
-      } catch {
-        korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
+      } catch (e) {
+        if (tarifXatosi(e) === 'papka') setTarifOchiq(true)
+        else korsat({ matn: t('umumiy.saqlanmadi'), tone: 'xato' })
       }
       return
     }
@@ -106,6 +130,10 @@ export function PapkaOynasi({
   }
 
   const Oldindan = papkaIkonkasi(ikonka)
+
+  if (!papka && (chegarada || tarifOchiq)) {
+    return <TarifOynasi imkoniyat="papka" yop={yop} />
+  }
 
   return (
     <Oyna sarlavha={tahrir ? t('papka.tahrirSarlavha') : t('papka.yangi')} yop={yop}>

@@ -391,6 +391,7 @@ export type Database = {
           notified_at: string | null
           parent_id: string | null
           kun_tartibi: number | null
+          masul_id: string | null
           prev_due_date: string | null
           priority: number
           progress: number
@@ -419,6 +420,7 @@ export type Database = {
           notified_at?: string | null
           parent_id?: string | null
           kun_tartibi?: number | null
+          masul_id?: string | null
           prev_due_date?: string | null
           priority?: number
           progress?: number
@@ -447,6 +449,7 @@ export type Database = {
           notified_at?: string | null
           parent_id?: string | null
           kun_tartibi?: number | null
+          masul_id?: string | null
           prev_due_date?: string | null
           priority?: number
           progress?: number

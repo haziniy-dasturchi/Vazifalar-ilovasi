@@ -15,6 +15,9 @@ import type { Section, Task } from '@/types/vazifalar'
  * Generatsiya qilingan tiplarda hali yo'q, shuning uchun bitta tipsiz
  * kirish nuqtasi ishlatiladi.
  */
+/** koruvchi — faqat ko'radi; tahrirlovchi — ko'radi, qo'shadi, o'zgartiradi, bajaradi */
+export type UlashishRoli = 'koruvchi' | 'tahrirlovchi'
+
 export type Ulashish = {
   id: string
   folder_id: string
@@ -28,6 +31,7 @@ export type Ulashish = {
   email: string
   ismi: string | null
   avatar_url: string | null
+  rol: UlashishRoli
   created_at: string
 }
 
@@ -61,6 +65,42 @@ export function ulashishIshtirokchilari(
   return (royxat ?? []).filter(
     (u) => u.folder_id === folderId && u.section_id === sectionId
   )
+}
+
+/**
+ * Menga ulashilgan papka/loyihada MENING rolim. Egasi bo'lsam yoki
+ * ulashilmagan bo'lsa — null (cheklov yo'q).
+ */
+export function useMeningRolim(
+  folderId: string | undefined,
+  sectionId: string | null = null
+): UlashishRoli | null {
+  const { data } = useUlashishlar()
+  const { id: men } = useFoydalanuvchi()
+  if (!folderId) return null
+  const qator = (data ?? []).find(
+    (u) =>
+      u.azo_id === men &&
+      u.egasi_id !== men &&
+      u.folder_id === folderId &&
+      (sectionId === null ? u.section_id === null : u.section_id === sectionId)
+  )
+  return qator?.rol ?? null
+}
+
+/** Avval taklif qilingan va hamkor emaillari — email maydonidagi tavsiyalar */
+export function useUlashishTavsiyalari(yoqilgan = true) {
+  const supabase = useSupabase()
+  return useQuery({
+    queryKey: kalit.ulashishTavsiyalari,
+    enabled: yoqilgan,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<{ email: string; ismi: string | null }[]> => {
+      const { data, error } = await rpc(supabase)('ulashish_tavsiyalari')
+      if (error) throw new Error(error.message)
+      return (data ?? []) as { email: string; ismi: string | null }[]
+    },
+  })
 }
 
 /**
@@ -154,16 +194,52 @@ export function useUlashishQoshish() {
   const supabase = useSupabase()
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (a: { folderId: string; sectionId: string | null; email: string }) => {
+    mutationFn: async (a: {
+      folderId: string
+      sectionId: string | null
+      email: string
+      rol: UlashishRoli
+    }) => {
       const { data, error } = await rpc(supabase)('ulashish_qosh', {
         p_folder: a.folderId,
         p_section: a.sectionId,
         p_email: a.email.trim(),
+        p_rol: a.rol,
       })
       if (error) throw new Error(error.message)
       return data as string
     },
-    onSettled: () => hammasiniYangila(qc),
+    onSettled: () => {
+      hammasiniYangila(qc)
+      qc.invalidateQueries({ queryKey: kalit.ulashishTavsiyalari })
+    },
+  })
+}
+
+/** Egasi ishtirokchi rolini o'zgartiradi (Ko'ruvchi ⇄ Tahrirlovchi) */
+export function useUlashishRoli() {
+  const supabase = useSupabase()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (a: { id: string; rol: UlashishRoli }) => {
+      const { error } = await rpc(supabase)('ulashish_rolini_ozgartir', {
+        p_id: a.id,
+        p_rol: a.rol,
+      })
+      if (error) throw new Error(error.message)
+    },
+    onMutate: async ({ id, rol }) => {
+      await qc.cancelQueries({ queryKey: kalit.ulashishlar })
+      const oldingi = qc.getQueryData<Ulashish[]>(kalit.ulashishlar)
+      qc.setQueryData<Ulashish[]>(kalit.ulashishlar, (e) =>
+        e?.map((u) => (u.id === id ? { ...u, rol } : u))
+      )
+      return { oldingi }
+    },
+    onError: (_x, _a, ctx) => {
+      if (ctx?.oldingi) qc.setQueryData(kalit.ulashishlar, ctx.oldingi)
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: kalit.ulashishlar }),
   })
 }
 
@@ -188,4 +264,63 @@ export function useUlashishOlibTashlash() {
     },
     onSettled: () => hammasiniYangila(qc),
   })
+}
+
+// =============================================================
+// Mas'ul (vazifa kimga biriktirilgan)
+// =============================================================
+
+export type Hamkor = { id: string; nom: string; email: string | null }
+
+/**
+ * Men bilan papka/loyiha bo'lishgan barcha odamlar (o'zim ham) — ID
+ * bo'yicha. Vazifa qatorida mas'ul ismini ko'rsatish uchun.
+ */
+export function useHamkorlar(): Map<string, Hamkor> {
+  const { data } = useUlashishlar()
+  const { id: men, ism, email } = useFoydalanuvchi()
+  return useMemo(() => {
+    const x = new Map<string, Hamkor>()
+    for (const u of data ?? []) {
+      if (!x.has(u.egasi_id)) {
+        x.set(u.egasi_id, {
+          id: u.egasi_id,
+          nom: u.egasi_ismi || u.egasi_email || '—',
+          email: u.egasi_email,
+        })
+      }
+      if (u.azo_id && !x.has(u.azo_id)) {
+        x.set(u.azo_id, { id: u.azo_id, nom: u.ismi || u.email, email: u.email })
+      }
+    }
+    // O'zim — doim profilimdagi ism bilan
+    if (x.size > 0) x.set(men, { id: men, nom: ism || email, email })
+    return x
+  }, [data, men, ism, email])
+}
+
+/**
+ * Shu papka/loyihadagi vazifaga kim mas'ul bo'la oladi: egasi va
+ * TAHRIRLOVCHI a'zolar (bazadagi `masul_bola_oladimi` bilan bir xil
+ * qoida). Papka ulashilmagan bo'lsa — bo'sh ro'yxat (tanlagich
+ * ko'rinmaydi).
+ */
+export function useMasulNomzodlari(folderId: string, sectionId: string | null): Hamkor[] {
+  const { data } = useUlashishlar()
+  const hamkorlar = useHamkorlar()
+  return useMemo(() => {
+    const qatorlar = (data ?? []).filter(
+      (u) =>
+        (u.folder_id === folderId && u.section_id === null) ||
+        (sectionId !== null && u.section_id === sectionId)
+    )
+    if (qatorlar.length === 0) return []
+    const idlar = new Set<string>([qatorlar[0].egasi_id])
+    for (const u of qatorlar) {
+      if (u.azo_id && u.rol === 'tahrirlovchi') idlar.add(u.azo_id)
+    }
+    return [...idlar]
+      .map((id) => hamkorlar.get(id))
+      .filter((h): h is Hamkor => Boolean(h))
+  }, [data, folderId, sectionId, hamkorlar])
 }

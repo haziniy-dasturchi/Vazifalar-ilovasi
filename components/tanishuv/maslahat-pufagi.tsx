@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Lightbulb, X } from 'lucide-react'
-import { useT } from '@/components/app/til-provayder'
+import { useT, useTil } from '@/components/app/til-provayder'
+import { OvozTugmasi } from '@/components/tanishuv/ovoz-tugmasi'
+import { useOvoz } from '@/lib/ovoz'
 import { MASLAHATLAR, maslahatKaliti, type TanishuvHolati } from '@/lib/tanishuv'
 
 /**
@@ -48,6 +50,14 @@ export function MaslahatPufagi({
     }
   }, [ochiq, korilgan, saqla])
 
+  // Bo'limning ovozli tushuntirishi: 'tanishuv.maslahat.bugun.s' → 'maslahat-bugun'
+  const { til } = useTil()
+  const ovozKaliti =
+    ochiq && ochiq === kalit
+      ? `maslahat-${MASLAHATLAR[ochiq].sarlavha.split('.')[2]}`
+      : null
+  useOvoz(ovozKaliti, til)
+
   if (!ochiq || ochiq !== kalit) return null
   const m = MASLAHATLAR[ochiq]
 
@@ -72,6 +82,7 @@ export function MaslahatPufagi({
             {t('tanishuv.tushunarli')}
           </button>
         </span>
+        <OvozTugmasi kalit={ovozKaliti} och className="-mt-1" />
         <button
           type="button"
           onClick={() => setOchiq(null)}

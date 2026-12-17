@@ -14,7 +14,9 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { useT } from '@/components/app/til-provayder'
+import { useT, useTil } from '@/components/app/til-provayder'
+import { OvozTugmasi } from '@/components/tanishuv/ovoz-tugmasi'
+import { useOvoz } from '@/lib/ovoz'
 import { useOrqagaYopish } from '@/lib/orqaga'
 import type { MatnKaliti } from '@/lib/i18n'
 import { MANBALAR, type Maqsad, type Manba } from '@/lib/tanishuv'
@@ -93,6 +95,12 @@ export function KutibOlish({
 
   const ekran = EKRANLAR[qadam]
 
+  // Har ekranning o'zbekcha ovozli tushuntirishi (lib/ovoz.ts)
+  const { til } = useTil()
+  const ovozKaliti =
+    qadam < MAQSAD_QADAMI ? `ekran${qadam + 1}` : qadam === MAQSAD_QADAMI ? 'maqsad' : 'manba'
+  useOvoz(ovozKaliti, til)
+
   const tugmaFaol =
     qadam === MAQSAD_QADAMI ? maqsadlar.length > 0 : qadam === MANBA_QADAMI ? manba !== null : true
   const tugmaMatni: MatnKaliti =
@@ -111,6 +119,7 @@ export function KutibOlish({
     >
       <div className="flex items-center justify-between px-5 pt-4">
         <Nuqtalar soni={jami} joriy={qadam} />
+        <OvozTugmasi kalit={ovozKaliti} className="ml-auto" />
         {qadam < MAQSAD_QADAMI && (
           <button
             type="button"

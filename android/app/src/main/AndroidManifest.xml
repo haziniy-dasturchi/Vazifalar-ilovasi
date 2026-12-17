@@ -36,6 +36,19 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="@string/bildirishnoma_kanali" />
 
+        <!-- Bosh ekran vidjeti: "Bugungi ishlar" (vidjet/BugunVidjeti.java) -->
+        <receiver
+            android:name=".vidjet.BugunVidjeti"
+            android:exported="false"
+            android:label="@string/vidjet_nomi">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vidjet_bugun_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

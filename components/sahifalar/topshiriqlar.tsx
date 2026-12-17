@@ -1,5 +1,7 @@
 'use client'
 
+import { useTarif } from '@/lib/queries/tarif'
+import { TarifOynasi } from '@/components/tarif/tarif-qulfi'
 import { useEffect, useMemo, useState } from 'react'
 import { BarChart3, Inbox, LayoutGrid, Send, UserPlus, WifiOff, X } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
@@ -61,6 +63,7 @@ export function TopshiriqlarKorinishi() {
   const [shaxs, setShaxs] = useState<string | null>(null)
   const [korinish, setKorinish] = useState<'kartalar' | 'xodimlar'>('kartalar')
   const [yangiOchiq, setYangiOchiq] = useState(false)
+  const { samarali } = useTarif()
   const [tahrir, setTahrir] = useState<Topshiriq | null>(null)
   const [taklifOchiq, setTaklifOchiq] = useState(false)
 
@@ -357,7 +360,13 @@ export function TopshiriqlarKorinishi() {
       <Bloklanganlar />
       <TaklifQabulQiluvchi />
 
-      {yangiOchiq && <TopshiriqFormasi yop={() => setYangiOchiq(false)} />}
+      {/* Topshiriq YUBORISH — Samarali kunda; kelganlarini bajarish bepul */}
+      {yangiOchiq &&
+        (samarali ? (
+          <TopshiriqFormasi yop={() => setYangiOchiq(false)} />
+        ) : (
+          <TarifOynasi imkoniyat="topshiriq" yop={() => setYangiOchiq(false)} />
+        ))}
       {tahrir && <TopshiriqFormasi tahrir={tahrir} yop={() => setTahrir(null)} />}
       {taklifOchiq && <UlashishOynasi yop={() => setTaklifOchiq(false)} />}
     </Sahifa>

@@ -9,6 +9,7 @@ import {
   Repeat2,
 } from 'lucide-react'
 import { useVazifaHolati } from '@/lib/queries/vazifalar'
+import { useHamkorlar } from '@/lib/queries/ulashish'
 import { HavolaliMatn } from '@/components/ui/havolali-matn'
 import { useToast } from '@/components/ui/toast'
 import { VazifaOynasi } from '@/components/vazifa/vazifa-oynasi'
@@ -86,8 +87,11 @@ export function VazifaQatori({
   // Eski yozuvlarda `rrule` hali bo'sh bo'lishi mumkin
   const takrorQoidasi = vazifa.rrule ?? eskidanRrule(vazifa.recurrence)
   // Ixcham qatorda bo'sh meta-qator joy olmasin
+  // Ulashilgan papkada — kimga biriktirilgani
+  const hamkorlar = useHamkorlar()
+  const masul = vazifa.masul_id ? hamkorlar.get(vazifa.masul_id) : undefined
   const metaBor = Boolean(
-    vazifa.due_date || takrorQoidasi || papkaNomi || subtasklar.length > 0
+    vazifa.due_date || takrorQoidasi || papkaNomi || masul || subtasklar.length > 0
   )
 
   async function harakat(
@@ -245,6 +249,21 @@ export function VazifaQatori({
                 title={takrorMatni(takrorQoidasi, t)}
               >
                 <Repeat2 className="size-3.5" aria-hidden />
+              </span>
+            )}
+
+            {masul && (
+              <span
+                className="flex max-w-[9rem] shrink-0 items-center gap-1 text-text-muted"
+                title={`${t('vazifa.masul')}: ${masul.email ?? masul.nom}`}
+              >
+                <span
+                  className="flex size-4 shrink-0 items-center justify-center rounded-full bg-brand-primary/15 text-[9px] font-bold text-brand-primary uppercase"
+                  aria-hidden
+                >
+                  {masul.nom.slice(0, 1)}
+                </span>
+                <span className="truncate">{masul.nom}</span>
               </span>
             )}
 

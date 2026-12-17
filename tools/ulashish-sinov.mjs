@@ -141,5 +141,63 @@ tekshir('B qo‘shgan vazifa papkada qoladi', (await son(A, `select 1 from publi
 await sifatida(A, `select public.ulashish_olib_tashla('${cid}')`)
 tekshir('Egasi a‘zoni chiqaradi', (await son(D, `select 1 from public.folders where id = '${papka}'`)) === 0)
 
+// ---------------- Rollar: Ko'ruvchi / Tahrirlovchi ----------------
+await sifatida(A, `select public.ulashish_qosh('${papka}', null, 'c@test.invalid', 'koruvchi')`)
+const cRow = await bir(A, `select id, rol from public.ulashishlar_royxati() where email = 'c@test.invalid'`)
+tekshir('C ko‘ruvchi sifatida qo‘shildi', cRow.rol === 'koruvchi')
+tekshir('Ko‘ruvchi papka va vazifalarni ko‘radi',
+  (await son(C, `select 1 from public.folders where id = '${papka}'`)) === 1 &&
+  (await son(C, `select 1 from public.tasks where folder_id = '${papka}'`)) >= 1)
+tekshir('Ko‘ruvchi vazifa qo‘sha olmaydi', await radmi(C, `insert into public.tasks (user_id, folder_id, title) values ('${C}', '${papka}', 'x') returning id`))
+tekshir('Ko‘ruvchi vazifani o‘zgartira olmaydi', await radmi(C, `update public.tasks set title = 'buzildi' where folder_id = '${papka}' returning id`))
+tekshir('Ko‘ruvchi vazifani o‘chira olmaydi', await radmi(C, `delete from public.tasks where folder_id = '${papka}' returning id`))
+tekshir('Ko‘ruvchi bo‘lim qo‘sha olmaydi', await radmi(C, `insert into public.sections (user_id, folder_id, name) values ('${C}', '${papka}', 'x') returning id`))
+tekshir('Ko‘ruvchi papkani qayta nomlay olmaydi', await radmi(C, `update public.folders set name = 'x' where id = '${papka}' returning id`))
+tekshir('Ko‘ruvchi boshqalarni taklif qila olmaydi', await radmi(C, `select public.ulashish_qosh('${papka}', null, 'e@test.invalid')`))
+const birVazifa = (await bir(A, `select id from public.tasks where folder_id = '${papka}' and status <> 'done' limit 1`)).id
+tekshir('Ko‘ruvchi complete_task bilan bajara olmaydi', await radmi(C, `select public.complete_task('${birVazifa}')`) &&
+  (await bir(A, `select status from public.tasks where id = '${birVazifa}'`)).status !== 'done')
+tekshir('Ko‘ruvchi rolni o‘zgartira olmaydi', await radmi(C, `select public.ulashish_rolini_ozgartir('${cRow.id}', 'tahrirlovchi')`) &&
+  (await bir(A, `select rol from public.ulashishlar_royxati() where id = '${cRow.id}'`)).rol === 'koruvchi')
+tekshir('Noto‘g‘ri rol rad etiladi', await radmi(A, `select public.ulashish_rolini_ozgartir('${cRow.id}', 'admin')`))
+await sifatida(A, `select public.ulashish_rolini_ozgartir('${cRow.id}', 'tahrirlovchi')`)
+const cv = await bir(C, `insert into public.tasks (user_id, folder_id, title) values ('${C}', '${papka}', 'C endi qo''shdi') returning user_id`)
+tekshir('Tahrirlovchiga o‘tgach C vazifa qo‘sha oladi', cv.user_id === A)
+
+// ---------------- Email tavsiyalari ----------------
+const tavsiya = (await sifatida(A, `select email from public.ulashish_tavsiyalari()`)).rows.map((r) => r.email)
+tekshir('A tavsiyalarida avval taklif qilinganlar bor (olib tashlangani ham)',
+  tavsiya.includes('b@test.invalid') && tavsiya.includes('d@test.invalid') && tavsiya.includes('c@test.invalid'))
+tekshir('A tavsiyalarida o‘z emaili yo‘q', !tavsiya.includes('a@test.invalid'))
+const cTavsiya = (await sifatida(C, `select email from public.ulashish_tavsiyalari()`)).rows.map((r) => r.email)
+tekshir('C tavsiyalarida unga ulashgan egasi bor', cTavsiya.includes('a@test.invalid'))
+tekshir('Begona tavsiyalarni ko‘rmaydi', (await son(B, `select * from public.ulashish_tavsiyalari() where email = 'd@test.invalid'`)) === 0)
+
+// ---------------- Mas'ul ----------------
+// Hozir: A — egasi, C — tahrirlovchi a'zo, B — begona (chiqib ketgan)
+const mv = (await bir(A, `insert into public.tasks (user_id, folder_id, title) values ('${A}', '${papka}', 'Mas''ulli') returning id`)).id
+tekshir('Egasi tahrirlovchini mas‘ul qiladi',
+  (await son(A, `update public.tasks set masul_id = '${C}' where id = '${mv}' returning id`)) === 1)
+tekshir('Tahrirlovchi o‘zini mas‘ul qila oladi',
+  (await son(C, `update public.tasks set masul_id = '${C}' where id = '${mv}' returning id`)) === 1)
+tekshir('Begonani mas‘ul qilib bo‘lmaydi', await radmi(A, `update public.tasks set masul_id = '${B}' where id = '${mv}' returning id`))
+tekshir('Egasini mas‘ul qilsa bo‘ladi',
+  (await son(C, `update public.tasks set masul_id = '${A}' where id = '${mv}' returning id`)) === 1)
+await sifatida(A, `update public.tasks set masul_id = '${C}' where id = '${mv}'`)
+await sifatida(A, `select public.ulashish_rolini_ozgartir('${cRow.id}', 'koruvchi')`)
+tekshir('Ko‘ruvchiga tushirilgach mas‘ullik tozalanadi',
+  (await bir(A, `select masul_id from public.tasks where id = '${mv}'`)).masul_id === null)
+tekshir('Ko‘ruvchini mas‘ul qilib bo‘lmaydi', await radmi(A, `update public.tasks set masul_id = '${C}' where id = '${mv}' returning id`))
+await sifatida(A, `select public.ulashish_rolini_ozgartir('${cRow.id}', 'tahrirlovchi')`)
+await sifatida(A, `update public.tasks set masul_id = '${C}' where id = '${mv}'`)
+const boshqaPapka = (await bir(A, `insert into public.folders (user_id, name) values ('${A}', 'Shaxsiy') returning id`)).id
+await sifatida(A, `update public.tasks set folder_id = '${boshqaPapka}', section_id = null where id = '${mv}'`)
+tekshir('Ulashilmagan papkaga ko‘chsa mas‘ul tozalanadi',
+  (await bir(A, `select masul_id from public.tasks where id = '${mv}'`)).masul_id === null)
+await sifatida(A, `update public.tasks set folder_id = '${papka}', masul_id = '${C}' where id = '${mv}'`)
+await sifatida(A, `select public.ulashish_olib_tashla('${cRow.id}')`)
+tekshir('A‘zo chiqarilgach mas‘ullik tozalanadi',
+  (await bir(A, `select masul_id from public.tasks where id = '${mv}'`)).masul_id === null)
+
 console.log(xato === 0 ? '\nHammasi o‘tdi' : `\n${xato} ta xato`)
 process.exit(xato === 0 ? 0 : 1)

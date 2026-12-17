@@ -1,5 +1,7 @@
 'use client'
 
+import { useTarif } from '@/lib/queries/tarif'
+import { TarifQulfiKartasi } from '@/components/tarif/tarif-qulfi'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { addDays, endOfMonth, endOfWeek, startOfMonth, startOfWeek } from 'date-fns'
@@ -103,7 +105,21 @@ function holatRangi(foiz: number): string {
   return '#dc2626'
 }
 
+/** Hisobot — Samarali kunda. Oddiy kunda o'rnida ta'rif kartasi. */
 export function HisobotKorinishi() {
+  const t = useT()
+  const { samarali } = useTarif()
+  if (!samarali) {
+    return (
+      <Sahifa sarlavha={t('sahifa.hisobot.sarlavha')} tavsif={t('hisobot.tavsif')}>
+        <TarifQulfiKartasi imkoniyat="hisobot" />
+      </Sahifa>
+    )
+  }
+  return <HisobotMazmuni />
+}
+
+function HisobotMazmuni() {
   const t = useT()
   const [boshlanish, setBoshlanish] = useState(BOSHLANGICH_ORALIQ.boshlanish)
   const [tugash, setTugash] = useState(BOSHLANGICH_ORALIQ.tugash)

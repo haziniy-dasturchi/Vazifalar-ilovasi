@@ -29,6 +29,16 @@ const USTUNLAR = '*'
 
 type Mijoz = SupabaseClient<Database>
 
+/**
+ * "Meniki" filtri — Bugun/Kelgusi/Jarayonda/Kechki reja uchun.
+ *
+ * Ulashilgan papkada vazifa boshqa odamga biriktirilgan bo'lsa
+ * (`masul_id`), u faqat o'sha odamning shaxsiy ro'yxatlarida chiqadi.
+ * Biriktirilmagan (null) vazifa hammada ko'rinadi. Papka sahifasi bu
+ * filtrsiz — u yerda jamoa barcha ishni ko'radi.
+ */
+export const menikiFiltri = (men: string) => `masul_id.is.null,masul_id.eq.${men}`
+
 // =============================================================
 // So'rov funksiyalari — useQuery va oldindan yuklash (prefetch)
 // ikkalasida bir xil mantiq ishlatilishi uchun alohida ajratilgan
@@ -63,6 +73,7 @@ async function papkaVazifalariSorovi(
  */
 async function takrorBugunBajarilganlarSorovi(
   supabase: Mijoz,
+  men: string,
   kunBoshi: Date
 ): Promise<Task[]> {
   const { data: hodisalar, error: hodisaXatosi } = await supabase
@@ -81,6 +92,7 @@ async function takrorBugunBajarilganlarSorovi(
     .from('tasks')
     .select(USTUNLAR)
     .is('deleted_at', null)
+    .or(menikiFiltri(men))
     .neq('status', 'done')
     .not('rrule', 'is', null)
     .in('id', idlar)
@@ -89,7 +101,7 @@ async function takrorBugunBajarilganlarSorovi(
   return (data ?? []) as Task[]
 }
 
-async function bugungiSorovi(supabase: Mijoz): Promise<Task[]> {
+async function bugungiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
   const bugun = bugunISO()
   const kunBoshi = new Date()
   kunBoshi.setHours(0, 0, 0, 0)
@@ -99,6 +111,7 @@ async function bugungiSorovi(supabase: Mijoz): Promise<Task[]> {
       .from('tasks')
       .select(USTUNLAR)
       .is('deleted_at', null)
+    .or(menikiFiltri(men))
       .neq('status', 'done')
       .lte('due_date', bugun)
       .order('due_date', { ascending: true })
@@ -108,10 +121,11 @@ async function bugungiSorovi(supabase: Mijoz): Promise<Task[]> {
       .from('tasks')
       .select(USTUNLAR)
       .is('deleted_at', null)
+    .or(menikiFiltri(men))
       .eq('status', 'done')
       .gte('completed_at', kunBoshi.toISOString())
       .order('completed_at', { ascending: false }),
-    takrorBugunBajarilganlarSorovi(supabase, kunBoshi),
+    takrorBugunBajarilganlarSorovi(supabase, men, kunBoshi),
   ])
 
   if (ochiq.error) throw ochiq.error
@@ -124,11 +138,12 @@ async function bugungiSorovi(supabase: Mijoz): Promise<Task[]> {
   ] as Task[]
 }
 
-async function jarayondagiSorovi(supabase: Mijoz): Promise<Task[]> {
+async function jarayondagiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
   const { data, error } = await supabase
     .from('tasks')
     .select(USTUNLAR)
     .is('deleted_at', null)
+    .or(menikiFiltri(men))
     .eq('status', 'in_progress')
     .order('started_at', { ascending: true })
 
@@ -136,7 +151,7 @@ async function jarayondagiSorovi(supabase: Mijoz): Promise<Task[]> {
   return (data ?? []) as Task[]
 }
 
-async function kelgusiSorovi(supabase: Mijoz, kunSoni: number): Promise<Task[]> {
+async function kelgusiSorovi(supabase: Mijoz, men: string, kunSoni: number): Promise<Task[]> {
   // Mahalliy sana ishlatiladi: toISOString() UTC beradi va
   // Toshkent vaqti bilan kechasi bir kun farq qilib ketadi.
   const oxiri = new Date()
@@ -146,6 +161,7 @@ async function kelgusiSorovi(supabase: Mijoz, kunSoni: number): Promise<Task[]> 
     .from('tasks')
     .select(USTUNLAR)
     .is('deleted_at', null)
+    .or(menikiFiltri(men))
     .neq('status', 'done')
     .gt('due_date', bugunISO())
     .lte('due_date', isoGa(oxiri))
@@ -179,7 +195,7 @@ async function subtasklarSorovi(supabase: Mijoz): Promise<Task[]> {
   return (data ?? []) as Task[]
 }
 
-async function ertangiSorovi(supabase: Mijoz): Promise<Task[]> {
+async function ertangiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
   const ertaga = new Date()
   ertaga.setDate(ertaga.getDate() + 1)
 
@@ -187,6 +203,7 @@ async function ertangiSorovi(supabase: Mijoz): Promise<Task[]> {
     .from('tasks')
     .select(USTUNLAR)
     .is('deleted_at', null)
+    .or(menikiFiltri(men))
     .eq('due_date', isoGa(ertaga))
     .neq('status', 'done')
     .order('due_time', { ascending: true, nullsFirst: false })
@@ -218,30 +235,33 @@ export function usePapkaVazifalari(papkaId: string | undefined) {
  */
 export function useBugungiVazifalar() {
   const supabase = useSupabase()
+  const { id: men } = useFoydalanuvchi()
 
   return useQuery({
     queryKey: kalit.bugungi(),
-    queryFn: () => bugungiSorovi(supabase),
+    queryFn: () => bugungiSorovi(supabase, men),
   })
 }
 
 /** Jarayondagi vazifalar — cheklov yo'q, bir nechtasi bo'lishi mumkin */
 export function useJarayondagiVazifalar() {
   const supabase = useSupabase()
+  const { id: men } = useFoydalanuvchi()
 
   return useQuery({
     queryKey: kalit.jarayondagi(),
-    queryFn: () => jarayondagiSorovi(supabase),
+    queryFn: () => jarayondagiSorovi(supabase, men),
   })
 }
 
 /** Kelgusi: bugundan keyingi muddatli ochiq vazifalar */
 export function useKelgusiVazifalar(kunSoni = 30) {
   const supabase = useSupabase()
+  const { id: men } = useFoydalanuvchi()
 
   return useQuery({
     queryKey: kalit.kelgusi(),
-    queryFn: () => kelgusiSorovi(supabase, kunSoni),
+    queryFn: () => kelgusiSorovi(supabase, men, kunSoni),
   })
 }
 
@@ -258,10 +278,11 @@ export function useBarchaSubtasklar() {
 /** Kechki reja: ertangi kunga rejalashtirilgan, hali bajarilmagan vazifalar */
 export function useErtangiVazifalar() {
   const supabase = useSupabase()
+  const { id: men } = useFoydalanuvchi()
 
   return useQuery({
     queryKey: kalit.ertangi(),
-    queryFn: () => ertangiSorovi(supabase),
+    queryFn: () => ertangiSorovi(supabase, men),
   })
 }
 
@@ -272,20 +293,25 @@ export function useErtangiVazifalar() {
  *
  * Joriy sahifaning so'rovi ustunlik olishi uchun ozgina kechiktirilgan.
  */
-export function useAsosiyRoyxatlarniOldindanYuklash() {
+/**
+ * `men` parametr orqali: hook `Shell`da, `FoydalanuvchiProvider` dan
+ * TASHQARIDA chaqiriladi — `useFoydalanuvchi()` bu yerda ishlamaydi.
+ */
+export function useAsosiyRoyxatlarniOldindanYuklash(men: string | undefined) {
   const supabase = useSupabase()
   const qc = useQueryClient()
 
   useEffect(() => {
+    if (!men) return
     const vaqt = setTimeout(() => {
-      qc.prefetchQuery({ queryKey: kalit.bugungi(), queryFn: () => bugungiSorovi(supabase) })
-      qc.prefetchQuery({ queryKey: kalit.jarayondagi(), queryFn: () => jarayondagiSorovi(supabase) })
-      qc.prefetchQuery({ queryKey: kalit.kelgusi(), queryFn: () => kelgusiSorovi(supabase, 30) })
+      qc.prefetchQuery({ queryKey: kalit.bugungi(), queryFn: () => bugungiSorovi(supabase, men) })
+      qc.prefetchQuery({ queryKey: kalit.jarayondagi(), queryFn: () => jarayondagiSorovi(supabase, men) })
+      qc.prefetchQuery({ queryKey: kalit.kelgusi(), queryFn: () => kelgusiSorovi(supabase, men, 30) })
       qc.prefetchQuery({ queryKey: kalit.subtasklar(), queryFn: () => subtasklarSorovi(supabase) })
     }, 150)
 
     return () => clearTimeout(vaqt)
-  }, [supabase, qc])
+  }, [supabase, qc, men])
 }
 
 /** Papka sahifasiga o'tishdan oldin (havola bosilganda) vazifalarini yuklab qo'yish */
@@ -506,6 +532,7 @@ export function useVazifaYaratish() {
         folder_id: yangi.folder_id,
         section_id: yangi.section_id ?? null,
         parent_id: yangi.parent_id ?? null,
+        masul_id: yangi.masul_id ?? null,
         title: yangi.title.trim(),
         description: yangi.description ?? null,
         status: holat,

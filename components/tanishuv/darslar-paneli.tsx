@@ -1,6 +1,9 @@
 'use client'
 
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { useTil } from '@/components/app/til-provayder'
+import { OvozTugmasi } from '@/components/tanishuv/ovoz-tugmasi'
+import { useOvoz } from '@/lib/ovoz'
 import { useRouter } from 'next/navigation'
 import {
   CalendarDays,
@@ -111,6 +114,11 @@ export function DarslarPaneli({
   const bajarilgan = holat.bajarilgan ?? []
   const soni = DARSLAR.filter((d) => bajarilgan.includes(d)).length
   const keyingi = DARSLAR.find((d) => !bajarilgan.includes(d))
+
+  // Panel ochilganda navbatdagi darsning ovozli tushuntirishi
+  const { til } = useTil()
+  const darsOvozi = ochiq && keyingi ? `dars-${keyingi}` : null
+  useOvoz(darsOvozi, til)
   const maqsad = holat.maqsad ?? 'uy'
 
   // 1-bob shu yutuq bilan tugadimi — maxsus maqtov uchun
@@ -206,6 +214,7 @@ export function DarslarPaneli({
         <Oyna
           sarlavha={t('tanishuv.panel.sarlavha')}
           tavsif={t('tanishuv.panel.tavsif')}
+          sarlavhaAmali={<OvozTugmasi kalit={darsOvozi} />}
           sarlavhaOsti={
             /*
               Progress chizig'i sarlavha bilan birga, aylanmaydigan qismda:

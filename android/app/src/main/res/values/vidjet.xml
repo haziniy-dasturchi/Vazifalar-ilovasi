@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bugun vidjeti ranglari (yorug' mavzu). Qorong'isi: values-night/vidjet.xml -->
+    <color name="vidjet_fon">#FFFFFF</color>
+    <color name="vidjet_matn">#0B3D2E</color>
+    <color name="vidjet_matn_xira">#6B7280</color>
+    <color name="vidjet_brend">#0B3D2E</color>
+    <color name="vidjet_aksent">#10B981</color>
+    <color name="vidjet_kechikkan">#DC2626</color>
+    <color name="vidjet_chiziq">#E5E7EB</color>
+
+    <string name="vidjet_nomi">Bugungi ishlar</string>
+    <string name="vidjet_tavsif">Bugun qiladigan ishlaringiz ro‘yxati</string>
+    <string name="vidjet_yangi">Yangi vazifa</string>
+</resources>

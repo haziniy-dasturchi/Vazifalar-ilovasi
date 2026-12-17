@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Heart, PanelLeftClose, PanelLeftOpen, Plus, Send, Users } from 'lucide-react'
+import { Crown, Heart, PanelLeftClose, PanelLeftOpen, Plus, Send, Users } from 'lucide-react'
 import { ProfilMenyu } from './profil-menyu'
 import { useT } from './til-provayder'
 import { useBolimTartibi } from '@/lib/queries/bolim-tartibi'
@@ -327,6 +327,22 @@ export function YonPanel() {
       {/* Qo'llab-quvvatlash — doim ko'rinib turadi, lekin ko'zga
           tashlanmaydigan, papkalardan ajralgan joyda */}
       <div className={`shrink-0 pb-2 ${qisqa ? 'px-2' : 'px-3'}`}>
+        {/* Ta'riflar (Oddiy kun / Samarali kun) — qo'llab-quvvatlashdan alohida */}
+        <Link
+          href="/obuna"
+          aria-current={yol === '/obuna' ? 'page' : undefined}
+          title={qisqa ? t('tarif.nav') : undefined}
+          className={`flex min-h-touch items-center rounded-xl text-sm transition ${
+            qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
+          } ${
+            yol === '/obuna'
+              ? 'bg-brand-soft font-semibold text-brand-onsoft'
+              : 'text-text-muted hover:bg-surface-muted hover:text-text-strong'
+          }`}
+        >
+          <Crown className="size-5 shrink-0 text-amber-500" aria-hidden />
+          <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'truncate'}>{t('tarif.nav')}</span>
+        </Link>
         <Link
           href="/qollab-quvvatlash"
           aria-current={yol === '/qollab-quvvatlash' ? 'page' : undefined}

@@ -1,9 +1,10 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Plus } from 'lucide-react'
 import { FoydalanuvchiProvider } from './foydalanuvchi'
+import { VidjetSinxroni } from './vidjet-sinxroni'
 import { YonPanel } from './yon-panel'
 import { PastkiMenyu } from './pastki-menyu'
 import { MobilSarlavha } from './mobil-sarlavha'
@@ -118,7 +119,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   // Boshqa bo'limlarni fonda oldindan yuklab qo'yish — shunda ularga
   // o'tilganda ma'lumot allaqachon keshda tayyor turadi.
-  useAsosiyRoyxatlarniOldindanYuklash()
+  useAsosiyRoyxatlarniOldindanYuklash(foydalanuvchi?.id)
+  const yangiVazifaOch = useCallback(() => setQoshishOchiq(true), [])
 
   // Sessiya o'qilishi tarmoqsiz, deyarli zudlik bilan hal bo'ladi —
   // middleware kirish huquqini allaqachon tasdiqlagan.
@@ -151,6 +153,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <IchigaSurish />
         <YangiVersiya />
         <IlovaYangilanishi />
+
+        {/* Android bosh ekrani vidjeti: bugungi ro'yxatni yozadi, "+" → yangi vazifa */}
+        <VidjetSinxroni onYangi={yangiVazifaOch} />
 
         {qoshishOchiq && <VazifaOynasi yop={() => setQoshishOchiq(false)} />}
         </TanishuvProvayder>

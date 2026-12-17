@@ -73,6 +73,9 @@ await db.exec(`
   update public.profiles set lang = 'en' where id = '${U1}';
   update public.profiles set lang = 'ru' where id = '${U2}';
   update public.profiles set lang = 'xx' where id = '${U3}';
+  -- Statistika ta'rif cheklovlarini emas, sanashni sinaydi: hamma Samarali kunda
+  insert into public.obunalar (user_id, tugash)
+    select id, now() + interval '1 year' from auth.users on conflict (user_id) do nothing;
 `)
 
 const loyihalar = (uid) =>

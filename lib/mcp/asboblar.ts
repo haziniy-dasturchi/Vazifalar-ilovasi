@@ -635,6 +635,11 @@ export function asboblarniYarat(sb: Mijoz, foydalanuvchiId: string): AsbobBajaru
 
     let s = sb.from('tasks').select('*')
     s = view === 'deleted' ? s.not('deleted_at', 'is', null) : s.is('deleted_at', null)
+    // Shaxsiy ko'rinishlarda boshqa odamga biriktirilgan vazifalar chiqmaydi
+    // (ilovadagi `menikiFiltri` bilan bir xil qoida)
+    if (['today', 'overdue', 'upcoming', 'in_progress'].includes(view) && !papkaId && !bolimId) {
+      s = s.or(`masul_id.is.null,masul_id.eq.${foydalanuvchiId}`)
+    }
 
     switch (view) {
       case 'deleted':

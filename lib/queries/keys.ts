@@ -5,6 +5,8 @@ export const kalit = {
   /** `profiles` jadvalidagi sozlamalar qatori */
   sozlamalar: ['profil', 'sozlamalar'] as const,
   papkalar: ['papkalar'] as const,
+  /** Joriy ta'rif (Oddiy kun / Samarali kun) */
+  tarif: ['tarif'] as const,
   /** Barcha bo'lim so'rovlari shu prefiks bilan boshlanadi */
   bolimlarPrefiks: ['bolimlar'] as const,
   bolimlar: (papkaId: string) => ['bolimlar', 'papka', papkaId] as const,
@@ -12,6 +14,8 @@ export const kalit = {
   barchaBolimlar: ['bolimlar', 'barchasi'] as const,
   /** Papka/loyiha ulashishlari (men egasi yoki a'zosi) */
   ulashishlar: ['ulashishlar'] as const,
+  /** Email maydonidagi tavsiyalar (avval taklif qilinganlar) */
+  ulashishTavsiyalari: ['ulashishlar', 'tavsiyalar'] as const,
   /** Menga ulashilgan loyihalar — `bolimlar` prefiksi ostida (birga yangilanadi) */
   ulashilganBolimlar: ['bolimlar', 'ulashilgan'] as const,
   /** Menga ulashilgan loyihalardagi vazifalar — `vazifalar` prefiksi ostida */

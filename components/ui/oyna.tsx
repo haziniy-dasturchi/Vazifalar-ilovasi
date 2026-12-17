@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useOrqagaYopish } from '@/lib/orqaga'
 import { useT } from '@/components/app/til-provayder'
@@ -97,7 +98,24 @@ export function Oyna({
     }
   }, [id])
 
-  return (
+  /*
+    Oyna DOIM `document.body` ga portal orqali chiqariladi.
+
+    Xato (mijoz rasmi bilan): yon paneldagi "Yangi papka" oynasi
+    ochilganda Bugun sahifasidagi vazifa qatorlari oyna USTIDA
+    chizilardi. Sabab: yon panel `sticky` — u o'z stacking context'ini
+    hosil qiladi va ichidagi `z-50` shu panel chegarasidan chiqa
+    olmaydi; DOM'da keyin keladigan asosiy sahifa qatorlari esa uning
+    ustiga chiziladi. Portal bilan oyna qayerda ochilmasin, eng
+    yuqori qatlamda turadi.
+  */
+  // Oyna faqat brauzerda (foydalanuvchi harakati bilan) ochiladi —
+  // `document` birinchi renderdayoq bor, shuning uchun fokus effekti
+  // panelni topadi.
+  const tana = typeof document === 'undefined' ? null : document.body
+  if (!tana) return null
+
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <button
         type="button"
@@ -145,6 +163,7 @@ export function Oyna({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    tana
   )
 }

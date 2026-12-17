@@ -6,6 +6,7 @@ import { useSupabase } from '@/lib/supabase/use-supabase'
 import { sessiyaniQurilmadaTozala } from '@/lib/supabase/client'
 import { ilovaNativemi } from '@/lib/platform'
 import { bildirishnomaniOchirish } from '@/lib/bildirishnoma'
+import { vidjetniTozala } from '@/components/app/vidjet-sinxroni'
 
 /** Kesh kaliti — providers.tsx dagi bilan bir xil bo'lishi shart */
 const SAQLAGICH_KALITI = 'samara-query-cache'
@@ -54,6 +55,8 @@ export function useChiqish() {
     // oldingi foydalanuvchining ishlarini ko'rib qolardi.
     qc.getMutationCache().clear()
     qc.clear()
+    // Vidjetlarda (telefon bosh ekrani, kompyuter) oldingi odamning ishlari qolmasin
+    await vidjetniTozala()
     try {
       await del(SAQLAGICH_KALITI)
       await del(`${SAQLAGICH_KALITI}-egasi`)

@@ -22,6 +22,8 @@ import {
 import { VazifaQatori } from '@/components/vazifa/vazifa-qatori'
 import { useFaolPapkalar } from '@/lib/queries/papkalar'
 import { useBolimlar } from '@/lib/queries/bolimlar'
+import { useMasulNomzodlari } from '@/lib/queries/ulashish'
+import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
 import {
   useVazifaOchirish,
   useVazifaYangilash,
@@ -95,6 +97,7 @@ export function VazifaOynasi({
   )
   const [muhimlik, setMuhimlik] = useState<TaskPriority>(vazifa?.priority ?? 4)
   const [foiz, setFoiz] = useState<number>(vazifa?.progress ?? 0)
+  const [masul, setMasul] = useState<string>(vazifa?.masul_id ?? '')
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
   const kichikVazifalar = useKichikVazifalar(vazifa?.id ?? '')
   const kichikBajarilgan = kichikVazifalar.filter((v) => v.status === 'done').length
@@ -139,6 +142,19 @@ export function VazifaOynasi({
     tozaNom.length > 0 && papkaQiymati.length > 0 && !loyihaTanlanmagan
 
   const { data: bolimlar } = useBolimlar(subtaskmi ? undefined : papkaQiymati)
+
+  /*
+    Mas'ul — faqat ulashilgan papka/loyihada (nomzodlar: egasi va
+    tahrirlovchilar). Papka almashtirilsa va tanlangan odam yangi
+    papkada bo'lmasa, tanlov o'z-o'zidan "hech kimga" ga qaytadi.
+  */
+  const { id: men } = useFoydalanuvchi()
+  const masulNomzodlari = useMasulNomzodlari(
+    papkaQiymati,
+    tanlanganBolim || vazifa?.section_id || null
+  )
+  const masulKorinadi = masulNomzodlari.length > 1
+  const masulQiymati = masulNomzodlari.some((h) => h.id === masul) ? masul : ''
 
   // Papka o'zgarsa, oldin tanlangan bo'lim endi boshqa papkaga tegishli
   // bo'lib qolishi mumkin — shu sababli qaytadan tanlashga majburlaymiz.
@@ -218,6 +234,9 @@ export function VazifaOynasi({
         ...takrorMaydonlari(),
         priority: muhimlik,
         progress: foiz,
+        // Mas'ul faqat ulashilgan papkada; boshqa papkaga ko'chirilganda
+        // baza uni o'zi tozalaydi
+        ...(masulKorinadi || vazifa!.masul_id ? { masul_id: masulQiymati || null } : {}),
         // Subtask doim ota-vazifa papkasida va bo'limsiz qoladi
         ...(subtaskmi
           ? {}
@@ -237,6 +256,7 @@ export function VazifaOynasi({
         priority: muhimlik,
         progress: foiz,
         status: defaultStatus,
+        masul_id: masulQiymati || null,
       })
       korsat({ matn: t('vazifa.qoshildi'), tone: 'muvaffaqiyat' })
     }
@@ -357,6 +377,26 @@ export function VazifaOynasi({
             </legend>
             <MuhimlikTanlagich qiymat={muhimlik} onChange={setMuhimlik} />
           </fieldset>
+
+          {masulKorinadi && (
+            <div className="mt-5">
+              <p className="mb-2 text-sm font-medium text-text-muted">{t('vazifa.masul')}</p>
+              <Tanlagich
+                ariaLabel={t('vazifa.masul')}
+                qiymat={masulQiymati}
+                onChange={setMasul}
+                variantlar={[
+                  { qiymat: '', nom: t('vazifa.masulYoq') },
+                  ...masulNomzodlari.map((h) => ({
+                    qiymat: h.id,
+                    nom: h.id === men ? `${h.nom} (${t('vazifa.masulMen')})` : h.nom,
+                    izoh: h.email && h.email !== h.nom ? h.email : undefined,
+                  })),
+                ]}
+              />
+              <p className="mt-1.5 text-xs text-text-faint">{t('vazifa.masulIzoh')}</p>
+            </div>
+          )}
 
           {/* Foiz — ixtiyoriy. Bir kunda tugamaydigan ishlar uchun:
               bugun 50% qilib, qolganini ertaga davom ettirish mumkin. */}
