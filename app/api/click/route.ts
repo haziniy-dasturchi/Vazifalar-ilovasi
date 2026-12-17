@@ -32,3 +32,16 @@ export async function POST(req: Request) {
     return Response.json({ error: -8, error_note: 'Error in request from click' })
   }
 }
+
+/**
+ * Click kabineti "Сохранить" bosilganda manzilni oddiy GET/HEAD bilan
+ * tekshirishi mumkin — 405 qaytsa, URL "ishlamaydi" deb saqlanmaydi.
+ * To'lov so'rovlari baribir faqat POST'da keladi.
+ */
+export function GET() {
+  return Response.json({ ok: true })
+}
+
+export function HEAD() {
+  return new Response(null, { status: 200 })
+}
