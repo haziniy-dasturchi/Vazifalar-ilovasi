@@ -32,3 +32,14 @@ Matnni o'zgartirish: `lib/ovoz-matnlari.json`.
 | `maslahat-kechki.mp3` | Kechki rejaga xush kelibsiz! Bugun ulgurmagan ishlarni ertaga o‘tkazing. Ertangi kunni esa hozirdan tayyorlab qo‘ying. Bor yo‘g‘i bir daqiqa ketadi. |
 | `maslahat-hisobot.mp3` | Bu yerda qancha ish qilganingizni ko‘rasiz. Kunlik, haftalik va oylik. O‘sishingizni kuzatib boring. Bu sizga kuch beradi! |
 | `maslahat-topshiriq.mp3` | Bu Topshiriqlar bo‘limi. Bu yerdan hamkasbingizga yoki oila a’zongizga ish yuborasiz. Keyin esa, ish qanday bajarilayotganini shu yerda kuzatib borasiz. |
+| `tur-salom.mp3` | Assalomu alaykum! Keling, ilova bilan qisqacha tanishib chiqamiz. Bir daqiqa ichida har bir bo‘limni birma-bir ko‘rsataman. Tayyormisiz? Boshladik! |
+| `tur-bugun.mp3` | Bu — Bugun bo‘limi. Sanasi bugunga qo‘yilgan barcha ishlar shu yerga o‘zi tushadi. Agar biror ish kechikib qolsa, u qizil rangda, eng tepada turadi. Shunda hech narsa esdan chiqmaydi. |
+| `tur-jarayonda.mp3` | Bu yerda esa hozir qilayotgan ishlaringiz turadi. Vazifa yonidagi o‘ynatish tugmasini bossangiz, u Jarayonda bo‘limiga o‘tadi. Maslahatim: bir vaqtda faqat bitta ishga e’tibor bering. |
+| `tur-kelgusi.mp3` | Kelgusi bo‘limida oldindagi kunlar rejasini ko‘rasiz. Tepadagi kalendardan xohlagan sanani tanlang, va o‘sha kunning ishlariga bir zumda o‘tasiz. |
+| `tur-korish.mp3` | Ko‘rish sahifasida esa hammasi bir joyda. Papkalaringiz, kechki reja, hisobot, va sozlamalar. Bir qarashda butun manzarani ko‘rasiz. |
+| `tur-topshiriqlar.mp3` | Topshiriqlar — jamoa bilan ishlash uchun. Bu yerdan hamkasbingizga, yoki oila a’zongizga ish yuborasiz. Keyin esa, ish qanday bajarilayotganini shu yerda kuzatib borasiz. |
+| `tur-loyihalar.mp3` | Katta ish oldingizda turibdimi? Uni loyiha qilib oling! Ishni kichik bosqichlarga bo‘ling. Har bir loyihaning necha foizi bajarilgani doim ko‘rinib turadi. |
+| `tur-papkalar.mp3` | Papkalar ishlaringizni tartibga soladi. Masalan, ish uchun bitta papka, o‘qish uchun boshqasi, uy yumushlari uchun yana biri. Yangi papka ochish uchun, plyus tugmasini bosing. |
+| `tur-qoshish.mp3` | Mana shu yashil tugmani eslab qoling. U bilan istalgan sahifadan, bir zumda yangi vazifa qo‘shasiz. Xayolingizga kelgan ishni darrov yozib qo‘ying! |
+| `tur-profil.mp3` | Va nihoyat, profil menyusi. Ismingizni bossangiz, sozlamalar, obuna, loyihani qo‘llab-quvvatlash, va arxiv shu yerda. |
+| `tur-yakun.mp3` | Ana xolos! Endi navbat sizga. Birinchi vazifangizni qo‘shib ko‘ring. Bu tanishuvni esa, Sozlamalar, Yo‘riqnoma bo‘limidan, istalgan payt qayta ko‘rishingiz mumkin. Omad! |

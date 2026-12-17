@@ -166,16 +166,16 @@ if (!faqatRoyxat) {
     if (!qayta && !faqat && existsSync(fayl)) continue
     if (EL_KALIT) {
       const j = await fetch(
-        `https://api.elevenlabs.io/v1/text-to-speech/${EL_OVOZ}?output_format=mp3_44100_64`,
+        `https://api.elevenlabs.io/v1/text-to-speech/${EL_OVOZ}?output_format=mp3_44100_96`,
         {
           method: 'POST',
           headers: { 'xi-api-key': EL_KALIT, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text: matn,
             model_id: EL_MODEL,
-            language_code: 'uz',
-            // Barqarorlik o'rtacha — jonli intonatsiya, lekin "o'ynab" ketmaydi
-            voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.25, speed: 0.95 },
+            // eleven_v3 tilni o'zi aniqlaydi (language_code 'uz' ni rad etadi);
+            // stability 0.5 — "Natural": jonli intonatsiya, lekin barqaror
+            voice_settings: { stability: 0.5, similarity_boost: 0.8 },
           }),
         }
       )
