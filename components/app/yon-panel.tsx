@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { PanelLeftClose, PanelLeftOpen, Plus, Send, Users } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Plus, Send, Users } from 'lucide-react'
 import { ProfilMenyu } from './profil-menyu'
 import { useT } from './til-provayder'
 import { useBolimTartibi } from '@/lib/queries/bolim-tartibi'
@@ -20,37 +20,124 @@ import { useBolimlarniOldindanYuklash } from '@/lib/queries/bolimlar'
 import { useUlashilganlar } from '@/lib/queries/ulashish'
 import { PAPKA_ZAXIRA_ID, papkaYoli } from '@/lib/yollar'
 
-const QISQA_KALITI = 'samara:yon-panel-qisqa'
+const KENGLIK_KALITI = 'samara:yon-panel-kenglik'
+const ENG_TOR = 220
+const ENG_KENG = 440
+const SUKUT = 288
+
+function chegarala(n: number) {
+  return Math.min(ENG_KENG, Math.max(ENG_TOR, Math.round(n)))
+}
 
 /**
- * Yon panel yig'ilganmi (faqat kompyuterda). Shu qurilmada eslab
- * qolinadi. Sahifa build paytida chiziladi — qiymat faqat
- * yuklangandan keyin o'qiladi (aks holda hydration xatosi).
+ * Yon panel kengligi (faqat kompyuterda) — o'ng chetini sudrab
+ * o'zgartiriladi va shu qurilmada eslab qolinadi. Sahifa build
+ * paytida chiziladi — saqlangan qiymat faqat yuklangandan keyin
+ * o'qiladi (aks holda hydration xatosi).
  */
-function useQisqaPanel(): [boolean, () => void] {
-  const [qisqa, setQisqa] = useState(false)
+function usePanelKengligi() {
+  const [kenglik, setKenglik] = useState(SUKUT)
   useEffect(() => {
     try {
-      setQisqa(localStorage.getItem(QISQA_KALITI) === '1')
+      const n = Number(localStorage.getItem(KENGLIK_KALITI))
+      if (n) setKenglik(chegarala(n))
     } catch {
-      // saqlash yopiq — yoyilgan holat qoladi
+      // saqlash yopiq — sukut kengligi qoladi
     }
   }, [])
-  function almashtir() {
-    setQisqa((v) => {
-      try {
-        localStorage.setItem(QISQA_KALITI, v ? '0' : '1')
-      } catch {
-        // e'tiborsiz
-      }
-      return !v
-    })
+  const saqla = useCallback((n: number) => {
+    try {
+      localStorage.setItem(KENGLIK_KALITI, String(n))
+    } catch {
+      // e'tiborsiz
+    }
+  }, [])
+  return { kenglik, setKenglik, saqla }
+}
+
+/**
+ * Panelning o'ng chetidagi ingichka tutqich. Sichqoncha kelganda
+ * kursor ↔ ga aylanadi; sudrasa kenglik o'zgaradi, ikki marta bossa
+ * sukut kengligiga qaytadi. Klaviaturada ← / → bilan ham ishlaydi.
+ */
+function KenglikTutqichi({
+  kenglik,
+  setKenglik,
+  saqla,
+}: ReturnType<typeof usePanelKengligi>) {
+  const t = useT()
+  const [sudralmoqda, setSudralmoqda] = useState(false)
+  const boshlangich = useRef({ x: 0, kenglik: 0, oxirgi: 0 })
+
+  function bosildi(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    boshlangich.current = { x: e.clientX, kenglik, oxirgi: kenglik }
+    setSudralmoqda(true)
   }
-  return [qisqa, almashtir]
+  function surildi(e: React.PointerEvent<HTMLDivElement>) {
+    if (!sudralmoqda) return
+    const yangi = chegarala(boshlangich.current.kenglik + e.clientX - boshlangich.current.x)
+    boshlangich.current.oxirgi = yangi
+    setKenglik(yangi)
+  }
+  function qoyildi() {
+    if (!sudralmoqda) return
+    setSudralmoqda(false)
+    saqla(boshlangich.current.oxirgi)
+  }
+
+  // Sudrash paytida butun sahifada ↔ kursor va matn belgilanmasin
+  useEffect(() => {
+    if (!sudralmoqda) return
+    const eski = document.body.style.cssText
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+    return () => {
+      document.body.style.cssText = eski
+    }
+  }, [sudralmoqda])
+
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={t('nav.panelKengligi')}
+      title={t('nav.panelKengligi')}
+      aria-valuemin={ENG_TOR}
+      aria-valuemax={ENG_KENG}
+      aria-valuenow={kenglik}
+      tabIndex={0}
+      onPointerDown={bosildi}
+      onPointerMove={surildi}
+      onPointerUp={qoyildi}
+      onPointerCancel={qoyildi}
+      onDoubleClick={() => {
+        setKenglik(SUKUT)
+        saqla(SUKUT)
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+        e.preventDefault()
+        const yangi = chegarala(kenglik + (e.key === 'ArrowLeft' ? -16 : 16))
+        setKenglik(yangi)
+        saqla(yangi)
+      }}
+      className="group absolute top-0 -right-1.5 z-30 flex h-full w-3 cursor-col-resize justify-center outline-none"
+    >
+      <span
+        aria-hidden
+        className={`h-full w-0.5 transition-colors ${
+          sudralmoqda ? 'bg-brand-primary' : 'bg-transparent group-hover:bg-border-strong group-focus-visible:bg-brand-primary'
+        }`}
+      />
+    </div>
+  )
 }
 
 export function YonPanel() {
-  const [qisqa, qisqaniAlmashtir] = useQisqaPanel()
+  const panelKengligi = usePanelKengligi()
   const yol = usePathname()
   // Appda papka ID'si so'rov parametrida keladi (izoh: lib/yollar.ts)
   const soroqId = useSearchParams().get('id')
@@ -100,10 +187,7 @@ export function YonPanel() {
           aria-current={faol ? 'page' : undefined}
           onPointerEnter={() => papkaUstigaTegish(papka.id)}
           onPointerDown={() => papkaUstigaTegish(papka.id)}
-          title={qisqa ? papka.name : undefined}
-          className={`flex min-h-touch items-center rounded-xl text-base transition ${
-            qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
-          } ${
+          className={`flex min-h-touch items-center gap-3 rounded-xl px-3 text-base transition ${
             faol
               ? 'bg-brand-soft font-semibold text-brand-onsoft'
               : 'text-text-strong hover:bg-surface-muted'
@@ -114,9 +198,9 @@ export function YonPanel() {
             style={{ color: papka.color }}
             aria-hidden
           />
-          <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'flex-1 truncate'}>{papka.name}</span>
+          <span className="flex-1 truncate">{papka.name}</span>
           {/* Ulashilgan papka — Todoist'dagidek odamlar belgisi */}
-          {!qisqa && ulashilganlar.papkalar.has(papka.id) && (
+          {ulashilganlar.papkalar.has(papka.id) && (
             <Users className="size-4 shrink-0 text-text-faint" aria-label={t('ulashish.belgi')} />
           )}
         </Link>
@@ -132,27 +216,15 @@ export function YonPanel() {
   return (
     <aside
       // `sticky` + ekran balandligi: sahifa qancha uzun bo'lmasin, panel
-      // ekranda qoladi va cho'zilmaydi (papkalar o'z ichida suriladi)
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r border-border-subtle bg-surface transition-[width] duration-200 md:flex ${
-        qisqa ? 'w-20' : 'w-72'
-      }`}
+      // ekranda qoladi va cho'zilmaydi (papkalar o'z ichida suriladi).
+      // Kenglik — o'ng chetdagi tutqich bilan (KenglikTutqichi).
+      style={{ width: panelKengligi.kenglik }}
+      className="sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r border-border-subtle bg-surface md:flex"
     >
+      <KenglikTutqichi {...panelKengligi} />
       {/* Logo "Bugun" ga olib boradi. Oldin u umuman bosilmasdi —
-          odam esa logoni bosib kunlik ro'yxatga qaytishga o'rgangan.
-          Yonida — panelni yig'ish/yoyish tugmasi. */}
-      <div
-        className={`flex items-center ${
-          qisqa ? 'flex-col gap-2 px-2 py-4' : 'justify-between py-5 pr-3 pl-5'
-        }`}
-      >
-      {qisqa ? (
-        <Link href="/bugun" aria-label={t('nav.bugun')} className="transition hover:opacity-80">
-          {/* eslint-disable-next-line @next/next/no-img-element -- SVG */}
-          <img src="/brand/logo-mark.svg" alt="Samara" width={36} height={36} className="faqat-yorug size-9" />
-          {/* eslint-disable-next-line @next/next/no-img-element -- SVG */}
-          <img src="/brand/logo-mark-dark.svg" alt="" aria-hidden width={36} height={36} className="faqat-qorongi size-9" />
-        </Link>
-      ) : (
+          odam esa logoni bosib kunlik ro'yxatga qaytishga o'rgangan. */}
+      <div className="flex items-center py-5 pr-3 pl-5">
       <Link
         href="/bugun"
         aria-label={t('nav.bugun')}
@@ -179,24 +251,9 @@ export function YonPanel() {
           className="faqat-qorongi h-9 w-auto"
         />
       </Link>
-      )}
-        <button
-          type="button"
-          onClick={qisqaniAlmashtir}
-          aria-label={qisqa ? t('nav.panelniYoyish') : t('nav.panelniYigish')}
-          title={qisqa ? t('nav.panelniYoyish') : t('nav.panelniYigish')}
-          aria-expanded={!qisqa}
-          className="flex size-9 min-h-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface-muted hover:text-text-strong"
-        >
-          {qisqa ? (
-            <PanelLeftOpen className="size-5" aria-hidden />
-          ) : (
-            <PanelLeftClose className="size-5" aria-hidden />
-          )}
-        </button>
       </div>
 
-      <nav aria-label={t('nav.asosiyBolimlar')} className={qisqa ? 'px-2' : 'px-3'}>
+      <nav aria-label={t('nav.asosiyBolimlar')} className="px-3">
         <ul className="space-y-1">
           {BOLIMLAR.map(({ yol: manzil, nom, ikonka: Ikonka }) => {
             const faol = yol === manzil
@@ -205,17 +262,14 @@ export function YonPanel() {
                 <Link
                   href={manzil}
                   aria-current={faol ? 'page' : undefined}
-                  title={qisqa ? t(nom) : undefined}
-                  className={`flex min-h-touch items-center rounded-xl text-base font-medium transition ${
-                    qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
-                  } ${
+                  className={`flex min-h-touch items-center gap-3 rounded-xl px-3 text-base font-medium transition ${
                     faol
                       ? 'bg-brand-soft text-brand-onsoft'
                       : 'text-text-strong hover:bg-surface-muted'
                   }`}
                 >
                   <Ikonka className="size-5 shrink-0" aria-hidden />
-                  <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : ''}>{t(nom)}</span>
+                  <span className="truncate">{t(nom)}</span>
                 </Link>
               </li>
             )
@@ -226,28 +280,23 @@ export function YonPanel() {
       {/* Topshiriqlar — javob kutayotganlari soni bilan.
           Telefonda ham pastki menyuda, ajratuvchi chiziqdan keyin:
           yangi topshiriq kelgani u yerda ham bilinishi kerak. */}
-      <nav aria-label={t('topshiriq.bolimi')} className={`mt-6 shrink-0 ${qisqa ? 'px-2' : 'px-3'}`}>
+      <nav aria-label={t('topshiriq.bolimi')} className="mt-6 shrink-0 px-3">
         <ul>
           <li>
             <Link
               href="/topshiriqlar"
               aria-current={yol === '/topshiriqlar' ? 'page' : undefined}
-              title={qisqa ? t('topshiriq.bolimi') : undefined}
-              className={`relative flex min-h-touch items-center rounded-xl text-base transition ${
-                qisqa ? 'flex-col justify-center gap-0.5 px-1 py-1.5' : 'gap-3 px-3'
-              } ${
+              className={`relative flex min-h-touch items-center gap-3 rounded-xl px-3 text-base transition ${
                 yol === '/topshiriqlar'
                   ? 'bg-brand-soft font-semibold text-brand-onsoft'
                   : 'text-text-strong hover:bg-surface-muted'
               }`}
             >
               <Send className="size-5 shrink-0" aria-hidden />
-              <span className={qisqa ? 'line-clamp-2 w-full text-center text-[10px] leading-tight font-medium break-words' : 'flex-1 truncate'}>{t('topshiriq.bolimi')}</span>
+              <span className="flex-1 truncate">{t('topshiriq.bolimi')}</span>
               {kutilayotgan > 0 && (
                 <span
-                  className={`shrink-0 rounded-full bg-brand-primary text-xs font-semibold text-white ${
-                    qisqa ? 'absolute top-1 right-1.5 px-1.5 text-[10px]' : 'px-2 py-0.5'
-                  }`}
+                  className="shrink-0 rounded-full bg-brand-primary px-2 py-0.5 text-xs font-semibold text-white"
                 >
                   {kutilayotgan}
                 </span>
@@ -269,9 +318,9 @@ export function YonPanel() {
       {loyihalarPapkasi && (
         <nav
           aria-label={t('loyiha.bolimi')}
-          className={`mt-6 shrink-0 ${qisqa ? 'border-t border-border-subtle px-2 pt-3' : 'px-3'}`}
+          className="mt-6 shrink-0 px-3"
         >
-          <h2 className={`mb-1 px-3 text-xs font-semibold tracking-wide text-text-faint uppercase ${qisqa ? 'sr-only' : ''}`}>
+          <h2 className="mb-1 px-3 text-xs font-semibold tracking-wide text-text-faint uppercase">
             {t('loyiha.bolimi')}
           </h2>
           <ul className="space-y-1">{papkaQatori(loyihalarPapkasi)}</ul>
@@ -279,11 +328,9 @@ export function YonPanel() {
       )}
 
       <div
-        className={`mt-6 flex items-center pb-1 ${
-          qisqa ? 'justify-center border-t border-border-subtle pt-2' : 'justify-between px-6'
-        }`}
+        className="mt-6 flex items-center justify-between px-6 pb-1"
       >
-        <h2 className={`text-xs font-semibold tracking-wide text-text-faint uppercase ${qisqa ? 'sr-only' : ''}`}>
+        <h2 className="text-xs font-semibold tracking-wide text-text-faint uppercase">
           {t('nav.papkalar')}
         </h2>
         <button
@@ -291,7 +338,7 @@ export function YonPanel() {
           onClick={() => setOynaOchiq(true)}
           aria-label={t('nav.yangiPapka')}
           title={t('nav.yangiPapka')}
-          className={`${qisqa ? '' : '-mr-2'} flex size-9 min-h-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface-muted hover:text-brand-onsoft`}
+          className={`-mr-2 flex size-9 min-h-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface-muted hover:text-brand-onsoft`}
         >
           <Plus className="size-5" aria-hidden />
         </button>
@@ -299,7 +346,7 @@ export function YonPanel() {
 
       <nav
         aria-label={t('nav.papkalar')}
-        className={`flex-1 overflow-y-auto pb-4 ${qisqa ? 'px-2' : 'px-3'}`}
+        className="flex-1 overflow-y-auto px-3 pb-4"
       >
         {isPending ? (
           <ul className="space-y-1 px-3 py-2">
@@ -324,7 +371,7 @@ export function YonPanel() {
         )}
       </nav>
 
-      <ProfilMenyu qisqa={qisqa} />
+      <ProfilMenyu />
 
       {oynaOchiq && <PapkaOynasi yop={() => setOynaOchiq(false)} />}
     </aside>

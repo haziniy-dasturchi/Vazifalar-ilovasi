@@ -1234,6 +1234,10 @@ export const uz = {
   'tarif.korish': "Ta’riflarni ko‘rish",
   'tarif.keyinroq': "Keyinroq",
   'tarif.qulfBelgisi': "Samarali kun",
+
+  // ---------- Yon panel kengligi ----------
+  'nav.panelKengligi': "Panel kengligi — sudrab o‘zgartiring",
+
 } as const
 
 export type MatnKaliti = keyof typeof uz

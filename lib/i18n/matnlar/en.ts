@@ -1218,4 +1218,8 @@ export const en: Record<MatnKaliti, string> = {
   'tarif.korish': "See plans",
   'tarif.keyinroq': "Later",
   'tarif.qulfBelgisi': "Productive Day",
+
+  // ---------- Sidebar width ----------
+  'nav.panelKengligi': "Sidebar width — drag to resize",
+
 }

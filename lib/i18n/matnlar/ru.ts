@@ -1218,4 +1218,8 @@ export const ru: Record<MatnKaliti, string> = {
   'tarif.korish': "Посмотреть тарифы",
   'tarif.keyinroq': "Позже",
   'tarif.qulfBelgisi': "Продуктивный день",
+
+  // ---------- Ширина панели ----------
+  'nav.panelKengligi': "Ширина панели — потяните, чтобы изменить",
+
 }

@@ -9,7 +9,7 @@ import { useT } from './til-provayder'
 import { useProfil } from '@/lib/queries/profil'
 import { useOrqagaYopish } from '@/lib/orqaga'
 
-export function ProfilMenyu({ qisqa = false }: { qisqa?: boolean }) {
+export function ProfilMenyu() {
   const foydalanuvchi = useFoydalanuvchi()
   const { data: profil } = useProfil()
   const chiqish = useChiqish()
@@ -23,7 +23,7 @@ export function ProfilMenyu({ qisqa = false }: { qisqa?: boolean }) {
   const bosh = ism.trim().charAt(0).toUpperCase() || 'S'
 
   return (
-    <div className={`relative border-t border-border-subtle ${qisqa ? 'px-2 py-3' : 'p-3'}`}>
+    <div className="relative border-t border-border-subtle p-3">
       {ochiq && (
         <>
           <button
@@ -84,11 +84,7 @@ export function ProfilMenyu({ qisqa = false }: { qisqa?: boolean }) {
         type="button"
         onClick={() => setOchiq((v) => !v)}
         aria-expanded={ochiq}
-        aria-label={qisqa ? ism : undefined}
-        title={qisqa ? ism : undefined}
-        className={`flex w-full items-center gap-3 rounded-xl text-left transition hover:bg-surface-muted ${
-          qisqa ? 'justify-center px-0 py-1' : 'px-2'
-        }`}
+        className="flex w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-surface-muted"
       >
         {rasm ? (
           // Avatar Google'dan yoki Supabase storage'dan keladi
@@ -106,7 +102,7 @@ export function ProfilMenyu({ qisqa = false }: { qisqa?: boolean }) {
             {bosh}
           </span>
         )}
-        <span className={qisqa ? 'sr-only' : 'min-w-0 flex-1'}>
+        <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-text-strong">
             {ism}
           </span>
