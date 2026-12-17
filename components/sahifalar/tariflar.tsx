@@ -21,6 +21,8 @@ import {
 } from '@/lib/queries/tarif'
 import { toliqSana } from '@/lib/sana'
 import { ILOVADA_TOLOV_KORSATILSIN } from '@/lib/qollab'
+import { DOMEN } from '@/lib/huquqiy'
+import { ilovaNativemi } from '@/lib/platform'
 import {
   clickHavolasi,
   paymeHavolasi,
@@ -278,11 +280,29 @@ function ObunaTolovi({ tugash, tolagan }: { tugash: string | null; tolagan: bool
   const [yuborilmoqda, setYuborilmoqda] = useState<TolovTizimi | null>(null)
   const [natija, setNatija] = useState<'tekshirilmoqda' | 'tolandi' | 'kutilmoqda' | null>(null)
 
+  // Ilovada to'lov tizim brauzerida ochiladi — odam ilovaga qaytganda
+  // (ekran yana ko'rinsa) natijani tekshiramiz
+  const [ilovadaKutilmoqda, setIlovadaKutilmoqda] = useState(false)
+  const [tekshiruv, setTekshiruv] = useState(0)
+  useEffect(() => {
+    if (!ilovadaKutilmoqda) return
+    const qaytdi = () => {
+      if (document.visibilityState !== 'visible') return
+      setIlovadaKutilmoqda(false)
+      setYuborilmoqda(null)
+      setTekshiruv((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', qaytdi)
+    return () => document.removeEventListener('visibilitychange', qaytdi)
+  }, [ilovadaKutilmoqda])
+
   // To'lovdan qaytdikmi? Tasdiq serverga biroz kechikib kelishi mumkin
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    if (!q.has(QAYTISH_BELGISI)) return
-    window.history.replaceState(null, '', window.location.pathname)
+    if (tekshiruv === 0) {
+      if (!q.has(QAYTISH_BELGISI)) return
+      window.history.replaceState(null, '', window.location.pathname)
+    }
     setNatija('tekshirilmoqda')
 
     let toxtat = false
@@ -307,7 +327,7 @@ function ObunaTolovi({ tugash, tolagan }: { tugash: string | null; tolagan: bool
     return () => {
       toxtat = true
     }
-  }, [supabase, qc])
+  }, [supabase, qc, tekshiruv])
 
   const summa = oylar === 12 ? YILLIK_NARX : OYLIK_NARX
   // Obuna faol bo'lsa — yangi to'lov joriy muddat TUGAGACH boshlanadi
@@ -324,7 +344,14 @@ function ObunaTolovi({ tugash, tolagan }: { tugash: string | null; tolagan: bool
         p_oylar: oylar,
       })
       if (error || typeof id !== 'string') throw error ?? new Error('ID qaytmadi')
-      const qaytish = `${window.location.origin}${window.location.pathname}?${QAYTISH_BELGISI}=1`
+      const native = ilovaNativemi()
+      // Ilovaning o'z manzili (https://localhost) tashqi brauzerdan
+      // ochilmaydi — ilovada to'lovdan keyin sayt sahifasiga qaytiladi
+      const qaytish = native
+        ? `${DOMEN}/obuna?${QAYTISH_BELGISI}=1`
+        : `${window.location.origin}${window.location.pathname}?${QAYTISH_BELGISI}=1`
+      if (native) setIlovadaKutilmoqda(true)
+      // Capacitor boshqa domenga o'tishni tizim brauzerida ochadi
       window.location.href =
         tizim === 'payme'
           ? paymeHavolasi(sozlama.payme!, id, summa, qaytish)

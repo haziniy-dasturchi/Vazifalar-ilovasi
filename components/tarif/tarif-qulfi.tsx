@@ -6,17 +6,15 @@ import { Check, Crown, Lock } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { useT } from '@/components/app/til-provayder'
 import { ilovaNativemi } from '@/lib/platform'
+import { ILOVADA_TOLOV_KORSATILSIN } from '@/lib/qollab'
 import { BEPUL_PAPKA_SONI, useTarif, type Imkoniyat } from '@/lib/queries/tarif'
 import type { MatnKaliti } from '@/lib/i18n'
 
 /**
  * "Bu imkoniyat Samarali kunda" — qulf kartasi va oynasi.
  *
- * Android/iOS ilovasida to'lovga olib boruvchi tugma YO'Q: do'kon
- * qoidalariga ko'ra ilova ichidagi imkoniyatni tashqi to'lov orqali
- * sotishga yo'naltirib bo'lmaydi. Ilovada faqat nima ochilishi
- * ko'rsatiladi; obuna (saytda olingan bo'lsa) hisob bir xil bo'lgani
- * uchun ilovada ham avtomatik ochiladi.
+ * "Ta'riflarni ko'rish" tugmasi ilovada ham bor, agar
+ * `ILOVADA_TOLOV_KORSATILSIN` yoqilgan bo'lsa (lib/qollab.ts).
  */
 
 const TAVSIF: Record<Imkoniyat, MatnKaliti> = {
@@ -62,7 +60,7 @@ function QulfMazmuni({ imkoniyat, yop }: { imkoniyat: Imkoniyat; yop?: () => voi
         ))}
       </ul>
 
-      {!native && (
+      {(!native || ILOVADA_TOLOV_KORSATILSIN) && (
         <Link
           href="/obuna"
           onClick={yop}
