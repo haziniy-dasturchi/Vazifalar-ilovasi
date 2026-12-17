@@ -19,8 +19,8 @@ export default function ShartlarSahifasi() {
       <Bolim sarlavha="Ilova haqida">
         <p>
           Samara — kunlik vazifalarni rejalashtirish va bajarish uchun
-          mo‘ljallangan ilova. U <strong>hamma uchun bepul</strong>. Hech
-          qanday to‘lov, obuna yoki ilova ichidagi xarid yo‘q.
+          mo‘ljallangan ilova. Asosiy imkoniyatlar bepul. Qo‘shimcha
+          imkoniyatlar uchun ixtiyoriy pulli obuna — «Samarali kun» bor.
         </p>
       </Bolim>
 

@@ -18,7 +18,7 @@ export const uz = {
 
   'bosh.h1': 'Vazifalar va kunlik reja ilovasi — o‘zbek tilida',
   'bosh.kirish':
-    'Samara kunlik ishlaringizni bir joyda rejalashtirish va bajarish uchun. To-do ro‘yxati, vaqtli eslatmalar, papkalar va kunlik hisobot. Reklamasiz, kuzatuvsiz, hamma uchun bepul.',
+    'Samara kunlik ishlaringizni bir joyda rejalashtirish va bajarish uchun. To-do ro‘yxati, vaqtli eslatmalar, papkalar va kunlik hisobot. Reklamasiz va kuzatuvsiz.',
   'bosh.tugma.boshlash': 'Bepul boshlash',
   'bosh.tugma.ochish': 'Samara’ni ochish',
   'bosh.kirishIzoh':
@@ -53,7 +53,7 @@ export const uz = {
   'bosh.savollar.sarlavha': 'Ko‘p so‘raladigan savollar',
   'bosh.savol.bepul': 'Samara bepulmi?',
   'bosh.javob.bepul':
-    'Ha, butunlay bepul. Pulli tarif, reklama va yashirin to‘lovlar yo‘q.',
+    'Ha, asosiy imkoniyatlar bepul. Qo‘shimcha imkoniyatlar kerak bo‘lsa, oyiga 4 900 so‘mlik «Samarali kun» obunasi bor. Reklama va yashirin to‘lovlar yo‘q.',
   'bosh.savol.ornatish': 'Ilovani telefonga o‘rnatsa bo‘ladimi?',
   'bosh.javob.ornatish':
     'Ha. Samara — PWA ilova: brauzerda ochib, bosh ekranga qo‘shasiz va u oddiy ilova kabi ishlaydi. Android’da “O‘rnatish” tugmasi chiqadi, iPhone’da Safari’dagi Ulashish → “Bosh ekranga qo‘shish”.',
@@ -402,7 +402,7 @@ export const uz = {
 
   // ---------- Kirish sahifasi ----------
   'kirish.shior': "Har kun — samarali kun",
-  'kirish.tavsif': "Kunlik ishlaringizni bir joyda rejalashtiring va bajaring. Hamma uchun bepul.",
+  'kirish.tavsif': "Kunlik ishlaringizni bir joyda rejalashtiring va bajaring.",
   'kirish.izoh': "Kirish uchun mavjud hisobingiz yetarli — alohida parol o‘ylab topish shart emas.",
   'kirish.google': "Google bilan davom etish",
   'kirish.apple': "Apple bilan davom etish",
@@ -1286,7 +1286,6 @@ export const uz = {
   'tur.otkazish': "O‘tkazib yuborish",
   'tur.tugatish': "Boshladik!",
   'tur.qaytaKorish': "Ovozli turni ko‘rish",
-
 } as const
 
 export type MatnKaliti = keyof typeof uz

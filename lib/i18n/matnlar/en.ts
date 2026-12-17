@@ -10,7 +10,7 @@ export const en: Record<MatnKaliti, string> = {
 
   'bosh.h1': 'A to-do list and daily planner that keeps you moving',
   'bosh.kirish':
-    'Samara helps you plan and finish your day in one place. A to-do list, timed reminders, folders and a daily report. No ads, no tracking, free for everyone.',
+    'Samara helps you plan and finish your day in one place. A to-do list, timed reminders, folders and a daily report. No ads, no tracking.',
   'bosh.tugma.boshlash': 'Start for free',
   'bosh.tugma.ochish': 'Open Samara',
   'bosh.kirishIzoh':
@@ -45,7 +45,7 @@ export const en: Record<MatnKaliti, string> = {
   'bosh.savollar.sarlavha': 'Frequently asked questions',
   'bosh.savol.bepul': 'Is Samara free?',
   'bosh.javob.bepul':
-    'Yes, completely. There is no paid tier, no advertising and no hidden charges.',
+    'Yes, the core features are free. If you need more, the “Samarali kun” plan costs 4,900 UZS a month. No advertising and no hidden charges.',
   'bosh.savol.ornatish': 'Can I install it on my phone?',
   'bosh.javob.ornatish':
     'Yes. Samara is a PWA: open it in your browser, add it to the home screen and it behaves like any other app. Android shows an “Install” button; on iPhone use Share → “Add to Home Screen” in Safari.',
@@ -387,7 +387,7 @@ export const en: Record<MatnKaliti, string> = {
 
   // ---------- Kirish sahifasi ----------
   'kirish.shior': "Make every day count",
-  'kirish.tavsif': "Plan and finish your daily tasks in one place. Free for everyone.",
+  'kirish.tavsif': "Plan and finish your daily tasks in one place.",
   'kirish.izoh': "Your existing account is enough — no new password needed.",
   'kirish.google': "Continue with Google",
   'kirish.apple': "Continue with Apple",
@@ -1270,5 +1270,4 @@ export const en: Record<MatnKaliti, string> = {
   'tur.otkazish': "Skip",
   'tur.tugatish': "Let’s go!",
   'tur.qaytaKorish': "Replay the guided tour",
-
 }
