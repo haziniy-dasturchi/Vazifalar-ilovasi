@@ -27,6 +27,8 @@ const PUBLIC_PATHS = [
   // MCP server o'zi Bearer token bilan tekshiradi; kuki yo'q, kirish
   // sahifasiga yo'naltirish Claude'ni buzadi (401 kutadi)
   '/api/mcp',
+  // Click to'lov serveri (Prepare/Complete) — kuki yo'q, imzo bilan tekshiriladi
+  '/api/click',
   // Claude ulagichi hujjati — katalog tekshiruvchisi kirishsiz ochadi
   '/claude',
   // MCP rozilik sahifasi kirishni o'zi boshqaradi: har safar Google

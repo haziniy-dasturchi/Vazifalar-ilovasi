@@ -53,7 +53,7 @@ supabase secrets set CLICK_SERVICE_ID=<xizmat ID> CLICK_SECRET_KEY=<maxfiy kalit
 
 **Click → xizmat sozlamalari**
 - Prepare URL va Complete URL ikkalasiga ham:
-  `https://<loyiha>.supabase.co/functions/v1/click`
+  `https://samarali-kun.uz/api/click`
 
 ## 5. Saytdagi ID'lar (Vercel → Environment Variables)
 

@@ -27,6 +27,8 @@ const KOCHIRISH = [
   ['app/auth/callback/route.ts', 'app/auth/callback/route.ts.capacitor-bak'],
   // MCP server va OAuth metama'lumotlari — faqat vebda (Vercel) ishlaydi
   ['app/api/mcp/route.ts', 'app/api/mcp/route.ts.capacitor-bak'],
+  // Click to'lov serveriga o'tkazgich — faqat vebda
+  ['app/api/click/route.ts', 'app/api/click/route.ts.capacitor-bak'],
   [
     'app/.well-known/oauth-protected-resource/route.ts',
     'app/.well-known/oauth-protected-resource/route.ts.capacitor-bak',
