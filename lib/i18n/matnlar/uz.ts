@@ -1245,6 +1245,13 @@ export const uz = {
   'sozlamalar.tovush.sarlavha': "Bajarish tovushi",
   'sozlamalar.tovush.tavsif': "Vazifa bajarilganda qisqa “pliq” va kun yakunidagi tabrik kuyi",
 
+  // ---------- Kelgusi kalendari ----------
+  'kelgusi.oyniTanlash': "Sanani kalendardan tanlash",
+  'kelgusi.oldingiHafta': "Oldingi hafta",
+  'kelgusi.keyingiHafta': "Keyingi hafta",
+  'kelgusi.ertaga': "Ertaga",
+  'kelgusi.ishYoq': "Reja yo‘q",
+
 } as const
 
 export type MatnKaliti = keyof typeof uz

@@ -1229,4 +1229,11 @@ export const en: Record<MatnKaliti, string> = {
   'sozlamalar.tovush.sarlavha': "Completion sound",
   'sozlamalar.tovush.tavsif': "A short “pop” when you finish a task and a little tune when the day is done",
 
+  // ---------- Upcoming calendar ----------
+  'kelgusi.oyniTanlash': "Pick a date from the calendar",
+  'kelgusi.oldingiHafta': "Previous week",
+  'kelgusi.keyingiHafta': "Next week",
+  'kelgusi.ertaga': "Tomorrow",
+  'kelgusi.ishYoq': "Nothing planned",
+
 }

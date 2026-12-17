@@ -1229,4 +1229,11 @@ export const ru: Record<MatnKaliti, string> = {
   'sozlamalar.tovush.sarlavha': "Звук выполнения",
   'sozlamalar.tovush.tavsif': "Короткий «плюх» при выполнении задачи и мелодия, когда день закрыт",
 
+  // ---------- Календарь «Предстоящие» ----------
+  'kelgusi.oyniTanlash': "Выбрать дату в календаре",
+  'kelgusi.oldingiHafta': "Предыдущая неделя",
+  'kelgusi.keyingiHafta': "Следующая неделя",
+  'kelgusi.ertaga': "Завтра",
+  'kelgusi.ishYoq': "Ничего не запланировано",
+
 }

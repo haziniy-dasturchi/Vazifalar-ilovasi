@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useSupabase } from '@/lib/supabase/use-supabase'
 import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
@@ -255,14 +255,22 @@ export function useJarayondagiVazifalar() {
   })
 }
 
-/** Kelgusi: bugundan keyingi muddatli ochiq vazifalar */
+/**
+ * Kelgusi: bugundan keyingi muddatli ochiq vazifalar.
+ *
+ * Sukut — 30 kun (asosiy kesh, optimistik yangilanadi). Kalendarda
+ * uzoqroq sana tanlansa, kengroq oraliq alohida kalit bilan olinadi;
+ * u ham `kalit.vazifalar` ostida, demak har o'zgarishda yangilanadi.
+ * Kengaytirilganda eski ro'yxat ko'rinib turadi — sakramaydi.
+ */
 export function useKelgusiVazifalar(kunSoni = 30) {
   const supabase = useSupabase()
   const { id: men } = useFoydalanuvchi()
 
   return useQuery({
-    queryKey: kalit.kelgusi(),
-    queryFn: () => kelgusiSorovi(supabase, men, kunSoni),
+    queryKey: kunSoni <= 30 ? kalit.kelgusi() : [...kalit.kelgusi(), kunSoni],
+    queryFn: () => kelgusiSorovi(supabase, men, Math.max(30, kunSoni)),
+    placeholderData: keepPreviousData,
   })
 }
 
