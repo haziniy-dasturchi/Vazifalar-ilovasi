@@ -337,6 +337,8 @@ export function TopshiriqlarKorinishi() {
                         qarshiIsm={tf?.qarshi_ism ?? null}
                         vazifaHolati={tf?.vazifa_holati}
                         foiz={tf?.foiz}
+                        boshlanganAt={tf?.boshlangan_at}
+                        sarflangan={tf?.sarflangan}
                         kechikkan={kechikkanmi(x, bugun)}
                         yangiXabar={y?.yangi_xabarlar ?? 0}
                         ochilmagan={Boolean(y?.ochilmagan)}

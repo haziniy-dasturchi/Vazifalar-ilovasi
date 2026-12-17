@@ -44,6 +44,7 @@ import {
 } from './karta'
 import { korinishHolati, takrorMatni } from './holat'
 import { TopshiriqFormasi } from './topshiriq-formasi'
+import { IshTaymeri } from '@/components/vazifa/ish-taymeri'
 import { Yulduzlar } from './yulduzlar'
 import { QarorOynasi, type Qaror } from './qaror-oynasi'
 
@@ -221,6 +222,23 @@ export function TopshiriqSahifasi({ id }: { id: string | null }) {
                 <>
                   <dt className="text-text-faint">{t('tj.baho')}</dt>
                   <dd><Yulduzlar qiymat={topshiriq.baho} /></dd>
+                </>
+              )}
+              {(holat === 'jarayonda' ||
+                (topshiriq.sarflangan_soniya ?? tafsilot?.sarflangan ?? 0) > 0) && (
+                <>
+                  <dt className="text-text-faint">{t('ishVaqti.sarlavha')}</dt>
+                  <dd>
+                    <IshTaymeri
+                      jamgarma={
+                        holat === 'jarayonda'
+                          ? tafsilot?.sarflangan
+                          : (topshiriq.sarflangan_soniya ?? tafsilot?.sarflangan)
+                      }
+                      boshlangan={tafsilot?.boshlangan_at}
+                      jarayonda={holat === 'jarayonda'}
+                    />
+                  </dd>
                 </>
               )}
             </dl>

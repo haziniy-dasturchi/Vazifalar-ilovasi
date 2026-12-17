@@ -30,7 +30,7 @@ async function takrorBajarilganlarSorovi(
 ): Promise<Task[]> {
   const { data: hodisalar, error: hodisaXatosi } = await supabase
     .from('task_events')
-    .select('task_id, created_at')
+    .select('task_id, created_at, duration_seconds')
     .eq('event', 'completed')
     .gte('created_at', boshlanishBoshi)
     .lte('created_at', tugashOxiri)
@@ -59,7 +59,15 @@ async function takrorBajarilganlarSorovi(
     const asl = vazifaMap.get(h.task_id as string)
     if (!asl) continue
     const kun = (h.created_at as string).slice(0, 10)
-    natija.push({ ...asl, status: 'done', completed_at: h.created_at as string, due_date: kun })
+    natija.push({
+      ...asl,
+      status: 'done',
+      completed_at: h.created_at as string,
+      due_date: kun,
+      // Qatordagi hisoblagich keyingi gal uchun nolga tushgan —
+      // o'sha galgi ish vaqti hodisada saqlanadi
+      spent_seconds: h.duration_seconds ?? 0,
+    })
   }
   return natija
 }

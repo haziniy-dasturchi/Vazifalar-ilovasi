@@ -24,6 +24,7 @@ import {
 } from './mutatsiya-sozlamalari'
 import type { Database } from '@/types/database'
 import type { Recurrence, Task } from '@/types/vazifalar'
+import { ishSoniyalari } from '@/lib/ish-vaqti'
 
 /** Barcha vazifa so'rovlari shu ustunlarni qaytaradi */
 const USTUNLAR = '*'
@@ -560,6 +561,7 @@ export function useVazifaYaratish() {
         kun_tartibi: null,
         started_at: holat === 'in_progress' ? hozir : null,
         completed_at: null,
+        spent_seconds: 0,
         // Faqat takrorlanuvchi vazifa bajarilganda to'ladi
         prev_due_date: null,
         notified_at: null,
@@ -808,6 +810,15 @@ export function useVazifaHolati() {
       }
       // started_at faqat boshlanganda yoziladi; boshqa holatda tegilmaydi
       if (holat === 'in_progress') ozgarish.started_at = hozir
+      // Jarayondan chiqsa — o'tgan vaqt jamg'armaga qo'shiladi (bazadagi
+      // `tasks_ish_vaqti` trigger bilan bir xil), taymer to'xtab qoladi
+      if (eskiVazifa?.status === 'in_progress' && holat !== 'in_progress') {
+        ozgarish.spent_seconds = ishSoniyalari(
+          eskiVazifa.spent_seconds,
+          eskiVazifa.started_at,
+          true
+        )
+      }
       // Foiz bazadagi trigger bilan bir xil yuritiladi, shunda doiradagi
       // "suv" darhol to'g'ri ko'rinadi va serverdan kelgach sakramaydi
       if (harakat === 'bajarish') ozgarish.progress = 100
@@ -829,6 +840,7 @@ export function useVazifaHolati() {
         ozgarish.progress = 0
         ozgarish.completed_at = null
         ozgarish.started_at = null
+        ozgarish.spent_seconds = 0
         // Bekor qilinsa shu sanaga qaytariladi — serverda ham
         // shunday yoziladi. Internetsiz bajarib, keyin darhol
         // bekor qilish uchun ham shart.
@@ -883,7 +895,7 @@ export function useVazifaHolati() {
         qc.setQueriesData<Task[]>({ queryKey: kalit.vazifalar }, (eski) =>
           !royxatmi(eski) ? eski : eski.map((v) =>
             avlod.has(v.id) && v.status !== 'planned'
-              ? { ...v, status: 'planned', progress: 0, completed_at: null, started_at: null }
+              ? { ...v, status: 'planned', progress: 0, completed_at: null, started_at: null, spent_seconds: 0 }
               : v
           )
         )

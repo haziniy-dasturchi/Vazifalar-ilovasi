@@ -33,6 +33,7 @@ import {
 import { QarorOynasi, type Qaror } from './qaror-oynasi'
 import { TopshiriqOchirishOynasi } from '@/components/topshiriq/ochirish-oynasi'
 import { KunlikkaQoshish } from './kunlikka-qoshish'
+import { IshTaymeri } from '@/components/vazifa/ish-taymeri'
 
 export function topshiriqYoli(id: string) {
   return `/topshiriq?id=${id}`
@@ -108,6 +109,8 @@ export function TopshiriqKartasi({
   qarshiIsm,
   vazifaHolati,
   foiz,
+  boshlanganAt,
+  sarflangan,
   kechikkan,
   yangiXabar,
   ochilmagan,
@@ -119,6 +122,10 @@ export function TopshiriqKartasi({
   qarshiIsm: string | null
   vazifaHolati: string | null | undefined
   foiz: number | null | undefined
+  /** Vazifa jarayonda bo'lsa — joriy davr boshi (taymer uchun) */
+  boshlanganAt?: string | null
+  /** Oldingi davrlarda jamlangan ish vaqti, soniya */
+  sarflangan?: number | null
   kechikkan: boolean
   yangiXabar: number
   ochilmagan: boolean
@@ -153,7 +160,20 @@ export function TopshiriqKartasi({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <MuhimlikBelgisi muhimlik={topshiriq.muhimlik} />
-        <HolatBelgisi holat={holat} />
+        <span className="flex items-center gap-1.5">
+          {holat === 'jarayonda' ? (
+            <IshTaymeri jamgarma={sarflangan} boshlangan={boshlanganAt} jarayonda />
+          ) : (
+            (holat === 'tekshiruvda' || holat === 'bajarildi') && (
+              <IshTaymeri
+                jamgarma={topshiriq.sarflangan_soniya ?? sarflangan}
+                boshlangan={null}
+                jarayonda={false}
+              />
+            )
+          )}
+          <HolatBelgisi holat={holat} />
+        </span>
       </div>
 
       <h3 className="mt-2.5 flex items-start gap-2 text-[0.9375rem] leading-snug font-semibold text-text-strong sm:text-base">

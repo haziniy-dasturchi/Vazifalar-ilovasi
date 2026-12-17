@@ -1,5 +1,6 @@
 'use client'
 
+import { IshTaymeri } from '@/components/vazifa/ish-taymeri'
 import { useState } from 'react'
 import {
   ChevronRight,
@@ -334,6 +335,19 @@ export function VazifaQatori({
           </div>
           )}
         </div>
+
+        {/*
+          Jarayondagi ish — o'ng burchakda jonli taymer. Bajarilgan
+          ishda (Bugun, Hisobot) qancha vaqt ketgani qotgan holda.
+        */}
+        {(jarayonda || (bajarilgan && (vazifa.spent_seconds ?? 0) > 0)) && (
+          <IshTaymeri
+            jamgarma={vazifa.spent_seconds}
+            boshlangan={vazifa.started_at}
+            jarayonda={jarayonda}
+            className="self-center"
+          />
+        )}
 
         {/* Holat tugmasi */}
         {!bajarilgan && (

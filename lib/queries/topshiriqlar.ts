@@ -598,6 +598,10 @@ export type TopshiriqTafsiloti = {
   vazifa_holati: string | null
   foiz: number | null
   ochirilganmi: boolean
+  /** Vazifa hozir jarayonda bo'lsa — shu davr boshlangan payt (taymer uchun) */
+  boshlangan_at?: string | null
+  /** Oldingi davrlarda jamlangan ish vaqti, soniya */
+  sarflangan?: number | null
 }
 
 /**

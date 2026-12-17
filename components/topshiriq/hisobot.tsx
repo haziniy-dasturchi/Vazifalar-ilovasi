@@ -23,6 +23,7 @@ import { kechikkanmi, xodimlarHisoboti } from '@/lib/topshiriq-yordam'
 import type { Topshiriq } from '@/types/vazifalar'
 import { HOLAT_USLUBI, type KorinishHolati } from './holat'
 import { Avatar } from './karta'
+import { davomiylikMatni } from '@/components/vazifa/ish-taymeri'
 
 export const KARTA_FILTRLARI = [
   'yangi',
@@ -160,6 +161,9 @@ export function XodimlarHisoboti({
                 {x.muddatida != null && <span>{t('tj.muddatida', { foiz: x.muddatida })}</span>}
                 {x.ortachaSoat != null && (
                   <span>{t('tj.ortachaVaqt', { vaqt: davomiylik(x.ortachaSoat, t) })}</span>
+                )}
+                {x.ortachaIsh != null && (
+                  <span>{t('tj.ortachaIsh', { vaqt: davomiylikMatni(x.ortachaIsh, t) })}</span>
                 )}
               </p>
             </button>

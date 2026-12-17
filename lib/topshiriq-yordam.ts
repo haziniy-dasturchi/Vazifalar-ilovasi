@@ -24,6 +24,8 @@ export type XodimHisoboti = {
   muddatida: number | null
   /** Yuborilgandan topshirilgunicha o'rtacha soat */
   ortachaSoat: number | null
+  /** Ijrochi "Jarayonda" holatida ishlagan o'rtacha vaqt, soniya */
+  ortachaIsh: number | null
   ortachaBaho: number | null
 }
 
@@ -56,6 +58,9 @@ export function xodimlarHisoboti(royxat: Topshiriq[], bugun: string): XodimHisob
           3_600_000
       )
       .filter((s) => s >= 0)
+    const ishVaqtlari = g
+      .map((t) => t.sarflangan_soniya ?? 0)
+      .filter((s) => s > 0)
     const baholar = g.map((t) => t.baho).filter((b): b is number => b != null)
 
     natija.push({
@@ -67,6 +72,9 @@ export function xodimlarHisoboti(royxat: Topshiriq[], bugun: string): XodimHisob
       rad: g.filter((t) => t.holat === 'rad').length,
       muddatida: muddatli.length ? Math.round((vaqtida.length / muddatli.length) * 100) : null,
       ortachaSoat: soatlar.length ? soatlar.reduce((a, b) => a + b, 0) / soatlar.length : null,
+      ortachaIsh: ishVaqtlari.length
+        ? ishVaqtlari.reduce((a, b) => a + b, 0) / ishVaqtlari.length
+        : null,
       ortachaBaho: baholar.length
         ? Math.round((baholar.reduce((a, b) => a + b, 0) / baholar.length) * 10) / 10
         : null,

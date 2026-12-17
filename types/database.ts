@@ -267,6 +267,7 @@ export type Database = {
       task_events: {
         Row: {
           created_at: string
+          duration_seconds: number | null
           event: string
           folder_id: string | null
           id: string
@@ -275,6 +276,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          duration_seconds?: number | null
           event: string
           folder_id?: string | null
           id?: string
@@ -283,6 +285,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          duration_seconds?: number | null
           event?: string
           folder_id?: string | null
           id?: string
@@ -402,6 +405,7 @@ export type Database = {
           section_id: string | null
           sort_order: number
           started_at: string | null
+          spent_seconds: number
           status: string
           title: string
           updated_at: string
@@ -431,6 +435,7 @@ export type Database = {
           section_id?: string | null
           sort_order?: number
           started_at?: string | null
+          spent_seconds?: number
           status?: string
           title: string
           updated_at?: string
@@ -460,6 +465,7 @@ export type Database = {
           section_id?: string | null
           sort_order?: number
           started_at?: string | null
+          spent_seconds?: number
           status?: string
           title?: string
           updated_at?: string

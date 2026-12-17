@@ -12,8 +12,10 @@ import {
   Flame,
   FolderOpen,
   Pin,
+  Timer,
   TriangleAlert,
 } from 'lucide-react'
+import { davomiylikMatni } from '@/components/vazifa/ish-taymeri'
 import { Sahifa } from '@/components/app/sahifa'
 import { useT } from '@/components/app/til-provayder'
 import { BoshHolat, XatoHolati, Yuklanmoqda } from '@/components/ui/holatlar'
@@ -179,6 +181,11 @@ function HisobotMazmuni() {
           v.completed_at.slice(0, 10) <= tugash
       ),
     [vazifalar, boshlanish, tugash]
+  )
+
+  const jamiIshSoniya = useMemo(
+    () => bajarilganlar.reduce((s, v) => s + (v.spent_seconds ?? 0), 0),
+    [bajarilganlar]
   )
 
   const rejaDoirasida = useMemo(
@@ -383,6 +390,14 @@ function HisobotMazmuni() {
               bosilganda={() => qolToggle('kechikkan')}
             />
           </div>
+
+          {/* Bajarilgan ishlarga "Jarayonda" holatida ketgan jami vaqt */}
+          {jamiIshSoniya > 0 && (
+            <p className="mt-3 flex items-center gap-2 px-1 text-sm text-text-muted">
+              <Timer className="size-4 shrink-0 text-[#d97706]" aria-hidden />
+              {t('ishVaqti.jami', { vaqt: davomiylikMatni(jamiIshSoniya, t) })}
+            </p>
+          )}
 
           {ochiqKarta && (
             <VazifaRoyxati

@@ -180,6 +180,8 @@ export type Topshiriq = {
   baho?: number | null
   /** Jamoa ichida yuborilgani uchun o'zi qabul qilingan */
   avto_qabul?: boolean
+  /** Ijrochi vazifa ustida "Jarayonda" bo'lgan jami vaqt, soniya (bajarilganda yoziladi) */
+  sarflangan_soniya?: number | null
 }
 
 export const TOPSHIRIQ_TAKRORLARI = ['kunlik', 'haftalik', 'oylik'] as const
