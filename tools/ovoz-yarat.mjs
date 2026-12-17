@@ -4,7 +4,15 @@
 // Matnlar: lib/ovoz-matnlari.json (kalit → o'zbekcha og'zaki matn).
 // Natija:  public/ovoz/uz/<kalit>.mp3 va lib/ovoz-royxati.ts.
 //
-// Ikki yo'l:
+// Uch yo'l:
+//
+// 0) ElevenLabs (eng tabiiy, urg'u va intonatsiya bilan) — kalit
+//    .secrets/elevenlabs.txt da: 1-qator — API kalit, 2-qator — ovoz
+//    ID'si (elevenlabs.io → Voices → ovoz → ID). Yoki:
+//      $env:ELEVENLABS_API_KEY="..."; $env:ELEVENLABS_VOICE="..."
+//      $env:ELEVENLABS_MODEL="eleven_v3"   # sukut
+//      node tools/ovoz-yarat.mjs --faqat tur-salom   # avval bittasini eshiting
+//    Kalit bo'lsa, Azure o'rniga shu ishlatiladi.
 //
 // 1) Avtomatik — Azure'ning o'zbekcha neyron ovozi (uz-UZ-MadinaNeural
 //    yoki uz-UZ-SardorNeural):
@@ -123,10 +131,28 @@ if (!faqatRoyxat) {
   } catch {
     // fayl yo'q — muhit o'zgaruvchilari ishlatiladi
   }
+  // ElevenLabs: 1-qator — API kalit, 2-qator — ovoz ID'si
+  let eleven = []
+  try {
+    eleven = readFileSync(join(ildiz, '.secrets', 'elevenlabs.txt'), 'utf8')
+      .split(/\r?\n/)
+      .map((q) => q.trim())
+      .filter(Boolean)
+  } catch {
+    // ElevenLabs sozlanmagan
+  }
+  const EL_KALIT = process.env.ELEVENLABS_API_KEY || eleven[0]
+  const EL_OVOZ = process.env.ELEVENLABS_VOICE || eleven[1]
+  const EL_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_v3'
+
   const MINTAQA = process.env.AZURE_TTS_REGION || fayldan[0]
   const KALIT = process.env.AZURE_TTS_KEY || fayldan[1]
   const OVOZ = process.env.OVOZ || 'uz-UZ-MadinaNeural'
-  if (!KALIT || !MINTAQA) {
+  if (EL_KALIT && !EL_OVOZ) {
+    console.error('ElevenLabs ovoz ID si kerak (.secrets/elevenlabs.txt 2-qatori yoki ELEVENLABS_VOICE).')
+    process.exit(1)
+  }
+  if (!EL_KALIT && (!KALIT || !MINTAQA)) {
     console.error('AZURE_TTS_KEY va AZURE_TTS_REGION kerak (yoki --royxat bilan qo‘lda yozilgan fayllar).')
     process.exit(1)
   }
@@ -138,6 +164,30 @@ if (!faqatRoyxat) {
     if (faqat && kalit !== faqat) continue
     const fayl = join(papka, `${kalit}.mp3`)
     if (!qayta && !faqat && existsSync(fayl)) continue
+    if (EL_KALIT) {
+      const j = await fetch(
+        `https://api.elevenlabs.io/v1/text-to-speech/${EL_OVOZ}?output_format=mp3_44100_64`,
+        {
+          method: 'POST',
+          headers: { 'xi-api-key': EL_KALIT, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: matn,
+            model_id: EL_MODEL,
+            language_code: 'uz',
+            // Barqarorlik o'rtacha — jonli intonatsiya, lekin "o'ynab" ketmaydi
+            voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.25, speed: 0.95 },
+          }),
+        }
+      )
+      if (!j.ok) {
+        console.error(`✗ ${kalit}: ${j.status} ${(await j.text()).slice(0, 300)}`)
+        process.exitCode = 1
+        continue
+      }
+      writeFileSync(fayl, Buffer.from(await j.arrayBuffer()))
+      console.log(`✓ ${kalit} (ElevenLabs)`)
+      continue
+    }
     // Biroz sekinroq va iliqroq — birinchi marta ko'rayotgan odam uchun
     const ssml =
       `<speak version="1.0" xml:lang="uz-UZ"><voice name="${OVOZ}">` +

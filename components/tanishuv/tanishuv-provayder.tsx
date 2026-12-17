@@ -42,12 +42,15 @@ import type { Folder, Section, Task } from '@/types/vazifalar'
 import { KutibOlish, type KutibOlishNatijasi } from './kutib-olish'
 import { DarslarPaneli } from './darslar-paneli'
 import { MaslahatPufagi } from './maslahat-pufagi'
+import { BolimlarTuri } from './bolimlar-turi'
 
 type TanishuvKonteksti = {
   holat: TanishuvHolati | null
   saqla: (ozgarish: Partial<TanishuvHolati>) => void
   /** Hammasini boshidan: kutib olish ekranlari yana chiqadi */
   qaytaBoshlash: () => void
+  /** Bo'limlar bo'ylab ovozli turni qayta ko'rsatish (Yo'riqnomadan) */
+  turniBoshla: () => void
 }
 
 const Kontekst = createContext<TanishuvKonteksti | null>(null)
@@ -536,12 +539,33 @@ export function TanishuvProvayder({ children }: { children: React.ReactNode }) {
 
   const hammasiTayyor = faol && DARSLAR.every((d) => bajarilgan.includes(d))
 
+  // ---------------------------------------------------------------
+  // Bo'limlar bo'ylab ovozli tur — kutib olishdan keyin bir marta,
+  // keyin istalgan payt Yo'riqnomadan
+  // ---------------------------------------------------------------
+  const [turQolda, setTurQolda] = useState(false)
+  const turniBoshla = useCallback(() => setTurQolda(true), [])
+  const turniTugat = useCallback(() => {
+    setTurQolda(false)
+    if (!holatRef.current?.turKorildi) saqla({ turKorildi: true })
+  }, [saqla])
+
   const qiymat = useMemo(
-    () => ({ holat, saqla, qaytaBoshlash }),
-    [holat, saqla, qaytaBoshlash]
+    () => ({ holat, saqla, qaytaBoshlash, turniBoshla }),
+    [holat, saqla, qaytaBoshlash, turniBoshla]
   )
 
   const kutibOlishOchiq = tayyor && kutibOlishKerak(holat)
+  const turOchiq =
+    turQolda ||
+    Boolean(
+      tayyor &&
+        !kutibOlishOchiq &&
+        !yaratilmoqda &&
+        holat?.kutibOlindi &&
+        !holat.turKorildi &&
+        (!holat.eski || holat.qolda)
+    )
 
   return (
     <Kontekst.Provider value={qiymat}>
@@ -549,7 +573,9 @@ export function TanishuvProvayder({ children }: { children: React.ReactNode }) {
 
       {kutibOlishOchiq && <KutibOlish tugat={kutibOlishniTugat} />}
 
-      {!kutibOlishOchiq && faol && (
+      {turOchiq && <BolimlarTuri tugat={turniTugat} />}
+
+      {!kutibOlishOchiq && !turOchiq && faol && (
         <DarslarPaneli
           holat={holat!}
           yangiYutuq={yangiYutuq}
@@ -569,7 +595,7 @@ export function TanishuvProvayder({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {!kutibOlishOchiq && !yangiYutuq && holat && (!holat.eski || holat.qolda) && holat.kutibOlindi && (
+      {!kutibOlishOchiq && !turOchiq && !yangiYutuq && holat && (!holat.eski || holat.qolda) && holat.kutibOlindi && (
         <MaslahatPufagi holat={holat} saqla={saqla} />
       )}
     </Kontekst.Provider>

@@ -18,6 +18,7 @@ import {
   Send,
   Settings,
   Sun,
+  Volume2,
 } from 'lucide-react'
 import { Sahifa } from '@/components/app/sahifa'
 import { useT } from '@/components/app/til-provayder'
@@ -390,19 +391,28 @@ function TanishuvKartasi() {
   const t = useT()
   const tanishuv = useTanishuv()
   if (!tanishuv) return null
-  const { holat, saqla, qaytaBoshlash } = tanishuv
+  const { holat, saqla, qaytaBoshlash, turniBoshla } = tanishuv
   const davomEtsaBoladi = davomEttirsaBoladi(holat)
 
   return (
-    <div className="mb-6 flex flex-col gap-4 rounded-2xl border-2 border-amber-300/60 bg-amber-400/10 p-5 sm:flex-row sm:items-center">
+    <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-amber-300/60 bg-amber-400/10 p-5">
       <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-2xl" aria-hidden>
         🎓
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[12rem] flex-1">
         <p className="font-semibold text-text-strong">{t('tanishuv.yoriqnoma.s')}</p>
         <p className="mt-0.5 text-sm leading-relaxed text-text-muted">{t('tanishuv.yoriqnoma.m', { n: DARSLAR.length })}</p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
+        {/* Bo'limlar bo'ylab ovozli tur — istalgan payt qayta */}
+        <button
+          type="button"
+          onClick={turniBoshla}
+          className="flex cursor-pointer items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-semibold text-text-strong transition hover:bg-surface-muted"
+        >
+          <Volume2 className="size-4" aria-hidden />
+          {t('tur.qaytaKorish')}
+        </button>
         {davomEtsaBoladi && (
           <button
             type="button"

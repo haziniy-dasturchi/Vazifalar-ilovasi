@@ -66,6 +66,7 @@ export function MobilSarlavha() {
           onClick={() => setOchiq((v) => !v)}
           aria-expanded={ochiq}
           aria-label={t('nav.profilMenyusi')}
+          data-tur="profil"
           className="flex size-11 min-h-0 items-center justify-center rounded-full"
         >
           {rasm ? (

@@ -118,6 +118,8 @@ export type TanishuvHolati = {
    * belgi bilan ko'rinadi — o'z-o'zidan chiqib qolmasligi uchun.
    */
   qolda?: boolean
+  /** Bo'limlar bo'ylab ovozli tur ko'rildi yoki o'tkazib yuborildi */
+  turKorildi?: boolean
 }
 
 const LOKAL_KALIT = 'samara.tanishuv'
@@ -169,6 +171,7 @@ export function birlashtir(
     kutibOlindi: a.kutibOlindi || b.kutibOlindi,
     yopilgan: a.yopilgan || b.yopilgan,
     tugadi: a.tugadi || b.tugadi,
+    turKorildi: a.turKorildi || b.turKorildi,
     // Qurilmadagi (eng so'nggi) tanlov ustun: tugatgach o'chirilgan belgi
     // boshqa qurilmadagi eski nusxa bilan qayta yoqilib qolmasin
     qolda: a.qolda ?? b.qolda,

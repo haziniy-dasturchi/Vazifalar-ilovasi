@@ -261,6 +261,7 @@ export function YonPanel() {
               <li key={manzil}>
                 <Link
                   href={manzil}
+                  data-tur={manzil}
                   aria-current={faol ? 'page' : undefined}
                   className={`flex min-h-touch items-center gap-3 rounded-xl px-3 text-base font-medium transition ${
                     faol
@@ -285,6 +286,7 @@ export function YonPanel() {
           <li>
             <Link
               href="/topshiriqlar"
+              data-tur="/topshiriqlar"
               aria-current={yol === '/topshiriqlar' ? 'page' : undefined}
               className={`relative flex min-h-touch items-center gap-3 rounded-xl px-3 text-base transition ${
                 yol === '/topshiriqlar'
@@ -317,6 +319,7 @@ export function YonPanel() {
       */}
       {loyihalarPapkasi && (
         <nav
+          data-tur="loyihalar"
           aria-label={t('loyiha.bolimi')}
           className="mt-6 shrink-0 px-3"
         >
@@ -328,6 +331,7 @@ export function YonPanel() {
       )}
 
       <div
+        data-tur="papkalar"
         className="mt-6 flex items-center justify-between px-6 pb-1"
       >
         <h2 className="text-xs font-semibold tracking-wide text-text-faint uppercase">

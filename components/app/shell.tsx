@@ -181,6 +181,7 @@ function QoshishTugmasi({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label={t('vazifa.yangi')}
+      data-tur="qoshish"
       className="fixed right-5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-float transition active:scale-95 md:right-8 md:bottom-8"
     >
       <Plus className="size-7" aria-hidden />

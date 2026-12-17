@@ -84,6 +84,7 @@ export function ProfilMenyu() {
         type="button"
         onClick={() => setOchiq((v) => !v)}
         aria-expanded={ochiq}
+        data-tur="profil"
         className="flex w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-surface-muted"
       >
         {rasm ? (

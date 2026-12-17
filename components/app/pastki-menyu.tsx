@@ -34,6 +34,7 @@ export function PastkiMenyu() {
             <li key={manzil} className="min-w-0 flex-1">
               <Link
                 href={manzil}
+                data-tur={manzil}
                 aria-current={faol ? 'page' : undefined}
                 className={`flex min-h-touch flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-medium transition ${
                   faol ? 'text-brand-onsoft' : 'text-text-faint'
@@ -62,6 +63,7 @@ export function PastkiMenyu() {
         <li className="min-w-0 flex-1 border-l border-border-subtle">
           <Link
             href="/topshiriqlar"
+            data-tur="/topshiriqlar"
             aria-current={topshiriqFaol ? 'page' : undefined}
             className={`flex min-h-touch flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-medium transition ${
               topshiriqFaol ? 'text-brand-onsoft' : 'text-text-faint'

@@ -1252,6 +1252,35 @@ export const uz = {
   'kelgusi.ertaga': "Ertaga",
   'kelgusi.ishYoq': "Reja yo‘q",
 
+  // ---------- Bo‘limlar bo‘ylab ovozli tur ----------
+  'tur.salom.s': "Ilova bilan tanishamiz",
+  'tur.salom.m': "Bir daqiqada har bir bo‘limni ko‘rsatib chiqaman. Ovoz bilan tushuntiraman — istasangiz o‘chirib qo‘ying.",
+  'tur.bugun.s': "Bugun",
+  'tur.bugun.m': "Sanasi bugun bo‘lgan ishlar shu yerga o‘zi tushadi. Kechikkanlari qizil rangda, eng tepada turadi.",
+  'tur.jarayonda.s': "Jarayonda",
+  'tur.jarayonda.m': "Hozir qilayotgan ishlaringiz. Vazifadagi ▶ tugmasini bossangiz, u shu yerga o‘tadi.",
+  'tur.kelgusi.s': "Kelgusi",
+  'tur.kelgusi.m': "Oldingi kunlar rejasi. Tepadagi kalendardan istalgan sanani tanlab, o‘sha kunga o‘tasiz.",
+  'tur.korish.s': "Ko‘rish",
+  'tur.korish.m': "Papkalar, kechki reja, hisobot va sozlamalar — hammasi bir sahifada.",
+  'tur.topshiriqlar.s': "Topshiriqlar",
+  'tur.topshiriqlar.m': "Hamkasbingiz yoki oilangizga ish yuborasiz va qanday bajarilayotganini kuzatasiz.",
+  'tur.loyihalar.s': "Loyihalar",
+  'tur.loyihalar.m': "Katta ishni bosqichlarga bo‘ling — har bir loyihaning bajarilish foizi ko‘rinib turadi.",
+  'tur.papkalar.s': "Papkalar",
+  'tur.papkalar.m': "Ishlaringizni mavzu bo‘yicha ajrating: ish, o‘qish, uy. Yangi papka — «+» tugmasi.",
+  'tur.qoshish.s': "Yangi vazifa",
+  'tur.qoshish.m': "Shu yashil tugma bilan istalgan sahifadan bir zumda vazifa qo‘shasiz.",
+  'tur.profil.s': "Profil menyusi",
+  'tur.profil.m': "Ismingizni bossangiz: sozlamalar, obuna, loyihani qo‘llab-quvvatlash va arxiv.",
+  'tur.yakun.s': "Tayyor!",
+  'tur.yakun.m': "Endi o‘zingiz sinab ko‘ring. Bu turni Sozlamalar → Yo‘riqnoma bo‘limidan istalgan payt qayta ko‘rasiz.",
+  'tur.keyingi': "Keyingi",
+  'tur.orqaga': "Orqaga",
+  'tur.otkazish': "O‘tkazib yuborish",
+  'tur.tugatish': "Boshladik!",
+  'tur.qaytaKorish': "Ovozli turni ko‘rish",
+
 } as const
 
 export type MatnKaliti = keyof typeof uz
