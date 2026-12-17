@@ -27,7 +27,7 @@ const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@samara.app'
 
 webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE)
 
-type XabarYoli = '/bugun' | '/topshiriqlar' | `/topshiriq?id=${string}`
+type XabarYoli = '/bugun' | '/topshiriqlar' | '/obuna' | `/topshiriq?id=${string}`
 
 type Obuna = {
   platform: string
@@ -194,11 +194,13 @@ Deno.serve(async () => {
   const vazifaNatija = await vazifalarniYubor(sb)
   const topshiriqNatija = await topshiriqlarniYubor(sb)
   const xabarNatija = await topshiriqXabarlariniYubor(sb)
+  const obunaNatija = await obunaEslatmalariniYubor(sb)
 
   return Response.json({
     vazifalar: vazifaNatija,
     topshiriqlar: topshiriqNatija,
     xabarlar: xabarNatija,
+    obuna: obunaNatija,
   })
 })
 
@@ -251,6 +253,67 @@ async function topshiriqXabarlariniYubor(
   }
   await eskirganObunalarniTozala(sb, eskirganEndpointlar, eskirganFcmTokenlar)
   return { yuborildi, xabarlar: belgilanadi.size }
+}
+
+/**
+ * Samarali kun tugashiga 10, 5 va 1 kun qolganda — "uzaytiring".
+ * Kimga va qachon — bazada (`kutilayotgan_obuna_eslatmalari`):
+ * Toshkent vaqti 10:00 dan keyin, har muddat uchun bir marta.
+ * Matn to'lagan va hali to'lamagan (sovg'a/sinov) odamga har xil.
+ */
+export function obunaEslatmaMatni(kun: number, tolagan: boolean): { sarlavha: string; matn: string } {
+  const qachon = kun === 1 ? 'ertaga' : `${kun} kundan keyin`
+  if (tolagan) {
+    return {
+      sarlavha: `Obunangiz ${qachon} tugaydi`,
+      matn: 'Hisobot, loyihalar va topshiriqlar to‘xtab qolmasligi uchun Samarali kunni uzaytiring.',
+    }
+  }
+  return {
+    sarlavha: `Sovg‘a muddati ${qachon} tugaydi`,
+    matn: 'Samarali kunni davom ettiring — oyiga atigi 4 900 so‘m. Ma’lumotlaringiz o‘chmaydi.',
+  }
+}
+
+async function obunaEslatmalariniYubor(
+  sb: ReturnType<typeof createClient>
+): Promise<{ yuborildi: number; odamlar: number }> {
+  const { data, error } = await sb.rpc('kutilayotgan_obuna_eslatmalari')
+  // Migratsiya hali qo'llanmagan bo'lsa — jim o'tamiz
+  if (error) return { yuborildi: 0, odamlar: 0 }
+
+  type Eslatma = Obuna & { user_id: string; tugash: string; kun: number; tolagan: boolean }
+  const eslatmalar = (data ?? []) as Eslatma[]
+  if (eslatmalar.length === 0) return { yuborildi: 0, odamlar: 0 }
+
+  let yuborildi = 0
+  const belgilanadi = new Map<string, Eslatma>()
+  const eskirganEndpointlar: string[] = []
+  const eskirganFcmTokenlar: string[] = []
+
+  await Promise.all(
+    eslatmalar.map(async (e) => {
+      const { sarlavha, matn } = obunaEslatmaMatni(e.kun, e.tolagan)
+      const natija = await bittaYubor(e, sarlavha, matn, '/obuna')
+      if (natija.yubordi) {
+        yuborildi++
+        belgilanadi.set(`${e.user_id}|${e.tugash}|${e.kun}`, e)
+      }
+      if (natija.eskirganmi) {
+        if (e.platform === 'web' && e.endpoint) eskirganEndpointlar.push(e.endpoint)
+        if (e.platform !== 'web' && e.fcm_token) eskirganFcmTokenlar.push(e.fcm_token)
+      }
+    })
+  )
+
+  // Bir qurilmaga yetsa — shu muddat uchun yuborilgan hisoblanadi
+  await Promise.all(
+    [...belgilanadi.values()].map((e) =>
+      sb.rpc('obuna_eslatmasi_yuborildi', { p_user: e.user_id, p_tugash: e.tugash, p_kun: e.kun })
+    )
+  )
+  await eskirganObunalarniTozala(sb, eskirganEndpointlar, eskirganFcmTokenlar)
+  return { yuborildi, odamlar: belgilanadi.size }
 }
 
 async function vazifalarniYubor(

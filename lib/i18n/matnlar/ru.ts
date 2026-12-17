@@ -1174,6 +1174,7 @@ export const ru: Record<MatnKaliti, string> = {
   'tarif.uzaytirishIzoh': "Оплата следующего периода — после окончания текущего",
   'tarif.obunaBolish': "Оформить подписку",
   'tarif.obunaBolishIzoh': "Активируется сразу после оплаты",
+  'tarif.sovgadanKeyinIzoh': "Начнётся {sana}, после окончания подарочного периода — подарочные дни не сгорают",
   'tarif.davrUchun': "Период оплаты",
   'tarif.tarix': "История платежей",
   'tarif.tolanganSana': "Оплачено: {sana}",

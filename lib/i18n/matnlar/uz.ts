@@ -1190,6 +1190,7 @@ export const uz = {
   'tarif.uzaytirishIzoh': "Joriy obunangiz tugagach, keyingi davr uchun to‘lov",
   'tarif.obunaBolish': "Samarali kunga obuna bo‘lish",
   'tarif.obunaBolishIzoh': "To‘lovdan so‘ng darhol faollashadi",
+  'tarif.sovgadanKeyinIzoh': "Sovg‘a muddati tugagach, {sana} dan boshlanadi — sovg‘a kunlaringiz kuymaydi",
   'tarif.davrUchun': "To‘lov davri",
   'tarif.tarix': "To‘lovlar tarixi",
   'tarif.tolanganSana': "To‘langan: {sana}",

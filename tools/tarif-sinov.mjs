@@ -54,6 +54,12 @@ async function xatoMatni(id, sql) {
 }
 const bir = async (id, sql) => (await sifatida(id, sql)).rows[0]
 
+// Umumiy sovg'a muddati (1-fevral 2027) — hozir hamma Samarali kunda
+const sv = await bir(A, 'select * from public.mening_tarifim()')
+tekshir('Sovg‘a davrida eski foydalanuvchi ham Samarali kun', sv.samarali === true && sv.sovga === true)
+// Qolgan tekshiruvlar sovg'a TUGAGAN holat uchun
+await db.exec(`create or replace function public.tarif_sovga_tugash() returns timestamptz language sql immutable as $$ select '2000-01-01'::timestamptz $$;`)
+
 tekshir('Eski foydalanuvchi — Oddiy kun', (await bir(A, 'select * from public.mening_tarifim()')).samarali === false)
 const bt = await bir(B, 'select * from public.mening_tarifim()')
 tekshir('Yangi foydalanuvchi — 14 kun sinov', bt.samarali === true && bt.sinov === true)

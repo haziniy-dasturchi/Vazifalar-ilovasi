@@ -1174,6 +1174,7 @@ export const en: Record<MatnKaliti, string> = {
   'tarif.uzaytirishIzoh': "Pays for the next period, after your current one ends",
   'tarif.obunaBolish': "Subscribe to Productive day",
   'tarif.obunaBolishIzoh': "Activated right after payment",
+  'tarif.sovgadanKeyinIzoh': "Starts on {sana}, when your gift period ends — you don’t lose any gift days",
   'tarif.davrUchun': "Covers",
   'tarif.tarix': "Payment history",
   'tarif.tolanganSana': "Paid: {sana}",

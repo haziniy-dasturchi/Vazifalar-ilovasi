@@ -27,6 +27,8 @@ export type Tarif = {
   tugash: string | null
   /** Faqat ro'yxatdan o'tish sinovi tufayli */
   sinov: boolean
+  /** Umumiy sovg'a muddati tufayli (1-fevralgacha) */
+  sovga: boolean
 }
 
 type Natija = PromiseLike<{ data: unknown; error: { message: string } | null }>
@@ -51,6 +53,7 @@ export function useTarif() {
         samarali: Boolean(q?.samarali),
         tugash: q?.tugash ?? null,
         sinov: Boolean(q?.sinov),
+        sovga: Boolean(q?.sovga),
       }
     },
   })

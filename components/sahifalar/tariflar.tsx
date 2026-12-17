@@ -76,7 +76,7 @@ export function TariflarKorinishi() {
       ? 'oddiy'
       : tolangan
         ? 'obuna'
-        : tarif.sinov
+        : tarif.sinov && !tarif.sovga
           ? 'sinov'
           : 'sovga'
 
@@ -120,7 +120,9 @@ export function TariflarKorinishi() {
           />
         </div>
 
-        {tolovKorinadi && <ObunaTolovi tugash={samarali ? (tarif?.tugash ?? null) : null} />}
+        {tolovKorinadi && (
+          <ObunaTolovi tugash={samarali ? (tarif?.tugash ?? null) : null} tolagan={tolangan} />
+        )}
 
         {tolovlar.length > 0 && <TolovlarTarixi tolovlar={tolovlar} />}
 
@@ -265,7 +267,7 @@ function TarifKartasi({
 }
 
 /** Saytda: davr tanlash va Payme/Click orqali to'lash */
-function ObunaTolovi({ tugash }: { tugash: string | null }) {
+function ObunaTolovi({ tugash, tolagan }: { tugash: string | null; tolagan: boolean }) {
   const t = useT()
   const supabase = useSupabase()
   const qc = useQueryClient()
@@ -359,10 +361,14 @@ function ObunaTolovi({ tugash }: { tugash: string | null }) {
 
       <div>
         <h2 className="font-semibold text-text-strong">
-          {uzaytirish ? t('tarif.uzaytirish') : t('tarif.obunaBolish')}
+          {tolagan ? t('tarif.uzaytirish') : t('tarif.obunaBolish')}
         </h2>
         <p className="mt-0.5 text-sm text-text-muted">
-          {uzaytirish ? t('tarif.uzaytirishIzoh') : t('tarif.obunaBolishIzoh')}
+          {tolagan
+            ? t('tarif.uzaytirishIzoh')
+            : uzaytirish
+              ? t('tarif.sovgadanKeyinIzoh', { sana: toliqSana(tugash!) })
+              : t('tarif.obunaBolishIzoh')}
         </p>
       </div>
 
