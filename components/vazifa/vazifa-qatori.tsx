@@ -31,6 +31,7 @@ import {
 } from '@/lib/sana'
 import { eskidanRrule, takrorMatni, vazifaningKeyingiSanasi } from '@/lib/takrorlanish'
 import { useT } from '@/components/app/til-provayder'
+import { vazifaBajarildi } from '@/lib/galaba'
 import type { Task } from '@/types/vazifalar'
 
 /** Vaqt holatiga qarab rang: o'tgan — qizil, yaqin — sariq, kelgusi — yashil */
@@ -152,7 +153,14 @@ export function VazifaQatori({
             bajarilgan foizga qarab "suv" bilan to'ladi */}
         <button
           type="button"
-          onClick={() => harakat(bajarilgan ? 'qaytarish' : 'bajarish')}
+          onClick={(e) => {
+            if (!bajarilgan) {
+              // "Pliq" va doiracha ustida kichik konfetti (lib/galaba.ts)
+              const r = e.currentTarget.getBoundingClientRect()
+              vazifaBajarildi(r.left + r.width / 2, r.top + r.height / 2)
+            }
+            void harakat(bajarilgan ? 'qaytarish' : 'bajarish')
+          }}
           aria-label={
             bajarilgan
               ? t('vazifa.rejagaQaytarish')

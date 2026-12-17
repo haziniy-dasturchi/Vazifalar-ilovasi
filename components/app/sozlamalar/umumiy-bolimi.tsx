@@ -1,13 +1,14 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Check, LocateFixed } from 'lucide-react'
+import { Check, LocateFixed, Volume2, VolumeX } from 'lucide-react'
 import { SozlamaKartasi } from './karta'
 import { useToast } from '@/components/ui/toast'
 import { useT, useTil } from '@/components/app/til-provayder'
 import { useProfil, useProfilYangilash } from '@/lib/queries/profil'
 import { TILLAR, matn, type Til } from '@/lib/i18n'
 import { tilniSaqla } from '@/lib/til-saqlash'
+import { pliq, tovushniYoq, useGalabaTovushi } from '@/lib/galaba'
 
 /** Brauzer ro'yxat bermasa — kamida shular bo'lsin */
 const ZAXIRA_MINTAQALAR = [
@@ -166,6 +167,46 @@ export function UmumiyBolimi() {
           )}
         </div>
       </SozlamaKartasi>
+
+      <TovushKartasi />
     </div>
+  )
+}
+
+/** Vazifa bajarilgandagi "pliq" va kunlik tabrik kuyi (lib/galaba.ts) */
+function TovushKartasi() {
+  const t = useT()
+  const yoqilgan = useGalabaTovushi()
+  const Ikonka = yoqilgan ? Volume2 : VolumeX
+  return (
+    <SozlamaKartasi sarlavha={t('sozlamalar.tovush.sarlavha')}>
+      <div className="flex items-center gap-3">
+        <Ikonka className="size-5 shrink-0 text-text-muted" aria-hidden />
+        <p className="flex-1 text-sm leading-relaxed text-text-muted">
+          {t('sozlamalar.tovush.tavsif')}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            tovushniYoq(!yoqilgan)
+            // Yoqilganda qanday eshitilishini darhol bilsin
+            if (!yoqilgan) pliq()
+          }}
+          role="switch"
+          aria-checked={yoqilgan}
+          aria-label={t('sozlamalar.tovush.sarlavha')}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+            yoqilgan ? 'bg-brand-primary' : 'bg-surface-sunken'
+          }`}
+          style={{ minHeight: 0 }}
+        >
+          <span
+            className={`absolute top-1 size-5 rounded-full bg-white shadow-card transition-all ${
+              yoqilgan ? 'left-6' : 'left-1'
+            }`}
+          />
+        </button>
+      </div>
+    </SozlamaKartasi>
   )
 }

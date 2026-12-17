@@ -1222,4 +1222,11 @@ export const en: Record<MatnKaliti, string> = {
   // ---------- Sidebar width ----------
   'nav.panelKengligi': "Sidebar width — drag to resize",
 
+  // ---------- Sense of victory ----------
+  'galaba.sarlavha': "You hit today’s goal!",
+  'galaba.matn': "Every task for today is done, right on time. Great work — keep it going tomorrow!",
+  'galaba.rahmat': "Thanks!",
+  'sozlamalar.tovush.sarlavha': "Completion sound",
+  'sozlamalar.tovush.tavsif': "A short “pop” when you finish a task and a little tune when the day is done",
+
 }

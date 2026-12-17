@@ -1238,6 +1238,13 @@ export const uz = {
   // ---------- Yon panel kengligi ----------
   'nav.panelKengligi': "Panel kengligi — sudrab o‘zgartiring",
 
+  // ---------- G‘alaba hissi ----------
+  'galaba.sarlavha': "Bugungi maqsadga erishdingiz!",
+  'galaba.matn': "Bugungi barcha ishlar vaqtida bajarildi. Barakalla — ertaga ham shunday davom eting!",
+  'galaba.rahmat': "Rahmat!",
+  'sozlamalar.tovush.sarlavha': "Bajarish tovushi",
+  'sozlamalar.tovush.tavsif': "Vazifa bajarilganda qisqa “pliq” va kun yakunidagi tabrik kuyi",
+
 } as const
 
 export type MatnKaliti = keyof typeof uz

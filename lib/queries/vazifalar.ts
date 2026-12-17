@@ -7,6 +7,7 @@ import { useSupabase } from '@/lib/supabase/use-supabase'
 import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
 import { yangiId } from '@/lib/id'
 import { bugunISO, isoGa } from '@/lib/sana'
+import { bugunSurildi } from '@/lib/galaba'
 import { rruleEskiga, vazifaningKeyingiSanasi } from '@/lib/takrorlanish'
 import {
   keyingiTartib,
@@ -705,6 +706,17 @@ export function useVazifaYangilash() {
       const keshOzgarishi: Partial<Task> = vaqtOzgardi
         ? { ...(ozgarish as Partial<Task>), kun_tartibi: null }
         : (ozgarish as Partial<Task>)
+      // Bugungi/kechikkan ish keyingi kunga surildi — bugungi "maqsadga
+      // erishdingiz" tabrigi endi halol bo'lmaydi (lib/galaba.ts)
+      if (
+        eskiVazifa?.due_date &&
+        eskiVazifa.status !== 'done' &&
+        eskiVazifa.due_date <= bugunISO() &&
+        'due_date' in ozgarish &&
+        (ozgarish.due_date == null || ozgarish.due_date > bugunISO())
+      ) {
+        bugunSurildi()
+      }
       keshdaYangila(qc, id, keshOzgarishi)
       if (eskiVazifa) royxatlarniKochir(qc, eskiVazifa, { ...eskiVazifa, ...keshOzgarishi })
       // Boshqa vazifa ichiga (yoki undan tashqariga) surildi — umumiy

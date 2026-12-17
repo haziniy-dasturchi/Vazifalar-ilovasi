@@ -13,6 +13,7 @@ import { PwaOrnatish } from './pwa-ornatish'
 import { BildirishnomaEslatmasi } from './bildirishnoma-eslatmasi'
 import { YangiVersiya } from './yangi-versiya'
 import { IlovaYangilanishi } from './ilova-yangilanishi'
+import { GalabaQatlami } from './galaba-qatlami'
 import { VazifaOynasi } from '@/components/vazifa/vazifa-oynasi'
 import { IchigaSurish } from '@/components/vazifa/ichiga-surish'
 import { TanishuvProvayder } from '@/components/tanishuv/tanishuv-provayder'
@@ -153,6 +154,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <IchigaSurish />
         <YangiVersiya />
         <IlovaYangilanishi />
+        <GalabaQatlami />
 
         {/* Android bosh ekrani vidjeti: bugungi ro'yxatni yozadi, "+" → yangi vazifa */}
         <VidjetSinxroni onYangi={yangiVazifaOch} />
