@@ -1021,7 +1021,16 @@ export const uz = {
   'tanishuv.maslahat.hisobot.m': 'Kun, hafta va oy bo‘yicha natijangiz. Har kuni ozgina o‘sish — katta natija.',
   'tanishuv.maslahat.topshiriq.s': 'Boshqalarga topshiriq bering',
   'tanishuv.maslahat.topshiriq.m': 'Hamkasb yoki oila a’zosiga ish yuboring va bajarilishini shu yerda kuzating.',
-  'tanishuv.yoriqnoma.s': 'Ilovani o‘ynab o‘rganing',
+  'tanishuv.yoriqnoma.s': 'Ilova bilan tanishing',
+  'tanishuv.yoriqnoma.tanlang': 'O‘zingizga qulay yo‘lni tanlang',
+  'tanishuv.yoriqnoma.toliq.s': 'To‘liq tanishuv — bajarib o‘rganing',
+  'tanishuv.yoriqnoma.toliq.vaqt': 'Taxminan 10 daqiqa · o‘z tezligingizda',
+  'tanishuv.yoriqnoma.holat': '{n}/{jami} ta dars bajarilgan',
+  'tanishuv.yoriqnoma.faol': 'Darslar ochiq — ekran pastidagi sariq tugmadan davom eting.',
+  'tanishuv.yoriqnoma.qaytadan': 'Qaytadan boshlash',
+  'tanishuv.yoriqnoma.qisqa.m': 'Ilova bo‘limlarini birma-bir ko‘rsatib, ovoz bilan tushuntiradi. Hech narsa bosish shart emas — faqat tinglaysiz.',
+  'tanishuv.yoriqnoma.qisqa.vaqt': 'Taxminan 2 daqiqa · ovozli',
+  'tanishuv.yoriqnoma.tinglash': 'Tinglab tanishish',
   'tanishuv.yoriqnoma.m': '{n} ta kichik darsni o‘zingiz bajarib ko‘rasiz — ilova sezadi va maqtaydi.',
   'tanishuv.yoriqnoma.davom': 'Davom ettirish',
   'tanishuv.yoriqnoma.boshla': 'Tanishuvni boshlash',
@@ -1285,7 +1294,7 @@ export const uz = {
   'tur.orqaga': "Orqaga",
   'tur.otkazish': "O‘tkazib yuborish",
   'tur.tugatish': "Boshladik!",
-  'tur.qaytaKorish': "Ovozli turni ko‘rish",
+  'tur.qaytaKorish': "Ilova bilan qisqacha tanishish",
 } as const
 
 export type MatnKaliti = keyof typeof uz

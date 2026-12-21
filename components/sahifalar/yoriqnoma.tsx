@@ -12,7 +12,9 @@ import {
   Download,
   FolderKanban,
   FolderOpen,
+  Headphones,
   Keyboard,
+  ListChecks,
   Moon,
   Play,
   Send,
@@ -393,52 +395,98 @@ function TanishuvKartasi() {
   if (!tanishuv) return null
   const { holat, saqla, qaytaBoshlash, turniBoshla } = tanishuv
   const davomEtsaBoladi = davomEttirsaBoladi(holat)
+  const faol = panelFaol(holat)
+  const bajarildi = Math.min(holat?.bajarilgan?.length ?? 0, DARSLAR.length)
 
+  /*
+    Ikki yo'l ATAYLAB alohida bloklarda: oldin uch tugma bir qatorda
+    turardi va qaysi biri nima qilishi tushunarsiz edi (telefonda esa
+    ular ikki-uch qatorga sochilib ketardi). Endi har yo'lning nomi,
+    qancha vaqt olishi va bitta asosiy tugmasi bor.
+  */
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-amber-300/60 bg-amber-400/10 p-5">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-2xl" aria-hidden>
-        🎓
-      </span>
-      <div className="min-w-[12rem] flex-1">
-        <p className="font-semibold text-text-strong">{t('tanishuv.yoriqnoma.s')}</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-text-muted">{t('tanishuv.yoriqnoma.m', { n: DARSLAR.length })}</p>
+    <section
+      aria-labelledby="tanishuv-karta-sarlavha"
+      className="mb-6 rounded-2xl border-2 border-amber-300/60 bg-amber-400/10 p-4 sm:p-5"
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-xl" aria-hidden>
+          🎓
+        </span>
+        <div className="min-w-0">
+          <h2 id="tanishuv-karta-sarlavha" className="font-semibold text-text-strong">
+            {t('tanishuv.yoriqnoma.s')}
+          </h2>
+          <p className="text-sm text-text-muted">{t('tanishuv.yoriqnoma.tanlang')}</p>
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {/* Bo'limlar bo'ylab ovozli tur — istalgan payt qayta */}
-        <button
-          type="button"
-          onClick={turniBoshla}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-semibold text-text-strong transition hover:bg-surface-muted"
-        >
-          <Volume2 className="size-4" aria-hidden />
-          {t('tur.qaytaKorish')}
-        </button>
-        {davomEtsaBoladi && (
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {/* (a) To'liq: vazifalarni o'zi bajarib */}
+        <div className="flex flex-col rounded-xl bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <ListChecks className="size-5 shrink-0 text-brand-onsoft" aria-hidden />
+            <h3 className="font-semibold text-text-strong">{t('tanishuv.yoriqnoma.toliq.s')}</h3>
+          </div>
+          <p className="mt-1 flex-1 text-sm leading-relaxed text-text-muted">
+            {t('tanishuv.yoriqnoma.m', { n: DARSLAR.length })}
+          </p>
+          <p className="mt-2 text-xs font-medium text-text-faint">
+            {bajarildi > 0
+              ? t('tanishuv.yoriqnoma.holat', { n: bajarildi, jami: DARSLAR.length })
+              : t('tanishuv.yoriqnoma.toliq.vaqt')}
+          </p>
+          {faol ? (
+            <p className="mt-3 rounded-lg bg-surface-muted px-3 py-2 text-sm text-text-muted">
+              {t('tanishuv.yoriqnoma.faol')}
+            </p>
+          ) : (
+            <div className="mt-3 flex flex-col gap-2">
+              {davomEtsaBoladi && (
+                <button
+                  type="button"
+                  onClick={() => saqla({ yopilgan: false, qolda: true })}
+                  className="min-h-touch w-full cursor-pointer rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition hover:bg-brand-primary-hover"
+                >
+                  {t('tanishuv.yoriqnoma.davom')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  qaytaBoshlash()
+                  window.scrollTo({ top: 0 })
+                }}
+                className={`min-h-touch w-full cursor-pointer rounded-xl px-4 text-sm font-semibold transition ${
+                  davomEtsaBoladi
+                    ? 'bg-surface-muted text-text-strong hover:bg-surface-sunken'
+                    : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
+                }`}
+              >
+                {davomEtsaBoladi ? t('tanishuv.yoriqnoma.qaytadan') : t('tanishuv.yoriqnoma.boshla')}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* (b) Qisqacha: bo'limlar bo'ylab ovozli tur, faqat tinglash */}
+        <div className="flex flex-col rounded-xl bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <Headphones className="size-5 shrink-0 text-brand-onsoft" aria-hidden />
+            <h3 className="font-semibold text-text-strong">{t('tur.qaytaKorish')}</h3>
+          </div>
+          <p className="mt-1 flex-1 text-sm leading-relaxed text-text-muted">{t('tanishuv.yoriqnoma.qisqa.m')}</p>
+          <p className="mt-2 text-xs font-medium text-text-faint">{t('tanishuv.yoriqnoma.qisqa.vaqt')}</p>
           <button
             type="button"
-            onClick={() => saqla({ yopilgan: false, qolda: true })}
-            className="cursor-pointer rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-primary-hover"
+            onClick={turniBoshla}
+            className="mt-3 flex min-h-touch w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-muted px-4 text-sm font-semibold text-text-strong transition hover:bg-surface-sunken"
           >
-            {t('tanishuv.yoriqnoma.davom')}
+            <Volume2 className="size-4" aria-hidden />
+            {t('tanishuv.yoriqnoma.tinglash')}
           </button>
-        )}
-        {!panelFaol(holat) && (
-          <button
-            type="button"
-            onClick={() => {
-              qaytaBoshlash()
-              window.scrollTo({ top: 0 })
-            }}
-            className={`cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-              davomEtsaBoladi
-                ? 'bg-surface text-text-strong hover:bg-surface-muted'
-                : 'bg-brand-primary text-white hover:bg-brand-primary-hover'
-            }`}
-          >
-            {t('tanishuv.yoriqnoma.boshla')}
-          </button>
-        )}
+        </div>
       </div>
-    </div>
+    </section>
   )
 }

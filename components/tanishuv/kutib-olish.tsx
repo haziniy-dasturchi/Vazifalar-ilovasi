@@ -131,26 +131,32 @@ export function KutibOlish({
         )}
       </div>
 
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center overflow-y-auto px-6 py-4">
+      {/*
+        `justify-center` EMAS, ichidagi `my-auto`: kichik telefonda mazmun
+        ekrandan baland bo'lsa, `justify-center` uning TEPASINI ham
+        kesib qo'yardi va unga aylantirib yetib bo'lmasdi.
+      */}
+      <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col overflow-y-auto overscroll-contain px-6 py-4">
+        <div className="my-auto">
         {ekran && (
           <div key={qadam} className="tanishuv-pop flex flex-col items-center text-center">
-            <div className="mb-8 flex h-64 w-full items-center justify-center">
+            <div className="mb-6 flex min-h-40 w-full origin-center items-center justify-center sm:mb-8 sm:h-64 [@media(max-height:680px)]:mb-2 [@media(max-height:680px)]:scale-[0.85]">
               <ekran.Namoyish />
             </div>
-            <h2 className="text-3xl font-bold tracking-tight text-text-strong">
+            <h2 className="text-2xl font-bold tracking-tight text-text-strong sm:text-3xl">
               {t(ekran.sarlavha)}
             </h2>
-            <p className="mt-3 text-lg leading-relaxed text-text-muted">{t(ekran.matn)}</p>
+            <p className="mt-3 text-base leading-relaxed text-text-muted sm:text-lg">{t(ekran.matn)}</p>
           </div>
         )}
 
         {qadam === MAQSAD_QADAMI && (
           <div key="maqsad" className="tanishuv-pop text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-text-strong">
+            <h2 className="text-2xl font-bold tracking-tight text-text-strong sm:text-3xl">
               {t('tanishuv.maqsad.s')}
             </h2>
             <p className="mt-2 text-base text-text-muted">{t('tanishuv.maqsad.m')}</p>
-            <div className="mt-6 grid grid-cols-2 gap-3" role="group" aria-label={t('tanishuv.maqsad.s')}>
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3" role="group" aria-label={t('tanishuv.maqsad.s')}>
               {MAQSAD_VARIANTLARI.map(({ kalit, ikonka: Ikonka, rang }) => {
                 const tanlangan = maqsadlar.includes(kalit)
                 return (
@@ -159,7 +165,7 @@ export function KutibOlish({
                     type="button"
                     aria-pressed={tanlangan}
                     onClick={() => almashtir(kalit)}
-                    className={`relative flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 p-4 transition active:scale-95 ${
+                    className={`relative flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 p-3 transition sm:p-4 active:scale-95 ${
                       tanlangan
                         ? 'border-brand-primary bg-brand-soft'
                         : 'border-border-subtle bg-surface hover:border-brand-primary/50'
@@ -188,7 +194,7 @@ export function KutibOlish({
 
         {qadam === MANBA_QADAMI && (
           <div key="manba" className="tanishuv-pop text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-text-strong">
+            <h2 className="text-2xl font-bold tracking-tight text-text-strong sm:text-3xl">
               {t('tanishuv.manba.s')}
             </h2>
             <p className="mt-2 text-base text-text-muted">{t('tanishuv.manba.m')}</p>
@@ -222,9 +228,10 @@ export function KutibOlish({
             </div>
           </div>
         )}
+        </div>
       </div>
 
-      <div className="mx-auto w-full max-w-md px-6 pb-6">
+      <div className="mx-auto w-full max-w-md shrink-0 px-6 pb-6">
         {qadam === MAQSAD_QADAMI && (
           <p className="mb-2 text-center text-sm text-text-faint" aria-live="polite">
             {maqsadlar.length > 0
@@ -236,7 +243,7 @@ export function KutibOlish({
           type="button"
           onClick={tugmaBosildi}
           disabled={!tugmaFaol}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-primary py-4 text-lg font-semibold text-white shadow-float transition hover:bg-brand-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-primary py-3.5 text-lg sm:py-4 font-semibold text-white shadow-float transition hover:bg-brand-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
         >
           {t(tugmaMatni)}
           <ArrowRight className="size-5" aria-hidden />

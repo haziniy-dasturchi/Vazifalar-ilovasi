@@ -93,16 +93,37 @@ export function BolimlarTuri({ tugat }: { tugat: () => void }) {
   }, [yop])
 
   // ---- Karta joyi: kompyuterda nishon yonida, telefonda pastda/tepada ----
+  /*
+    Telefonda karta HAR DOIM ekran chetiga (tepa yoki pastga) yopishadi
+    va balandligi cheklanadi — oldin u nishon ostidan boshlanardi va
+    pastki qismi ekrandan chiqib ketardi. Nishonsiz (salom/yakun)
+    qadamda esa `left: 50%` tufayli karta ekranning YARMIGA siqilib,
+    tor va uzun bo'lib qolardi.
+  */
   const telefon = ekran.w < 768
+  const CHET = 12
+  const tepaChet = `calc(env(safe-area-inset-top) + ${CHET}px)`
+  const pastChet = `calc(env(safe-area-inset-bottom) + ${CHET}px)`
   let kartaUslubi: React.CSSProperties
   if (!joy || ekran.w === 0) {
-    kartaUslubi = { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }
+    kartaUslubi = {
+      left: '50%',
+      top: '50%',
+      transform: 'translate(-50%, -50%)',
+      width: `min(${KARTA_KENGLIGI + 40}px, calc(100vw - ${CHET * 2}px))`,
+      maxHeight: `calc(100dvh - ${CHET * 4}px)`,
+    }
   } else if (telefon) {
-    // Nishon pastki yarmida bo'lsa (pastki menyu) — karta tepada
-    kartaUslubi =
-      joy.y > ekran.h / 2
-        ? { left: 16, right: 16, bottom: ekran.h - joy.y + 12 }
-        : { left: 16, right: 16, top: joy.y + joy.h + 12 }
+    // Nishon pastki yarmida (pastki menyu, «+») — karta tepada, aks holda pastda
+    const pastda = joy.y + joy.h / 2 <= ekran.h / 2
+    const boshJoy = pastda ? ekran.h - (joy.y + joy.h) : joy.y
+    kartaUslubi = {
+      left: CHET,
+      right: CHET,
+      ...(pastda ? { bottom: pastChet } : { top: tepaChet }),
+      // Nishonni yopib qo'ymasin, lekin juda kichik ham bo'lmasin
+      maxHeight: Math.max(220, boshJoy - CHET * 3),
+    }
   } else {
     const ongda = joy.x + joy.w + 16 + KARTA_KENGLIGI < ekran.w
     const top = Math.min(Math.max(16, joy.y), ekran.h - 260)
@@ -138,7 +159,7 @@ export function BolimlarTuri({ tugat }: { tugat: () => void }) {
 
       <div
         key={qadam}
-        className="tanishuv-pop absolute rounded-2xl bg-surface p-5 shadow-float"
+        className="tanishuv-pop absolute overflow-y-auto overscroll-contain rounded-2xl bg-surface p-5 shadow-float"
         style={kartaUslubi}
       >
         <div className="flex items-start gap-2">
