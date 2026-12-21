@@ -8,6 +8,7 @@ import { VidjetSinxroni } from './vidjet-sinxroni'
 import { YonPanel } from './yon-panel'
 import { PastkiMenyu } from './pastki-menyu'
 import { MobilSarlavha } from './mobil-sarlavha'
+import { GlobalQidiruv } from './qidiruv'
 import { TilProvayder, useT } from './til-provayder'
 import { PwaOrnatish } from './pwa-ornatish'
 import { BildirishnomaEslatmasi } from './bildirishnoma-eslatmasi'
@@ -160,6 +161,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <VidjetSinxroni onYangi={yangiVazifaOch} />
 
         {qoshishOchiq && <VazifaOynasi yop={() => setQoshishOchiq(false)} />}
+
+        {/* Ctrl+K / lupa: vazifa, bo'lim va papkalar bo'yicha qidiruv */}
+        <GlobalQidiruv />
         </TanishuvProvayder>
       </TilProvayder>
     </FoydalanuvchiProvider>

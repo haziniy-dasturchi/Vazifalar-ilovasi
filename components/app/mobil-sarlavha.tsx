@@ -6,6 +6,7 @@ import { Archive, Crown, Heart, LogOut, Settings } from 'lucide-react'
 import { useFoydalanuvchi } from './foydalanuvchi'
 import { useChiqish } from './use-chiqish'
 import { useT } from './til-provayder'
+import { QidiruvIkonkasi } from './qidiruv'
 import { useProfil } from '@/lib/queries/profil'
 import { useOrqagaYopish } from '@/lib/orqaga'
 
@@ -52,6 +53,8 @@ export function MobilSarlavha() {
       </Link>
 
       <div className="relative flex items-center gap-1">
+        {/* Qidiruv — telefonda ham bir bosishda */}
+        <QidiruvIkonkasi />
         {/* Telefonda pastki menyu to'la — qo'llab-quvvatlash shu
             yerda, profil yonida doim ko'rinib turadi */}
         <Link

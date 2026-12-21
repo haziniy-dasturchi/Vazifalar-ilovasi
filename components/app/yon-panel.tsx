@@ -1,5 +1,6 @@
 'use client'
 
+import { QidiruvTugmasi } from './qidiruv'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -251,6 +252,11 @@ export function YonPanel() {
           className="faqat-qorongi h-9 w-auto"
         />
       </Link>
+      </div>
+
+      {/* Global qidiruv (Ctrl+K) — vazifa ko'payganda kerakligini topish uchun */}
+      <div className="mb-2 px-3">
+        <QidiruvTugmasi />
       </div>
 
       <nav aria-label={t('nav.asosiyBolimlar')} className="px-3">
