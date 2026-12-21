@@ -25,6 +25,12 @@ import {
 import type { Database } from '@/types/database'
 import type { Recurrence, Task } from '@/types/vazifalar'
 import { ishSoniyalari } from '@/lib/ish-vaqti'
+import {
+  hammasiBajardimi,
+  holatniBelgila,
+  ijroHolati,
+  ijrochilarRoyxati,
+} from '@/lib/ijrochilar'
 
 /** Barcha vazifa so'rovlari shu ustunlarni qaytaradi */
 const USTUNLAR = '*'
@@ -39,7 +45,33 @@ type Mijoz = SupabaseClient<Database>
  * Biriktirilmagan (null) vazifa hammada ko'rinadi. Papka sahifasi bu
  * filtrsiz — u yerda jamoa barcha ishni ko'radi.
  */
-export const menikiFiltri = (men: string) => `masul_id.is.null,masul_id.eq.${men}`
+export const menikiFiltri = (men: string) =>
+  ijrochilarUstuni
+    ? `masul_id.is.null,masul_id.eq.${men},ijrochilar.cs.{${men}}`
+    : `masul_id.is.null,masul_id.eq.${men}`
+
+/*
+  Bir nechta ijrochi (`20261221090000_vazifa_ijrochilari.sql`): ikkinchi
+  ijrochi ham vazifani o'z ro'yxatida ko'rsin — `ijrochilar @> {men}`.
+
+  Ilova bazadan OLDIN chiqishi mumkin (migratsiya qo'lda bajariladi).
+  Ustun hali yo'q bo'lsa so'rov "column does not exist" bilan yiqiladi —
+  shunda eski filtrga qaytib, qayta so'raymiz va boshqa urinmaymiz.
+*/
+let ijrochilarUstuni = true
+
+async function ijrochiFiltriBilan<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn()
+  } catch (xato) {
+    const matn = (xato as { message?: string } | null)?.message ?? ''
+    if (ijrochilarUstuni && /ijrochilar/.test(matn)) {
+      ijrochilarUstuni = false
+      return fn()
+    }
+    throw xato
+  }
+}
 
 // =============================================================
 // So'rov funksiyalari — useQuery va oldindan yuklash (prefetch)
@@ -103,7 +135,11 @@ async function takrorBugunBajarilganlarSorovi(
   return (data ?? []) as Task[]
 }
 
-async function bugungiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
+function bugungiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
+  return ijrochiFiltriBilan(() => bugungiSoroviXom(supabase, men))
+}
+
+async function bugungiSoroviXom(supabase: Mijoz, men: string): Promise<Task[]> {
   const bugun = bugunISO()
   const kunBoshi = new Date()
   kunBoshi.setHours(0, 0, 0, 0)
@@ -140,7 +176,11 @@ async function bugungiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
   ] as Task[]
 }
 
-async function jarayondagiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
+function jarayondagiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
+  return ijrochiFiltriBilan(() => jarayondagiSoroviXom(supabase, men))
+}
+
+async function jarayondagiSoroviXom(supabase: Mijoz, men: string): Promise<Task[]> {
   const { data, error } = await supabase
     .from('tasks')
     .select(USTUNLAR)
@@ -153,7 +193,11 @@ async function jarayondagiSorovi(supabase: Mijoz, men: string): Promise<Task[]> 
   return (data ?? []) as Task[]
 }
 
-async function kelgusiSorovi(supabase: Mijoz, men: string, kunSoni: number): Promise<Task[]> {
+function kelgusiSorovi(supabase: Mijoz, men: string, kunSoni: number): Promise<Task[]> {
+  return ijrochiFiltriBilan(() => kelgusiSoroviXom(supabase, men, kunSoni))
+}
+
+async function kelgusiSoroviXom(supabase: Mijoz, men: string, kunSoni: number): Promise<Task[]> {
   // Mahalliy sana ishlatiladi: toISOString() UTC beradi va
   // Toshkent vaqti bilan kechasi bir kun farq qilib ketadi.
   const oxiri = new Date()
@@ -197,7 +241,11 @@ async function subtasklarSorovi(supabase: Mijoz): Promise<Task[]> {
   return (data ?? []) as Task[]
 }
 
-async function ertangiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
+function ertangiSorovi(supabase: Mijoz, men: string): Promise<Task[]> {
+  return ijrochiFiltriBilan(() => ertangiSoroviXom(supabase, men))
+}
+
+async function ertangiSoroviXom(supabase: Mijoz, men: string): Promise<Task[]> {
   const ertaga = new Date()
   ertaga.setDate(ertaga.getDate() + 1)
 
@@ -542,7 +590,9 @@ export function useVazifaYaratish() {
         folder_id: yangi.folder_id,
         section_id: yangi.section_id ?? null,
         parent_id: yangi.parent_id ?? null,
-        masul_id: yangi.masul_id ?? null,
+        masul_id: yangi.ijrochilar?.[0] ?? yangi.masul_id ?? null,
+        ijrochilar: yangi.ijrochilar ?? (yangi.masul_id ? [yangi.masul_id] : []),
+        ijro_holati: {},
         title: yangi.title.trim(),
         description: yangi.description ?? null,
         status: holat,
@@ -782,6 +832,7 @@ const KUTILGAN_HOLAT: Record<HolatHarakati, Task['status']> = {
 export function useVazifaHolati() {
   const supabase = useSupabase()
   const qc = useQueryClient()
+  const { id: men } = useFoydalanuvchi()
 
   return useOutboxMutation({
     mutationKey: MUTATSIYA.vazifaHolati,
@@ -791,22 +842,48 @@ export function useVazifaHolati() {
       harakat,
       subtasklarBilan,
       keyingiSana = null,
+      ijrochi = false,
     }: {
       id: string
       harakat: HolatHarakati
       subtasklarBilan?: boolean
       /** Takrorlanuvchi vazifaning keyingi sanasi (mijozda hisoblangan) */
       keyingiSana?: string | null
+      /** Ko'p ijrochili vazifada faqat o'z qismim (`lib/ijrochilar.ts`) */
+      ijrochi?: boolean
     }) => {
       await qc.cancelQueries({ queryKey: kalit.vazifalar })
       const nusxa = keshNusxasi(qc)
       const eskiVazifa = joriyVazifa(qc, id)
       const hozir = new Date().toISOString()
+
+      /*
+        Ko'p ijrochi: avval faqat MENING belgim qo'yiladi/olinadi.
+        Vazifaning o'zi faqat hamma bajarganda yopiladi (yoki yopiq
+        vazifadan kimdir belgisini olsa — qayta ochiladi); qolgan
+        hollarda holat o'zgarmaydi — server ham shunday qiladi.
+      */
+      let yangiIjro: Task['ijro_holati'] | undefined
+      if (ijrochi && eskiVazifa && (harakat === 'bajarish' || harakat === 'qaytarish')) {
+        const h = holatniBelgila(ijroHolati(eskiVazifa), men, harakat === 'bajarish', hozir)
+        yangiIjro = h
+        const vazifaOzgaradi =
+          harakat === 'bajarish'
+            ? hammasiBajardimi(ijrochilarRoyxati(eskiVazifa), h)
+            : eskiVazifa.status === 'done'
+        if (!vazifaOzgaradi) {
+          keshdaYangila(qc, id, { ijro_holati: h })
+          return { nusxa }
+        }
+        // Takrorlanuvchi keyingi galga suriladi — hamma yana boshidan
+        if (harakat === 'bajarish' && keyingiSana) yangiIjro = {}
+      }
       const holat = KUTILGAN_HOLAT[harakat]
 
       const ozgarish: Partial<Task> = {
         status: holat,
         completed_at: holat === 'done' ? hozir : null,
+        ...(yangiIjro !== undefined ? { ijro_holati: yangiIjro } : {}),
       }
       // started_at faqat boshlanganda yoziladi; boshqa holatda tegilmaydi
       if (holat === 'in_progress') ozgarish.started_at = hozir

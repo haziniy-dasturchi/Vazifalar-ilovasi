@@ -3,6 +3,7 @@
 import { IshTaymeri } from '@/components/vazifa/ish-taymeri'
 import { useState } from 'react'
 import {
+  Check,
   ChevronRight,
   CornerUpLeft,
   ListTree,
@@ -10,6 +11,14 @@ import {
   Repeat2,
 } from 'lucide-react'
 import { useVazifaHolati } from '@/lib/queries/vazifalar'
+import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
+import {
+  bajarganlar,
+  ijrochilarRoyxati,
+  kopIjrochilimi,
+  menBajardimmi,
+  ozQismimmi,
+} from '@/lib/ijrochilar'
 import { useHamkorlar } from '@/lib/queries/ulashish'
 import { HavolaliMatn } from '@/components/ui/havolali-matn'
 import { useToast } from '@/components/ui/toast'
@@ -92,8 +101,17 @@ export function VazifaQatori({
   // Ulashilgan papkada — kimga biriktirilgani
   const hamkorlar = useHamkorlar()
   const masul = vazifa.masul_id ? hamkorlar.get(vazifa.masul_id) : undefined
+  // Ko'p ijrochi ("har biri bajaradi"): men faqat o'z qismimni belgilayman
+  const { id: men } = useFoydalanuvchi()
+  const kopIjrochi = kopIjrochilimi(vazifa)
+  const ijrochilar = ijrochilarRoyxati(vazifa)
+  const bajarganIdlar = bajarganlar(vazifa)
+  const ozQismim = ozQismimmi(vazifa, men)
+  const menBajardim = ozQismim && menBajardimmi(vazifa, men)
+  // Doiracha: vazifa yopilgan YOKI mening qismim bajarilgan
+  const belgilangan = bajarilgan || menBajardim
   const metaBor = Boolean(
-    vazifa.due_date || takrorQoidasi || papkaNomi || masul || subtasklar.length > 0
+    vazifa.due_date || takrorQoidasi || papkaNomi || masul || kopIjrochi || subtasklar.length > 0
   )
 
   async function harakat(
@@ -103,6 +121,7 @@ export function VazifaQatori({
       await holat.mutateAsync({
         id: vazifa.id,
         harakat: tur,
+        ijrochi: ozQismim && (tur === 'bajarish' || tur === 'qaytarish'),
         subtasklarBilan: tur === 'bajarish' && (ochiqSubtask > 0 || ochiqAvlodBor),
         /*
           Keyingi sana AYNAN SHU PAYTDA hisoblanadi, serverga
@@ -155,15 +174,15 @@ export function VazifaQatori({
         <button
           type="button"
           onClick={(e) => {
-            if (!bajarilgan) {
+            if (!belgilangan) {
               // "Pliq" va doiracha ustida kichik konfetti (lib/galaba.ts)
               const r = e.currentTarget.getBoundingClientRect()
               vazifaBajarildi(r.left + r.width / 2, r.top + r.height / 2)
             }
-            void harakat(bajarilgan ? 'qaytarish' : 'bajarish')
+            void harakat(belgilangan ? 'qaytarish' : 'bajarish')
           }}
           aria-label={
-            bajarilgan
+            belgilangan
               ? t('vazifa.rejagaQaytarish')
               : foiz > 0
                 ? t('vazifa.bajarildiFoiz', { foiz })
@@ -176,7 +195,7 @@ export function VazifaQatori({
         >
           <SuvDoira
             foiz={foiz}
-            bajarilgan={bajarilgan}
+            bajarilgan={belgilangan}
             chegaraRangi={MUHIMLIK_RANGI[vazifa.priority]}
             olcham="kichik"
           />
@@ -261,7 +280,37 @@ export function VazifaQatori({
               </span>
             )}
 
-            {masul && (
+            {kopIjrochi ? (
+              <span
+                className="flex shrink-0 items-center gap-1.5 text-text-muted"
+                title={ijrochilar
+                  .map((id) => {
+                    const h = hamkorlar.get(id)
+                    const nom = h?.nom ?? '?'
+                    return `${nom}: ${bajarganIdlar.includes(id) ? t('vazifa.ijrochiBajardi') : t('vazifa.ijrochiKutilmoqda')}`
+                  })
+                  .join(' · ')}
+              >
+                <span className="flex -space-x-1" aria-hidden>
+                  {ijrochilar.slice(0, 3).map((id) => {
+                    const bajardi = bajarganIdlar.includes(id)
+                    return (
+                      <span
+                        key={id}
+                        className={`flex size-4 items-center justify-center rounded-full text-[9px] font-bold uppercase ring-1 ring-surface ${
+                          bajardi ? 'bg-brand-primary text-white' : 'bg-brand-primary/15 text-brand-primary'
+                        }`}
+                      >
+                        {bajardi ? <Check className="size-2.5" strokeWidth={4} /> : (hamkorlar.get(id)?.nom ?? '?').slice(0, 1)}
+                      </span>
+                    )
+                  })}
+                </span>
+                <span className={bajarganIdlar.length === ijrochilar.length ? 'text-brand-onsoft' : undefined}>
+                  {t('vazifa.ijrochiSoni', { n: bajarganIdlar.length, jami: ijrochilar.length })}
+                </span>
+              </span>
+            ) : masul && (
               <span
                 className="flex max-w-[9rem] shrink-0 items-center gap-1 text-text-muted"
                 title={`${t('vazifa.masul')}: ${masul.email ?? masul.nom}`}

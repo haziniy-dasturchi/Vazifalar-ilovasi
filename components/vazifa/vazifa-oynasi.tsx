@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Check, CornerDownRight, Trash2 } from 'lucide-react'
 import { Oyna } from '@/components/ui/oyna'
 import { IzohMaydoni } from '@/components/ui/izoh-maydoni'
@@ -24,6 +25,8 @@ import { useFaolPapkalar } from '@/lib/queries/papkalar'
 import { useBolimlar } from '@/lib/queries/bolimlar'
 import { useMasulNomzodlari } from '@/lib/queries/ulashish'
 import { useFoydalanuvchi } from '@/components/app/foydalanuvchi'
+import { kalit } from '@/lib/queries/keys'
+import { ijroHolati, ijrochilarRoyxati, ijrochilarUstuniBormi } from '@/lib/ijrochilar'
 import {
   useVazifaOchirish,
   useVazifaYangilash,
@@ -98,6 +101,7 @@ export function VazifaOynasi({
   const [muhimlik, setMuhimlik] = useState<TaskPriority>(vazifa?.priority ?? 4)
   const [foiz, setFoiz] = useState<number>(vazifa?.progress ?? 0)
   const [masul, setMasul] = useState<string>(vazifa?.masul_id ?? '')
+  const [ijrochilar, setIjrochilar] = useState<string[]>(vazifa ? ijrochilarRoyxati(vazifa) : [])
   const [ochirishOchiq, setOchirishOchiq] = useState(false)
   const kichikVazifalar = useKichikVazifalar(vazifa?.id ?? '')
   const kichikBajarilgan = kichikVazifalar.filter((v) => v.status === 'done').length
@@ -155,6 +159,23 @@ export function VazifaOynasi({
   )
   const masulKorinadi = masulNomzodlari.length > 1
   const masulQiymati = masulNomzodlari.some((h) => h.id === masul) ? masul : ''
+
+  /*
+    Bir nechta ijrochi — faqat bazada `ijrochilar` ustuni bo'lsa
+    (migratsiya qo'lda qo'llanadi). Bo'lmasa — eski bitta mas'ul tanlovi:
+    aks holda saqlash "noma'lum ustun" xatosi bilan yiqilardi.
+  */
+  const qc = useQueryClient()
+  const kopIjrochiMumkin = useMemo(() => {
+    if (vazifa) return ijrochilarUstuniBormi(vazifa)
+    return qc
+      .getQueriesData<unknown>({ queryKey: kalit.vazifalar })
+      .some(([, q]) => Array.isArray(q) && q.some((v) => ijrochilarUstuniBormi(v as Task)))
+  }, [qc, vazifa])
+  const tanlanganIjrochilar = ijrochilar.filter((id) => masulNomzodlari.some((h) => h.id === id))
+  const bajarganlarHolati = vazifa ? ijroHolati(vazifa) : {}
+  const ijrochiniAlmashtir = (id: string) =>
+    setIjrochilar((eski) => (eski.includes(id) ? eski.filter((x) => x !== id) : [...eski, id]))
 
   // Papka o'zgarsa, oldin tanlangan bo'lim endi boshqa papkaga tegishli
   // bo'lib qolishi mumkin — shu sababli qaytadan tanlashga majburlaymiz.
@@ -236,7 +257,13 @@ export function VazifaOynasi({
         progress: foiz,
         // Mas'ul faqat ulashilgan papkada; boshqa papkaga ko'chirilganda
         // baza uni o'zi tozalaydi
-        ...(masulKorinadi || vazifa!.masul_id ? { masul_id: masulQiymati || null } : {}),
+        ...(kopIjrochiMumkin
+          ? masulKorinadi || ijrochilarRoyxati(vazifa!).length > 0
+            ? { ijrochilar: tanlanganIjrochilar }
+            : {}
+          : masulKorinadi || vazifa!.masul_id
+            ? { masul_id: masulQiymati || null }
+            : {}),
         // Subtask doim ota-vazifa papkasida va bo'limsiz qoladi
         ...(subtaskmi
           ? {}
@@ -256,7 +283,9 @@ export function VazifaOynasi({
         priority: muhimlik,
         progress: foiz,
         status: defaultStatus,
-        masul_id: masulQiymati || null,
+        ...(kopIjrochiMumkin
+          ? { masul_id: tanlanganIjrochilar[0] ?? null, ijrochilar: tanlanganIjrochilar }
+          : { masul_id: masulQiymati || null }),
       })
       korsat({ matn: t('vazifa.qoshildi'), tone: 'muvaffaqiyat' })
     }
@@ -378,7 +407,55 @@ export function VazifaOynasi({
             <MuhimlikTanlagich qiymat={muhimlik} onChange={setMuhimlik} />
           </fieldset>
 
-          {masulKorinadi && (
+          {masulKorinadi && kopIjrochiMumkin && (
+            <fieldset className="mt-5">
+              <legend className="mb-2 text-sm font-medium text-text-muted">{t('vazifa.ijrochilar')}</legend>
+              <div className="flex flex-wrap gap-2">
+                {masulNomzodlari.map((h) => {
+                  const tanlangan = tanlanganIjrochilar.includes(h.id)
+                  const bajardi = tanlangan && h.id in bajarganlarHolati
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      aria-pressed={tanlangan}
+                      onClick={() => ijrochiniAlmashtir(h.id)}
+                      title={h.email ?? h.nom}
+                      className={`flex h-10 min-h-0 max-w-full items-center gap-2 rounded-full border pr-3.5 pl-1.5 text-sm font-medium transition ${
+                        tanlangan
+                          ? 'border-brand-primary bg-brand-soft text-brand-onsoft'
+                          : 'border-border-subtle bg-surface text-text-muted hover:border-border-control hover:text-text-strong'
+                      }`}
+                    >
+                      <span
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold uppercase ${
+                          tanlangan ? 'bg-brand-primary text-white' : 'bg-surface-muted text-text-muted'
+                        }`}
+                        aria-hidden
+                      >
+                        {tanlangan ? <Check className="size-4" strokeWidth={3} /> : h.nom.slice(0, 1)}
+                      </span>
+                      <span className="truncate">
+                        {h.id === men ? `${h.nom} (${t('vazifa.masulMen')})` : h.nom}
+                      </span>
+                      {bajardi && (
+                        <span className="shrink-0 text-xs text-brand-primary">· {t('vazifa.ijrochiBajardi')}</span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="mt-1.5 text-xs text-text-faint">
+                {tanlanganIjrochilar.length === 0
+                  ? t('vazifa.ijrochiYoqIzoh')
+                  : tanlanganIjrochilar.length === 1
+                    ? t('vazifa.masulIzoh')
+                    : t('vazifa.ijrochilarIzoh')}
+              </p>
+            </fieldset>
+          )}
+
+          {masulKorinadi && !kopIjrochiMumkin && (
             <div className="mt-5">
               <p className="mb-2 text-sm font-medium text-text-muted">{t('vazifa.masul')}</p>
               <Tanlagich

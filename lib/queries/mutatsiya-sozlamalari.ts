@@ -119,6 +119,11 @@ export type YangiVazifa = {
   sort_order?: number
   /** Ulashilgan papkada — kimga biriktirilgan (null/yo'q — hech kimga) */
   masul_id?: string | null
+  /**
+   * Bir nechta ijrochi (2+ — har biri bajaradi). Faqat bazada ustun
+   * borligi ma'lum bo'lganda yuboriladi (`lib/ijrochilar.ts`).
+   */
+  ijrochilar?: string[]
 }
 
 export type VazifaOzgarishi = Partial<
@@ -139,6 +144,7 @@ export type VazifaOzgarishi = Partial<
     | 'sort_order'
     | 'parent_id'
     | 'masul_id'
+    | 'ijrochilar'
   >
 >
 
@@ -291,6 +297,7 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
           parent_id: yangi.parent_id ?? null,
           // Faqat berilganda yuboriladi — ulashilmagan papkada ustun umuman tegilmaydi
           ...(yangi.masul_id ? { masul_id: yangi.masul_id } : {}),
+          ...(yangi.ijrochilar?.length ? { ijrochilar: yangi.ijrochilar } : {}),
           title: yangi.title.trim(),
           description: yangi.description ?? null,
           due_date: yangi.due_date ?? null,
@@ -396,10 +403,16 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
       harakat,
       subtasklarBilan = false,
       keyingiSana = null,
+      ijrochi = false,
     }: {
       id: string
       harakat: HolatHarakati
       subtasklarBilan?: boolean
+      /**
+       * Bir nechta ijrochili vazifada men faqat O'Z qismimni belgilayman
+       * (`ijrochi_bajardi`). Hammasi bajargach server vazifani o'zi yopadi.
+       */
+      ijrochi?: boolean
       /**
        * Takrorlanuvchi vazifaning keyingi sanasi — MIJOZDA
        * hisoblangan. `null` + bajarish = takrorlanish tugagan
@@ -408,7 +421,14 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
       keyingiSana?: string | null
     }) => {
       const { data, error } =
-        harakat === 'bajarish'
+        ijrochi && (harakat === 'bajarish' || harakat === 'qaytarish')
+          ? await sb().rpc('ijrochi_bajardi', {
+              p_task: id,
+              p_bajardi: harakat === 'bajarish',
+              p_next_due: keyingiSana,
+              p_client_computed: true,
+            })
+          : harakat === 'bajarish'
           ? await sb().rpc('complete_task', {
               task_id: id,
               include_subtasks: subtasklarBilan,

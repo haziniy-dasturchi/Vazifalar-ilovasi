@@ -395,6 +395,8 @@ export type Database = {
           parent_id: string | null
           kun_tartibi: number | null
           masul_id: string | null
+          ijrochilar: string[]
+          ijro_holati: Json
           prev_due_date: string | null
           priority: number
           progress: number
@@ -425,6 +427,8 @@ export type Database = {
           parent_id?: string | null
           kun_tartibi?: number | null
           masul_id?: string | null
+          ijrochilar?: string[]
+          ijro_holati?: Json
           prev_due_date?: string | null
           priority?: number
           progress?: number
@@ -455,6 +459,8 @@ export type Database = {
           parent_id?: string | null
           kun_tartibi?: number | null
           masul_id?: string | null
+          ijrochilar?: string[]
+          ijro_holati?: Json
           prev_due_date?: string | null
           priority?: number
           progress?: number
@@ -514,6 +520,43 @@ export type Database = {
       }
       complete_task: {
         Args: { include_subtasks?: boolean; p_next_due?: string | null; task_id: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          deadline: string | null
+          deleted_at: string | null
+          description: string | null
+          due_date: string | null
+          due_time: string | null
+          folder_id: string
+          id: string
+          notified_at: string | null
+          parent_id: string | null
+          kun_tartibi: number | null
+          prev_due_date: string | null
+          priority: number
+          progress: number
+          recurrence: string | null
+          rrule: string | null
+          rrule_from_completion: boolean
+          rrule_start: string | null
+          section_id: string | null
+          sort_order: number
+          started_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      ijrochi_bajardi: {
+        Args: { p_task: string; p_bajardi: boolean; p_next_due?: string | null; p_client_computed?: boolean }
         Returns: {
           completed_at: string | null
           created_at: string
