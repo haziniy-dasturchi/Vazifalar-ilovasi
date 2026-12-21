@@ -386,7 +386,7 @@ export const uz = {
   'offline.kutmoqda': '{n} ta o‘zgarish kutmoqda',
   'offline.yuborilmoqda': '{n} ta o‘zgarish sinxronlanmoqda',
   'offline.sinxronlandi': 'Sinxronlandi',
-  'offline.xato': '{n} ta amalni internetsiz bajarib bo‘lmadi — ro‘yxat yangilandi.',
+  'offline.xato': 'Server {n} ta o‘zgarishni qabul qilmadi — ro‘yxat serverdagi holatga yangilandi.',
   'offline.qaytaUrinish': 'Qayta urinish',
   'offline.yopish': 'Yopish',
   // Veb'da: internetsiz faqat ko'rish mumkin, o'zgartirish bloklanadi

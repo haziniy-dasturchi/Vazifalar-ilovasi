@@ -373,7 +373,7 @@ export const en: Record<MatnKaliti, string> = {
   'offline.kutmoqda': '{n} changes waiting',
   'offline.yuborilmoqda': 'Syncing {n} changes',
   'offline.sinxronlandi': 'Synced',
-  'offline.xato': '{n} actions could not be done offline — the list was refreshed.',
+  'offline.xato': 'The server did not accept {n} changes — the list now shows the server version.',
   'offline.qaytaUrinish': 'Try again',
   'offline.yopish': 'Dismiss',
   'offline.faqatKorish': 'Offline mode: view only',

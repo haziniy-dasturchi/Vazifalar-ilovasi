@@ -9,6 +9,12 @@ import {
 import { CircleCheck, CloudOff, RefreshCw } from 'lucide-react'
 import { useT } from '@/components/app/til-provayder'
 import { ilovaNativemi } from '@/lib/platform'
+import { OUTBOX_SCOPE } from '@/lib/queries/mutatsiya-sozlamalari'
+
+/** Offline navbatdagi (outbox) yozuvmi */
+function navbatdami(m: { options: { scope?: { id: string } } }) {
+  return m.options.scope?.id === OUTBOX_SCOPE
+}
 
 /**
  * Yuqoridagi ingichka holat chizig'i.
@@ -38,12 +44,18 @@ export function OfflineBelgisi() {
 
   // Internet yo'qligi sababli to'xtab turgan yozuvlar (faqat appda bo'ladi)
   const kutayotgan = useMutationState({
-    filters: { predicate: (m) => m.state.isPaused },
+    filters: { predicate: (m) => m.state.isPaused && navbatdami(m) },
   }).length
 
   // Server rad etgan yozuvlar — o'zi qayta urinmaydi, lekin yo'qolmaydi
   const xatoXabarlari = useMutationState({
-    filters: { status: 'error' },
+    /*
+      Faqat navbat (outbox) yozuvlari. Topshiriq, jamoa, ulashish kabi
+      onlayn amallar o'z xatosini o'zi (toast bilan) aytadi — avval ular
+      ham shu yerga tushib, "internetsiz bajarib bo'lmadi" deb noto'g'ri
+      xabar berardi.
+    */
+    filters: { status: 'error', predicate: navbatdami },
     // Qaysi yozuv (mutatsiya kaliti) va server nima dedi — faqat
     // konsolga yoziladi, foydalanuvchiga texnik matn ko'rsatilmaydi
     select: (m) => {
@@ -79,7 +91,7 @@ export function OfflineBelgisi() {
     const mutatsiyalar = qc
       .getMutationCache()
       .getAll()
-      .filter((m) => m.state.status === 'error')
+      .filter((m) => m.state.status === 'error' && navbatdami(m))
     for (const m of mutatsiyalar) {
       m.execute(m.state.variables).catch((xato) => console.error('[offline]', xato))
     }
@@ -90,7 +102,7 @@ export function OfflineBelgisi() {
   function yopish() {
     const kesh = qc.getMutationCache()
     for (const m of kesh.getAll()) {
-      if (m.state.status === 'error') kesh.remove(m)
+      if (m.state.status === 'error' && navbatdami(m)) kesh.remove(m)
     }
   }
 

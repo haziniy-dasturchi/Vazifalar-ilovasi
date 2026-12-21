@@ -373,7 +373,7 @@ export const ru: Record<MatnKaliti, string> = {
   'offline.kutmoqda': 'изменений в очереди: {n}',
   'offline.yuborilmoqda': 'Синхронизация изменений: {n}',
   'offline.sinxronlandi': 'Синхронизировано',
-  'offline.xato': 'Действий, не выполненных без интернета: {n}. Список обновлён.',
+  'offline.xato': 'Сервер не принял изменений: {n}. Список обновлён до версии на сервере.',
   'offline.qaytaUrinish': 'Повторить',
   'offline.yopish': 'Закрыть',
   'offline.faqatKorish': 'Офлайн-режим: только просмотр',

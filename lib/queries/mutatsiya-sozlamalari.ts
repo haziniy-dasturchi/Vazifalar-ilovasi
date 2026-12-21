@@ -2,6 +2,12 @@
 
 import type { QueryClient } from '@tanstack/react-query'
 import { createClient, faolSessiya } from '@/lib/supabase/client'
+import {
+  TarmoqXatosi,
+  navbatRetry,
+  navbatRetryDelay,
+  serverYetibBoradimi,
+} from '@/lib/aloqa'
 import { rruleEskiga } from '@/lib/takrorlanish'
 import { kalit } from './keys'
 import type { Folder, Section, Task, Theme } from '@/types/vazifalar'
@@ -57,7 +63,15 @@ async function foydalanuvchiId(): Promise<string> {
   // yiqilgan), faolSessiya uni telefondagi refresh token bilan tiklaydi
   const sessiya = await faolSessiya()
   const id = sessiya?.user?.id
-  if (!id) throw new Error('Sessiya topilmadi')
+  if (!id) {
+    /*
+      Sessiya tiklanmadi. Ko'pincha sabab — token yangilash so'rovi
+      serverga yetib bormagani (aloqa yo'q). Bu holda yozuv xato bo'lib
+      tashlanmasligi, navbatda kutib turishi kerak.
+    */
+    if (!(await serverYetibBoradimi())) throw new TarmoqXatosi()
+    throw new Error('Sessiya topilmadi')
+  }
   return id
 }
 
@@ -227,8 +241,19 @@ export function mutatsiyalarniRoyxatdanOtkaz(qc: QueryClient) {
     planned holatdagi vazifani boshlash mumkin" kabi xatolar
     to'kilib ketardi. Bitta scope — foydalanuvchi qilgan tartibda.
   */
+  /*
+    `retry`: tarmoq xatosi (Wi-Fi bor-u internet yo'q, signal sust)
+    yozuvni XATO qilmaydi — u navbatda to'xtab turadi va aloqa
+    tiklanganda yuboriladi (`lib/aloqa.ts`). Avval 3 urinishdan keyin
+    tashlab yuborilardi va "internetsiz bajarib bo'lmadi" chiqardi.
+  */
   const setMutationDefaults: QueryClient['setMutationDefaults'] = (mKalit, opts) =>
-    qc.setMutationDefaults(mKalit, { scope: { id: OUTBOX_SCOPE }, ...opts })
+    qc.setMutationDefaults(mKalit, {
+      scope: { id: OUTBOX_SCOPE },
+      retry: navbatRetry,
+      retryDelay: navbatRetryDelay,
+      ...opts,
+    })
 
   const vazifalarniYangila = () =>
     qc.invalidateQueries({ queryKey: kalit.vazifalar })

@@ -9,7 +9,10 @@ import { ToastProvider } from '@/components/ui/toast'
 import { OfflineBelgisi } from '@/components/app/offline-belgisi'
 import { TilProvayder } from '@/components/app/til-provayder'
 import { OfflineTahrirlashOynasi } from '@/components/app/offline-tahrirlash-oynasi'
-import { mutatsiyalarniRoyxatdanOtkaz } from '@/lib/queries/mutatsiya-sozlamalari'
+import {
+  OUTBOX_SCOPE,
+  mutatsiyalarniRoyxatdanOtkaz,
+} from '@/lib/queries/mutatsiya-sozlamalari'
 import { sessiyaEgasiId } from '@/lib/supabase/client'
 
 /** Kesh IndexedDB'da — localStorage'dan farqli, katta va bloklamaydi */
@@ -105,7 +108,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
           shouldDehydrateQuery: (q) => q.state.status === 'success',
           // Internet yo'qligi sababli to'xtab qolgan yozuvlar
           // saqlanadi: ilova yopilib qayta ochilsa ham yo'qolmaydi
-          shouldDehydrateMutation: (m) => m.state.isPaused,
+          //
+          // Faqat navbat (outbox) yozuvlari: ularning bajaruvchi
+          // funksiyasi nomi bo'yicha ro'yxatda. Boshqasi (topshiriq,
+          // jamoa amallari) qayta ochilganda funksiyasini topolmay
+          // "xato" bo'lib chiqardi.
+          shouldDehydrateMutation: (m) =>
+            m.state.isPaused && m.options.scope?.id === OUTBOX_SCOPE,
         },
       }}
       onSuccess={() => {
