@@ -106,10 +106,13 @@ export function BolimlarTuri({ tugat }: { tugat: () => void }) {
   const pastChet = `calc(env(safe-area-inset-bottom) + ${CHET}px)`
   let kartaUslubi: React.CSSProperties
   if (!joy || ekran.w === 0) {
+    // `transform` bilan EMAS: `tanishuv-pop` animatsiyasi (fill: both)
+    // transform'ni o'ziniki bilan almashtiradi va karta markazdan
+    // o'ngga-pastga siljib, ekrandan chiqib ketardi
     kartaUslubi = {
-      left: '50%',
-      top: '50%',
-      transform: 'translate(-50%, -50%)',
+      inset: 0,
+      margin: 'auto',
+      height: 'fit-content',
       width: `min(${KARTA_KENGLIGI + 40}px, calc(100vw - ${CHET * 2}px))`,
       maxHeight: `calc(100dvh - ${CHET * 4}px)`,
     }
