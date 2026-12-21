@@ -247,14 +247,19 @@ function QidiruvPaneli({ vazifaniOch }: { vazifaniOch: (v: Task) => void }) {
       router.push(papkaYoli(n.id))
       return
     }
-    router.push(papkaYoli(n.bolim.folder_id))
+    // `scroll: false`: aks holda Next yangi sahifani chizgach uni tepaga
+    // qaytarib, quyidagi aylantirishni bekor qilardi (sinovda kuzatildi)
+    router.push(papkaYoli(n.bolim.folder_id), { scroll: false })
     // Bo'lim papka sahifasida — u chizilishi bilan unga aylantiramiz
     let urinish = 0
     const izla = window.setInterval(() => {
       const el = document.querySelector(`[data-konteyner="${CSS.escape(n.id)}"]`)
-      if (el || ++urinish > 40) {
+      // 10 soniyagacha: papka sahifasi sekin internetda kech chiziladi
+      if (el || ++urinish > 100) {
         window.clearInterval(izla)
-        el?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+        if (!el) return
+        // Birinchi topilgani — bo'limning butun `<section>`i (sarlavhasi bilan)
+        window.setTimeout(() => el.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150)
       }
     }, 100)
   }
