@@ -106,21 +106,21 @@ export async function clickSorovi(
     if (x.holat === 'tolandi') return javob('tolangan')
     if (x.holat === 'bekor') return javob('bekor')
     if (x.summa_tiyin !== summaTiyin) return javob('summa')
-    // Boshqa Click tranzaksiyasi allaqachon bog'langan
-    if (x.click_trans_id !== null && x.click_trans_id !== clickTransId) {
-      return javob('tolangan')
-    }
-
-    if (x.click_trans_id === null) {
+    // To'lanmagan buyurtmani oxirgi Prepare'ning tranzaksiyasiga qayta bog'laymiz
+    // (foydalanuvchi to'lovni qayta boshlagan bo'lishi mumkin)
+    if (x.click_trans_id !== clickTransId) {
       const bogland = await ombor.yangila(
         x.id,
         {
           click_trans_id: clickTransId,
           click_paydoc_id: p.click_paydoc_id ? Number(p.click_paydoc_id) : null,
         },
-        { click_trans_id: null, holat: 'kutilmoqda' }
+        { click_trans_id: x.click_trans_id, holat: 'kutilmoqda' }
       )
-      if (!bogland) return javob('tolangan')
+      if (!bogland) {
+        const joriy = await ombor.idBoyicha(x.id)
+        return javob(joriy?.holat === 'tolandi' ? 'tolangan' : 'yangilanmadi')
+      }
     }
     return javob('muvaffaqiyat', { merchant_prepare_id: x.raqam })
   }
@@ -142,7 +142,7 @@ export async function clickSorovi(
   const tolandi = await ombor.yangila(
     x.id,
     { holat: 'tolandi', tolandi_at: new Date(hozir).toISOString() },
-    { holat: 'kutilmoqda' }
+    { holat: 'kutilmoqda', click_trans_id: clickTransId }
   )
   if (!tolandi) {
     const joriy = await ombor.idBoyicha(x.id)

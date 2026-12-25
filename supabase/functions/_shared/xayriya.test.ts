@@ -349,9 +349,28 @@ describe('clickSorovi', () => {
     expect((await clickSorovi(sorov('0'), ombor, sozlama)).error).toBe(-9)
   })
 
-  it('boshqa Click tranzaksiyasi band xayriyani olmaydi', async () => {
+  it('to‘lanmagan xayriyaga yangi Prepare uni yangi tranzaksiyaga bog‘laydi', async () => {
     await clickSorovi(sorov('0'), ombor, sozlama)
-    expect((await clickSorovi(sorov('0', { click_trans_id: '556' }), ombor, sozlama)).error).toBe(-4)
+    expect(await clickSorovi(sorov('0', { click_trans_id: '556' }), ombor, sozlama))
+      .toMatchObject({ error: 0, merchant_prepare_id: 7, click_trans_id: '556' })
+    expect(yozuvlar.get(ID)!.click_trans_id).toBe(556)
+
+    // Eski tranzaksiya bilan Complete — endi bog'liq emas
+    expect((await clickSorovi(sorov('1'), ombor, sozlama)).error).toBe(-6)
+    expect(yozuvlar.get(ID)!.holat).toBe('kutilmoqda')
+
+    // Oxirgi tranzaksiya bilan Complete, so'ng takrori
+    expect(await clickSorovi(sorov('1', { click_trans_id: '556' }), ombor, sozlama))
+      .toMatchObject({ error: 0, merchant_confirm_id: 7 })
+    expect(yozuvlar.get(ID)!.holat).toBe('tolandi')
+    expect((await clickSorovi(sorov('1', { click_trans_id: '556' }), ombor, sozlama)).error).toBe(-4)
+  })
+
+  it('to‘langan xayriyaga yangi Prepare -4 oladi', async () => {
+    await clickSorovi(sorov('0'), ombor, sozlama)
+    await clickSorovi(sorov('1'), ombor, sozlama)
+    expect((await clickSorovi(sorov('0', { click_trans_id: '557' }), ombor, sozlama)).error).toBe(-4)
+    expect(yozuvlar.get(ID)!.click_trans_id).toBe(555)
   })
 
   it('Payme xayriyasini Click orqali to‘latmaydi', async () => {
